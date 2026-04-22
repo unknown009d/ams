@@ -78,10 +78,14 @@ Production may additionally use:
 Make sure the following are installed on the system:
 
 * WSL 2.0 (Only for macos/windows devs)
-* Docker
-* Docker Compose
+```powershell
+wsl --install Ubuntu
+```
+* Docker Desktop [Download Link](https://www.docker.com/products/docker-desktop/)
 
-You do **not** need to install Python, Django, Node.js, MySQL, or npm directly on the host machine if you are using the Docker workflow properly.
+>NOTE: Please install the WSL and then Docker Desktop for smoother workflow
+
+>NOTE: You do **not** need to install Python, Django, Node.js, MySQL, or npm directly on the host machine if you are using the Docker workflow properly.
 
 ---
 
