@@ -1,11 +1,11 @@
 ````markdown
-# 🚀 Production Setup Guide (Django + Docker + Nginx + MySQL)
+# Production Setup Guide (Django + Docker + Nginx + MySQL)
 
 This document explains how to run the project in **production mode** using Docker.
 
 ---
 
-## 📦 Prerequisites
+## Prerequisites
 
 - Docker installed
 - Docker Compose installed
@@ -13,7 +13,7 @@ This document explains how to run the project in **production mode** using Docke
 
 ---
 
-## ⚙️ Environment Configuration
+## ⚙️Environment Configuration
 
 Create or update your `.env` file:
 
@@ -32,14 +32,14 @@ MYSQL_PORT=3306
 
 DEBUG=0
 SECRET_KEY=your-very-long-random-secret-key
-ALLOWED_HOSTS=127.0.0.1,localhost,your-server-ip,your-domain.com # Change with your IP and Domain
+ALLOWED_HOSTS=127.0.0.1,localhost,your-server-ip,your-domain.com ## Change with your IP and Domain
 ````
 
 >NOTE: Make sure to remove the UID and GID for deafult root (only in production)
 
 ---
 
-## 🏗️ Build & Start Production
+## Build & Start Production
 
 Run from project root:
 
@@ -49,7 +49,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
 
 ---
 
-## 🛠️ Required Django Commands
+## Required Django Commands
 
 ### 1. Apply Migrations
 
@@ -83,7 +83,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml exec django pyth
 
 ---
 
-## 🔁 When to Run Commands
+## When to Run Commands
 
 | Scenario                | Command                 |
 | ----------------------- | ----------------------- |
@@ -94,7 +94,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml exec django pyth
 
 ---
 
-## 📜 Logs
+## Logs
 
 View logs:
 
@@ -104,7 +104,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml logs -f
 
 ---
 
-## 🛑 Stop Application
+## Stop Application
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.prod.yml down
@@ -132,7 +132,7 @@ npm run dev
 
 ---
 
-## 🔒 Security Checklist
+## Security Checklist
 
 * `DEBUG=0` ✅
 * Strong `SECRET_KEY` ✅
@@ -141,7 +141,7 @@ npm run dev
 
 ---
 
-## ✅ Final Summary
+## Final Summary
 
 To run production:
 
