@@ -84,6 +84,7 @@ wsl --install Ubuntu
 * Docker Desktop [Download Link](https://www.docker.com/products/docker-desktop/)
 
 >NOTE: Please install the WSL and then Docker Desktop for smoother workflow
+
 >NOTE: You do **not** need to install Python, Django, Node.js, MySQL, or npm directly on the host machine if you are using the Docker workflow properly.
 
 ---
