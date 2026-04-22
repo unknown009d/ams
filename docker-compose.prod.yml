@@ -1,0 +1,18 @@
+services:
+  django:
+    command: gunicorn core.wsgi:application --bind 0.0.0.0:8000
+    environment:
+      DEBUG: 0
+
+  node:
+    command: sh -c "npm install && npx tailwindcss -i ./static/input.css -o ./static_build/output.css --minify"
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./static_build:/static
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - django
