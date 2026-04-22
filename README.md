@@ -82,6 +82,7 @@ Make sure the following are installed on the system:
 wsl --install Ubuntu
 ```
 * Docker Desktop [Download Link](https://www.docker.com/products/docker-desktop/)
+* Enable WSL in Docker > Settings > Resources > WSL Integrations > Enable Ubuntu & Apply.
 
 >NOTE: Please install the WSL and then Docker Desktop for smoother workflow
 
