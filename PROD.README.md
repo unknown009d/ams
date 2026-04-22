@@ -1,4 +1,3 @@
-````markdown
 # Production Setup Guide (Django + Docker + Nginx + MySQL)
 
 This document explains how to run the project in **production mode** using Docker.
@@ -13,7 +12,7 @@ This document explains how to run the project in **production mode** using Docke
 
 ---
 
-## ⚙️Environment Configuration
+## Environment Configuration
 
 Create or update your `.env` file:
 
@@ -32,8 +31,8 @@ MYSQL_PORT=3306
 
 DEBUG=0
 SECRET_KEY=your-very-long-random-secret-key
-ALLOWED_HOSTS=127.0.0.1,localhost,your-server-ip,your-domain.com ## Change with your IP and Domain
-````
+ALLOWED_HOSTS=127.0.0.1,localhost,your-server-ip,your-domain.com # Change with your IP and Domain
+```
 
 >NOTE: Make sure to remove the UID and GID for deafult root (only in production)
 
