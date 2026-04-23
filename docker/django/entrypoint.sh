@@ -2,48 +2,94 @@
 set -e
 
 PROJECT_NAME=${DJANGO_PROJECT_NAME:-core}
+SETTINGS_FILE="/app/$PROJECT_NAME/settings.py"
 
 # Create project if missing
 if [ ! -f "/app/manage.py" ]; then
     echo "Creating Django project..."
-    django-admin startproject $PROJECT_NAME /app
-
-    SETTINGS_FILE="/app/$PROJECT_NAME/settings.py"
-
-    sed -i "s/ALLOWED_HOSTS = .*/ALLOWED_HOSTS = ['*']/" $SETTINGS_FILE
-
-    cat <<EOF >> $SETTINGS_FILE
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': '${MYSQL_DATABASE}',
-        'USER': '${MYSQL_USER}',
-        'PASSWORD': '${MYSQL_PASSWORD}',
-        'HOST': '${MYSQL_HOST}',
-        'PORT': '${MYSQL_PORT}',
-    }
-}
-
-STATIC_URL = '/static/'
-STATICFILES_DIRS = ["/app/static_build"]
-EOF
+    django-admin startproject "$PROJECT_NAME" /app
 fi
 
-echo "Waiting for MySQL..."
+# Ensure base env-driven settings exist
+if ! grep -q "import os" "$SETTINGS_FILE"; then
+    sed -i '1a import os' "$SETTINGS_FILE"
+fi
 
-# Wait for port
-until nc -z $MYSQL_HOST $MYSQL_PORT; do
-  sleep 2
-done
+sed -i "s/^SECRET_KEY = .*/SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-dev-key')/" "$SETTINGS_FILE"
+sed -i "s/^DEBUG = .*/DEBUG = os.getenv('DEBUG', '1') == '1'/" "$SETTINGS_FILE"
+sed -i "s/^ALLOWED_HOSTS = .*/ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '*').split(',')/" "$SETTINGS_FILE"
 
-echo "MySQL reachable. Waiting for full readiness..."
+# Switch to MySQL only if full DB config is present
+if [ -n "$MYSQL_PASSWORD" ] && [ -n "$MYSQL_DATABASE" ] && [ -n "$MYSQL_USER" ] && [ -n "$MYSQL_HOST" ] && [ -n "$MYSQL_PORT" ]; then
+    echo "MySQL env detected. Updating Django settings for MySQL..."
 
-# Retry migrations until DB is actually ready
-until python manage.py migrate; do
-  echo "DB not ready yet..."
-  sleep 3
-done
+    DJANGO_PROJECT_NAME="$PROJECT_NAME" python - <<'PY'
+from pathlib import Path
+import os
+import re
+
+project_name = os.environ.get("DJANGO_PROJECT_NAME", "core")
+settings_file = Path(f"/app/{project_name}/settings.py")
+text = settings_file.read_text()
+
+mysql_db_block = """DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': os.getenv('MYSQL_DATABASE'),
+        'USER': os.getenv('MYSQL_USER'),
+        'PASSWORD': os.getenv('MYSQL_PASSWORD'),
+        'HOST': os.getenv('MYSQL_HOST'),
+        'PORT': os.getenv('MYSQL_PORT', '3306'),
+    }
+}"""
+
+text = re.sub(
+    r"DATABASES\s*=\s*\{.*?\n\}",
+    mysql_db_block,
+    text,
+    flags=re.S
+)
+
+settings_file.write_text(text)
+PY
+
+    echo "Waiting for MySQL..."
+    until nc -z "$MYSQL_HOST" "$MYSQL_PORT"; do
+      sleep 2
+    done
+
+    echo "MySQL reachable. Waiting for full readiness..."
+    until python manage.py migrate; do
+      echo "DB not ready yet..."
+      sleep 3
+    done
+else
+    echo "MySQL env not fully provided. Using default SQLite..."
+    python manage.py migrate
+fi
+
+# Create Django superuser if env vars are provided
+echo "Creating superuser (if not exists)..."
+
+python manage.py shell <<EOF
+from django.contrib.auth import get_user_model
+import os
+
+User = get_user_model()
+
+username = os.environ.get("DJANGO_SUPERUSER_USERNAME")
+email = os.environ.get("DJANGO_SUPERUSER_EMAIL")
+password = os.environ.get("DJANGO_SUPERUSER_PASSWORD")
+
+if username and password:
+    if not User.objects.filter(username=username).exists():
+        print("Creating superuser...")
+        User.objects.create_superuser(username=username, email=email, password=password)
+    else:
+        print("Superuser already exists.")
+else:
+    print("Superuser environment variables not set.")
+EOF
 
 echo "Starting Django..."
 
