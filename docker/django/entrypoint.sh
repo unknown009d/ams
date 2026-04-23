@@ -69,59 +69,27 @@ else
 fi
 
 # Create Django superuser if env vars are provided
-if [ -n "$DJANGO_SUPERUSER_USERNAME" ] && [ -n "$DJANGO_SUPERUSER_EMAIL" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
-    echo "Ensuring Django superuser exists..."
+echo "Creating superuser (if not exists)..."
 
-    python manage.py shell <<'PY'
-import os
+python manage.py shell <<EOF
 from django.contrib.auth import get_user_model
+import os
 
 User = get_user_model()
-username = os.environ["DJANGO_SUPERUSER_USERNAME"]
-email = os.environ["DJANGO_SUPERUSER_EMAIL"]
-password = os.environ["DJANGO_SUPERUSER_PASSWORD"]
 
-user, created = User.objects.get_or_create(
-    username=username,
-    defaults={
-        "email": email,
-        "is_staff": True,
-        "is_superuser": True,
-    },
-)
+username = os.environ.get("DJANGO_SUPERUSER_USERNAME")
+email = os.environ.get("DJANGO_SUPERUSER_EMAIL")
+password = os.environ.get("DJANGO_SUPERUSER_PASSWORD")
 
-if created:
-    user.set_password(password)
-    user.save()
-    print(f"Superuser '{username}' created.")
-else:
-    changed = False
-
-    if user.email != email:
-        user.email = email
-        changed = True
-
-    if not user.is_staff:
-        user.is_staff = True
-        changed = True
-
-    if not user.is_superuser:
-        user.is_superuser = True
-        changed = True
-
-    # Optional: keep password synced with env on every startup
-    user.set_password(password)
-    changed = True
-
-    if changed:
-        user.save()
-        print(f"Superuser '{username}' updated.")
+if username and password:
+    if not User.objects.filter(username=username).exists():
+        print("Creating superuser...")
+        User.objects.create_superuser(username=username, email=email, password=password)
     else:
-        print(f"Superuser '{username}' already exists.")
-PY
-else
-    echo "Superuser env vars not fully provided. Skipping superuser creation."
-fi
+        print("Superuser already exists.")
+else:
+    print("Superuser environment variables not set.")
+EOF
 
 echo "Starting Django..."
 
