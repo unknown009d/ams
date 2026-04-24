@@ -1,8 +1,10 @@
 #!/bin/sh
 set -e
 
-PROJECT_NAME=${DJANGO_PROJECT_NAME:-core}
+PROJECT_NAME=${DJANGO_PROJECT_NAME:-config}
 SETTINGS_FILE="/app/$PROJECT_NAME/settings.py"
+MYSQL_PORT=${MYSQL_PORT:-3306}
+DEBUG=${DEBUG:-1}
 
 # Create project if missing
 if [ ! -f "/app/manage.py" ]; then
@@ -11,8 +13,8 @@ if [ ! -f "/app/manage.py" ]; then
 fi
 
 # Ensure base env-driven settings exist
-if ! grep -q "import os" "$SETTINGS_FILE"; then
-    sed -i '1a import os' "$SETTINGS_FILE"
+if ! grep -q "^import os$" "$SETTINGS_FILE"; then
+    sed -i '/^from pathlib import Path/a import os' "$SETTINGS_FILE"
 fi
 
 sed -i "s/^SECRET_KEY = .*/SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-dev-key')/" "$SETTINGS_FILE"
@@ -20,7 +22,7 @@ sed -i "s/^DEBUG = .*/DEBUG = os.getenv('DEBUG', '1') == '1'/" "$SETTINGS_FILE"
 sed -i "s/^ALLOWED_HOSTS = .*/ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '*').split(',')/" "$SETTINGS_FILE"
 
 # Switch to MySQL only if full DB config is present
-if [ -n "$MYSQL_PASSWORD" ] && [ -n "$MYSQL_DATABASE" ] && [ -n "$MYSQL_USER" ] && [ -n "$MYSQL_HOST" ] && [ -n "$MYSQL_PORT" ]; then
+if [ -n "$MYSQL_PASSWORD" ] && [ -n "$MYSQL_DATABASE" ] && [ -n "$MYSQL_USER" ] && [ -n "$MYSQL_HOST" ]; then
     echo "MySQL env detected. Updating Django settings for MySQL..."
 
     DJANGO_PROJECT_NAME="$PROJECT_NAME" python - <<'PY'
@@ -28,7 +30,7 @@ from pathlib import Path
 import os
 import re
 
-project_name = os.environ.get("DJANGO_PROJECT_NAME", "core")
+project_name = os.environ.get("DJANGO_PROJECT_NAME", "config")
 settings_file = Path(f"/app/{project_name}/settings.py")
 text = settings_file.read_text()
 

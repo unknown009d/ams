@@ -17,7 +17,7 @@ This document explains how to run the project in **production mode** using Docke
 Create or update your `.env` file:
 
 ```env
-DJANGO_PROJECT_NAME=core
+DJANGO_PROJECT_NAME=config
 DJANGO_SUPERUSER_USERNAME=admin
 DJANGO_SUPERUSER_EMAIL=admin@example.com
 DJANGO_SUPERUSER_PASSWORD=StrongPasswordHere
@@ -27,6 +27,7 @@ MYSQL_USER=app
 MYSQL_PASSWORD=StrongDBPassword
 MYSQL_ROOT_PASSWORD=StrongRootPassword
 MYSQL_HOST=db
+MYSQL_PORT=3306
 
 DEBUG=0
 SECRET_KEY=your-very-long-random-secret-key
