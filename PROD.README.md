@@ -27,7 +27,6 @@ MYSQL_USER=app
 MYSQL_PASSWORD=StrongDBPassword
 MYSQL_ROOT_PASSWORD=StrongRootPassword
 MYSQL_HOST=db
-MYSQL_PORT=3306
 
 DEBUG=0
 SECRET_KEY=your-very-long-random-secret-key
