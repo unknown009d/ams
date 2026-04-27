@@ -139,7 +139,7 @@ docker compose up
 docker compose down
 ```
 
-### Stop and remove volumes
+### Stop and remove volumes (would delete your data from database ❗)
 
 ```bash
 docker compose down -v
