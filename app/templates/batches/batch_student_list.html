@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Batch Students</title>
+</head>
+<body>
+    <h1>Students in {{ batch.name }}</h1>
+
+    {% if batch.assigned_teacher %}
+        <p>Assigned Teacher: {{ batch.assigned_teacher.user.full_name }}</p>
+    {% endif %}
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Student Name</th>
+            <th>Email</th>
+            <th>Registration Type</th>
+        </tr>
+        {% for item in batch_students %}
+        <tr>
+            <td>{{ item.student.user.full_name }}</td>
+            <td>{{ item.student.user.email }}</td>
+            <td>
+                {% if item.registration_link %}
+                    Through Link
+                {% else %}
+                    Manual
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3">No students found in this batch.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+
+    {% if request.user.role == "admin" %}
+        <a href="{% url 'admin_dashboard' %}">Back to Admin Dashboard</a>
+    {% else %}
+        <a href="{% url 'teacher_dashboard' %}">Back to Teacher Dashboard</a>
+    {% endif %}
+</body>
+</html>

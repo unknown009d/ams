@@ -1,36 +1,52 @@
 from django.db import models
+from django.conf import settings
+import uuid
+
 from teachers.models import TeacherProfile
 from students.models import StudentProfile
-import uuid
-from django.conf import settings
+from courses.models import Course
 
 
 class Batch(models.Model):
-    name = models.CharField(max_length=100, unique=True)
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.PROTECT,
+        related_name="batches"
+    )
+
+    name = models.CharField(max_length=150, unique=True)
+
     assigned_teacher = models.ForeignKey(
         TeacherProfile,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
-        related_name='batches'
+        related_name="batches"
     )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
 
     def __str__(self):
         return self.name
-
 
 class BatchRegistrationLink(models.Model):
     batch = models.ForeignKey(
         Batch,
         on_delete=models.CASCADE,
-        related_name='registration_links'
-    )
-    created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE
+        related_name="registration_links"
     )
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
-    is_active = models.BooleanField(default=False)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+    is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     deactivated_at = models.DateTimeField(null=True, blank=True)
 
@@ -42,28 +58,27 @@ class BatchStudent(models.Model):
     batch = models.ForeignKey(
         Batch,
         on_delete=models.CASCADE,
-        related_name='batch_students'
+        related_name="batch_students"
     )
+
     student = models.ForeignKey(
         StudentProfile,
         on_delete=models.CASCADE,
-        related_name='student_batches'
+        related_name="batch_students"
     )
+
     registration_link = models.ForeignKey(
         BatchRegistrationLink,
         on_delete=models.SET_NULL,
         null=True,
-        blank=True,
-        related_name='registered_students'
+        blank=True
     )
 
+    created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+
     class Meta:
-        constraints = [
-            models.UniqueConstraint(
-                fields=['batch', 'student'],
-                name='unique_batch_student'
-            )
-        ]
+        unique_together = ("batch", "student")
+        ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.student} - {self.batch}"
+        return f"{self.student.user.full_name} - {self.batch.name}"

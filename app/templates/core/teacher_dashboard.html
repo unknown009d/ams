@@ -8,25 +8,36 @@
 
     <p>Welcome, {{ request.user.full_name }}</p>
 
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color: green;">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
     <ul>
-        <li><a href="{% url 'account_logout' %}">Sign Out</a></li>
+        {% if has_student_profile %}
+            <li><a href="{% url 'student_dashboard' %}">Student View</a></li>
+        {% endif %}
+
+          <li><a href="/signout/">Sign Out</a></li>
     </ul>
 
     <hr>
 
-    <h2>My Assigned Batches</h2>
+    <h2>Assigned Batches</h2>
 
     <table border="1" cellpadding="8">
         <tr>
             <th>Batch Name</th>
-            <th>Status</th>
+            <th>Public Link Status</th>
             <th>Actions</th>
-            <th>Active Link</th>
+            <th>Active Public Link</th>
         </tr>
 
-        {% for batch in assigned_batches %}
+        {% for batch in batches %}
         <tr>
             <td>{{ batch.name }}</td>
+
             <td>
                 {% if batch.active_link %}
                     Active
@@ -34,15 +45,27 @@
                     Inactive
                 {% endif %}
             </td>
+
             <td>
-                <a href="{% url 'activate_batch' batch.id %}">Activate</a>
-                <a href="{% url 'deactivate_batch' batch.id %}">Deactivate</a>
+                <a href="{% url 'activate_batch' batch.id %}">Activate Public Link</a>
+                <br><br>
+
+                <a href="{% url 'deactivate_batch' batch.id %}">Deactivate Public Link</a>
+                <br><br>
+
+                <a href="{% url 'manual_register_student' batch.id %}">Manual Registration</a>
+                <br><br>
+
+                <a href="{% url 'batch_student_list' batch.id %}">View Students</a>
             </td>
+
             <td>
                 {% if batch.active_link %}
-                    <a href="{% url 'register_with_batch_link' batch.active_link.token %}" target="_blank">Open Link</a>
-                    <br>
-                    {{ request.scheme }}://{{ request.get_host }}{% url 'register_with_batch_link' batch.active_link.token %}
+                    <a href="{% url 'student_email_otp_entry' batch.active_link.token %}" target="_blank">
+                        Open Public Link
+                    </a>
+                    <br><br>
+                    {{ request.scheme }}://{{ request.get_host }}{% url 'student_email_otp_entry' batch.active_link.token %}
                 {% else %}
                     No active link
                 {% endif %}
@@ -50,7 +73,7 @@
         </tr>
         {% empty %}
         <tr>
-            <td colspan="4">No assigned batches found.</td>
+            <td colspan="4">No batch assigned.</td>
         </tr>
         {% endfor %}
     </table>

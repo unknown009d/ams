@@ -1,8 +1,8 @@
 from django.urls import path
-from .views import signin_view, signout_view, dashboard_redirect
+from . import views
 
 urlpatterns = [
-    path("signin/", signin_view, name="signin"),
-    path("signout/", signout_view, name="signout"),
-    path("dashboard-redirect/", dashboard_redirect, name="dashboard_redirect"),
+    path("signin/", views.signin_view, name="signin"),
+    path("signout/", views.signout_view, name="signout"),
+    path("dashboard-redirect/", views.dashboard_redirect, name="dashboard_redirect"),
 ]

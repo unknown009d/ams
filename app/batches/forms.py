@@ -1,21 +1,27 @@
 from django import forms
 from .models import Batch
-from teachers.models import TeacherProfile
+from courses.models import Course
 
 
 class BatchCreateForm(forms.ModelForm):
-    assigned_teacher = forms.ModelChoiceField(
-        queryset=TeacherProfile.objects.select_related("user").all(),
-        required=False,
-        empty_label="Select a teacher"
-    )
-
     class Meta:
         model = Batch
-        fields = ["name", "assigned_teacher"]
+        fields = ["course", "name", "assigned_teacher"]
+
+        labels = {
+            "course": "Course",
+            "name": "Batch Name",
+            "assigned_teacher": "Assign Teacher",
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["assigned_teacher"].label_from_instance = lambda obj: (
-            f"{obj.user.full_name} ({obj.employee_id or 'No ID'})"
-        )
+
+        self.fields["course"].queryset = Course.objects.filter(is_active=True).select_related("course_type")
+
+        self.fields["course"].empty_label = "Select Course"
+        self.fields["assigned_teacher"].empty_label = "Select Teacher"
+
+        self.fields["name"].widget.attrs.update({
+            "placeholder": "Enter unique batch name"
+        })

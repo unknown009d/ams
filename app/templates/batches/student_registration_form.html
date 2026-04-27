@@ -1,32 +1,66 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Student Registration</title>
+    <title>Student Registration Form</title>
 </head>
 <body>
-    <h2>Register for {{ batch.name }}</h2>
-
-    {% if error %}
-        <p style="color:red;">{{ error }}</p>
-    {% endif %}
+    <h1>Student Registration Form</h1>
+    <h2>Batch: {{ batch.name }}</h2>
 
     <form method="post">
         {% csrf_token %}
 
-        <p>
-            <label>Full Name</label><br>
-            <input type="text" name="full_name">
-        </p>
-
+        <!-- Email -->
         <p>
             <label>Email</label><br>
-            <input type="email" name="email">
+            <input type="email" value="{{ email }}" readonly>
+        </p>
+
+        <!-- Hidden email for backend -->
+        <input type="hidden" name="email" value="{{ email }}">
+
+        {% if messages %}
+            {% for message in messages %}
+                <p style="color:red;">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+
+        <p>
+            <label>Full Name</label><br>
+            <input type="text" name="full_name" required>
         </p>
 
         <p>
-            <label>Password</label><br>
-            <input type="password" name="password">
+            <label>Phone Number</label><br>
+            <input type="text" name="phone_number" required>
         </p>
+
+        <p>
+            <label>Address</label><br>
+            <textarea name="address" required></textarea>
+        </p>
+
+        <p>
+            <label>Aadhaar Number</label><br>
+            <input type="text" name="aadhar_no" maxlength="12" pattern="\d{12}" required>
+        </p>
+
+        <p>
+            <label>Roll Number</label><br>
+            <input type="text" name="roll_number" required>
+        </p>
+
+        {% if public_mode %}
+            <p>
+                <label>Password</label><br>
+                <input type="password" name="password" required>
+            </p>
+
+            <p>
+                <label>Confirm Password</label><br>
+                <input type="password" name="confirm_password" required>
+            </p>
+        {% endif %}
 
         <button type="submit">Register</button>
     </form>

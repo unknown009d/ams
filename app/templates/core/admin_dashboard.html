@@ -1,30 +1,75 @@
 <!DOCTYPE html>
 <html>
+
 <head>
     <title>Admin Dashboard</title>
 </head>
+
 <body>
     <h1>Admin Dashboard</h1>
 
     <p>Welcome, {{ request.user.full_name }}</p>
 
-    {% if messages %}
-        {% for message in messages %}
-            <p style="color: green;">{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+    {% if messages %} {% for message in messages %}
+    <p style="color: green;">{{ message }}</p>
+    {% endfor %} {% endif %}
 
     <ul>
         <li><a href="{% url 'teacher_create' %}">Add Teacher</a></li>
-        <li><a href="{% url 'account_logout' %}">Sign Out</a></li>
+
+        {% if has_student_profile %}
+        <li><a href="{% url 'student_dashboard' %}">Student View</a></li>
+        {% endif %}
+
+        <li><a href="/signout/">Sign Out</a></li>
     </ul>
 
     <hr>
 
-    <h2>Create Batch</h2>
-    <form method="post">
+    <h2>Create Course</h2>
+    <form method="post" action="{% url 'admin_dashboard' %}">
         {% csrf_token %}
-        {{ form.as_p }}
+        <input type="hidden" name="form_type" value="create_course"> {{ course_form.as_p }}
+        <button type="submit">Create Course</button>
+    </form>
+
+    <hr>
+
+    <h2>All Courses</h2>
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Course Type</th>
+                <th>Course Name</th>
+                <th>Status</th>
+                <th>Created At</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for course in courses %}
+            <tr>
+                <td>{{ course.course_type.name }}</td>
+                <td>{{ course.name }}</td>
+                <td>
+                    {% if course.is_active %} Active {% else %} Inactive {% endif %}
+                </td>
+                <td>{{ course.created_at }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No courses found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr>
+
+    <h2>Create Batch</h2>
+    <form method="post" action="{% url 'admin_dashboard' %}">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="create_batch"> {{ batch_form.as_p }}
         <button type="submit">Create Batch</button>
     </form>
 
@@ -32,57 +77,88 @@
 
     <h2>All Batches</h2>
     <table border="1" cellpadding="8">
-        <tr>
-            <th>Batch Name</th>
-            <th>Assigned Teacher</th>
-            <th>Status</th>
-            <th>Actions</th>
-            <th>Active Link</th>
-        </tr>
-        {% for batch in batches %}
-        <tr>
-            <td>{{ batch.name }}</td>
-            <td>
-                {% if batch.assigned_teacher %}
-                    {{ batch.assigned_teacher.user.full_name }}
-                {% else %}
-                    Not Assigned
-                {% endif %}
-            </td>
-            <td>
-                {% with active_found=False %}
-                    {% for link in batch.registration_links.all %}
-                        {% if link.is_active %}
-                            Active
-                        {% endif %}
-                    {% empty %}
-                        Inactive
-                    {% endfor %}
-                {% endwith %}
-            </td>
-            <td>
-                <a href="{% url 'activate_batch' batch.id %}">Activate</a>
-                <a href="{% url 'deactivate_batch' batch.id %}">Deactivate</a>
-            </td>
-            <td>
-                {% for link in batch.registration_links.all %}
-                    {% if link.is_active %}
-                        <a href="{% url 'register_with_batch_link' link.token %}" target="_blank">
-                            Open Link
-                        </a>
-                        <br>
-                        {{ request.scheme }}://{{ request.get_host }}{% url 'register_with_batch_link' link.token %}
-                    {% endif %}
-                {% empty %}
-                    No active link
-                {% endfor %}
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="5">No batches found.</td>
-        </tr>
-        {% endfor %}
+        <thead>
+            <tr>
+                <th>Course Type</th>
+                <th>Course Name</th>
+                <th>Batch Name</th>
+                <th>Assigned Teacher</th>
+                <th>Created At</th>
+                <th>Public Link Status</th>
+                <th>Actions</th>
+                <th>Active Public Link</th>
+                <th>Add Existing Student</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for batch in batches %}
+            <tr>
+                <td>
+                    {% if batch.course %} {{ batch.course.course_type.name }} {% else %} No Course {% endif %}
+                </td>
+
+                <td>
+                    {% if batch.course %} {{ batch.course.name }} {% else %} No Course {% endif %}
+                </td>
+
+                <td>{{ batch.name }}</td>
+
+                <td>
+                    {% if batch.assigned_teacher %} {{ batch.assigned_teacher.user.full_name }} {% else %} Not Assigned {% endif %}
+                </td>
+
+                <td>{{ batch.created_at }}</td>
+
+                <td>
+                    {% if batch.active_link %} Active {% else %} Inactive {% endif %}
+                </td>
+
+                <td>
+                    <a href="{% url 'activate_batch' batch.id %}">Activate Public Link</a>
+                    <br><br>
+
+                    <a href="{% url 'deactivate_batch' batch.id %}">Deactivate Public Link</a>
+                    <br><br>
+
+                    <a href="{% url 'manual_register_student' batch.id %}">Manual Registration</a>
+                    <br><br>
+
+                    <a href="{% url 'batch_student_list' batch.id %}">View Students</a>
+                </td>
+
+                <td>
+                    {% if batch.active_link %}
+                    <a href="{% url 'student_email_otp_entry' batch.active_link.token %}" target="_blank">
+                                Open Public Link
+                            </a>
+                    <br><br> {{ request.scheme }}://{{ request.get_host }}{% url 'student_email_otp_entry' batch.active_link.token %} {% else %} No active link {% endif %}
+                </td>
+
+                <td>
+                    <form method="post" action="{% url 'manual_add_student_to_batch' batch.id %}">
+                        {% csrf_token %}
+
+                        <select name="student_id" required>
+                                <option value="">Select student</option>
+
+                                {% for student in students %}
+                                    <option value="{{ student.id }}">
+                                        {{ student.user.full_name }} - {{ student.user.email }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+
+                        <button type="submit">Add Existing Student</button>
+                    </form>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9">No batches found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
     </table>
 
     <hr>
@@ -90,16 +166,41 @@
     <h2>Teachers and Assigned Batches</h2>
 
     {% for teacher in teachers %}
-        <h3>{{ teacher.user.full_name }}</h3>
-        <ul>
+    <h3>{{ teacher.user.full_name }}</h3>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>Course Type</th>
+                <th>Course Name</th>
+                <th>Batch Name</th>
+            </tr>
+        </thead>
+
+        <tbody>
             {% for batch in teacher.batches.all %}
-                <li>{{ batch.name }}</li>
+            <tr>
+                <td>
+                    {% if batch.course %} {{ batch.course.course_type.name }} {% else %} No Course {% endif %}
+                </td>
+
+                <td>
+                    {% if batch.course %} {{ batch.course.name }} {% else %} No Course {% endif %}
+                </td>
+
+                <td>{{ batch.name }}</td>
+            </tr>
             {% empty %}
-                <li>No batch assigned</li>
+            <tr>
+                <td colspan="3">No batch assigned</td>
+            </tr>
             {% endfor %}
-        </ul>
-    {% empty %}
-        <p>No teachers found.</p>
+        </tbody>
+    </table>
+
+    <br> {% empty %}
+    <p>No teachers found.</p>
     {% endfor %}
 </body>
+
 </html>
