@@ -74,7 +74,8 @@ class BatchStudent(models.Model):
         blank=True
     )
 
-    created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         unique_together = ("batch", "student")

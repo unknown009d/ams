@@ -9,8 +9,12 @@ class TeacherProfile(models.Model):
         on_delete=models.CASCADE,
         related_name='teacher_profile'
     )
+
     employee_id = models.CharField(max_length=50, unique=True, blank=True, null=True)
     department = models.CharField(max_length=100, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         return self.user.full_name
