@@ -49,7 +49,7 @@ INSTALLED_APPS = [
     'class_sessions',
     'attendance',
     'core',
-
+    'courses',
 ]
 
 MIDDLEWARE = [

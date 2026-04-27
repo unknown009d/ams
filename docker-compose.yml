@@ -21,7 +21,6 @@ services:
     build:
       context: .
       dockerfile: docker/node/Dockerfile
-    user: "${UID}:${GID}"
     volumes:
       - ./:/app
     environment:

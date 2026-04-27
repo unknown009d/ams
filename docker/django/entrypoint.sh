@@ -92,29 +92,35 @@ echo "Creating superuser (if not exists)..."
 # else:
 #     print("Superuser environment variables not set.")
 # EOF
-python manage.py shell <<EOF
-from django.contrib.auth import get_user_model
-import os
+# python manage.py shell <<EOF
+# from django.contrib.auth import get_user_model
+# import os
 
-User = get_user_model()
+# User = get_user_model()
 
-email = os.environ.get("DJANGO_SUPERUSER_EMAIL")
-password = os.environ.get("DJANGO_SUPERUSER_PASSWORD")
-full_name = os.environ.get("DJANGO_SUPERUSER_FULL_NAME", "Admin")
+# email = os.environ.get("DJANGO_SUPERUSER_EMAIL")
+# password = os.environ.get("DJANGO_SUPERUSER_PASSWORD")
+# full_name = os.environ.get("DJANGO_SUPERUSER_FULL_NAME", "Admin")
 
-if email and password:
-    if not User.objects.filter(email=email).exists():
-        print("Creating superuser...")
-        User.objects.create_superuser(
-            email=email,
-            password=password,
-            full_name=full_name,
-        )
-    else:
-        print("Superuser already exists.")
-else:
-    print("Superuser environment variables not set.")
-EOF
+# if email and password:
+#     if not User.objects.filter(email=email).exists():
+#         print("Creating superuser...")
+#         User.objects.create_superuser(
+#             email=email,
+#             password=password,
+#             full_name=full_name,
+#         )
+#     else:
+#         print("Superuser already exists.")
+# else:
+#     print("Superuser environment variables not set.")
+# EOF
+
+if [ -n "$DJANGO_SUPERUSER_EMAIL" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
+    python manage.py createsuperuser --no-input || true
+else
+    echo "Please consider creating superuser as it's not being created."
+fi
 
 echo "Starting Django..."
 

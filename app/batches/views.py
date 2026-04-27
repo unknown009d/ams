@@ -1,11 +1,25 @@
 from django.shortcuts import get_object_or_404, render, redirect
 from django.utils import timezone
+from django.utils.crypto import get_random_string
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
+from django.contrib import messages
+from django.contrib.auth import get_user_model
+from django.core.mail import send_mail
+from django.conf import settings
+from django.db.models import Prefetch
+import random
+
 from .models import Batch, BatchRegistrationLink, BatchStudent
+from students.models import StudentProfile
+
+User = get_user_model()
 
 
-def can_manage_batch_link(user, batch):
+def can_manage_batch(user, batch):
+    if not user.is_authenticated:
+        return False
+
     if user.role == "admin":
         return True
 
@@ -15,11 +29,41 @@ def can_manage_batch_link(user, batch):
     return False
 
 
+def is_assigned_teacher_of_batch(user, batch):
+    return (
+        user.is_authenticated
+        and user.role == "teacher"
+        and batch.assigned_teacher
+        and batch.assigned_teacher.user == user
+    )
+
+
+def clear_student_registration_session(request):
+    request.session.pop("student_reg_email", None)
+    request.session.pop("student_reg_otp", None)
+    request.session.pop("student_reg_verified", None)
+    request.session.pop("student_reg_token", None)
+
+
+def clear_manual_registration_session(request):
+    request.session.pop("manual_reg_email", None)
+    request.session.pop("manual_reg_batch_id", None)
+    request.session.pop("manual_existing_user_id", None)
+
+
+def redirect_dashboard(user):
+    if user.role == "admin":
+        return redirect("admin_dashboard")
+    if user.role == "teacher":
+        return redirect("teacher_dashboard")
+    return redirect("student_dashboard")
+
+
 @login_required
 def activate_batch_registration(request, batch_id):
     batch = get_object_or_404(Batch, id=batch_id)
 
-    if not can_manage_batch_link(request.user, batch):
+    if not can_manage_batch(request.user, batch):
         return HttpResponseForbidden("You are not allowed to activate this batch link.")
 
     BatchRegistrationLink.objects.filter(
@@ -36,16 +80,14 @@ def activate_batch_registration(request, batch_id):
         is_active=True
     )
 
-    if request.user.role == "admin":
-        return redirect("admin_dashboard")
-    return redirect("teacher_dashboard")
+    return redirect_dashboard(request.user)
 
 
 @login_required
 def deactivate_batch_registration(request, batch_id):
     batch = get_object_or_404(Batch, id=batch_id)
 
-    if not can_manage_batch_link(request.user, batch):
+    if not can_manage_batch(request.user, batch):
         return HttpResponseForbidden("You are not allowed to deactivate this batch link.")
 
     BatchRegistrationLink.objects.filter(
@@ -56,18 +98,456 @@ def deactivate_batch_registration(request, batch_id):
         deactivated_at=timezone.now()
     )
 
-    if request.user.role == "admin":
-        return redirect("admin_dashboard")
-    return redirect("teacher_dashboard")
+    return redirect_dashboard(request.user)
 
 
-def register_with_batch_link(request, token):
+def student_email_otp_entry(request, token):
     reg_link = get_object_or_404(BatchRegistrationLink, token=token)
 
     if not reg_link.is_active:
-        return render(request, "batches/link_closed.html", {"batch": reg_link.batch})
+        return render(request, "batches/link_closed.html", {
+            "batch": reg_link.batch
+        })
 
     if request.method == "POST":
-        return render(request, "batches/registration_success.html", {"batch": reg_link.batch})
+        action = request.POST.get("action")
 
-    return render(request, "batches/student_registration_form.html", {"batch": reg_link.batch})
+        if action == "send_otp":
+            email = request.POST.get("email", "").strip().lower()
+
+            if not email:
+                return render(request, "batches/student_email_otp.html", {
+                    "batch": reg_link.batch,
+                    "show_otp": False,
+                    "email": "",
+                    "manual_mode": False,
+                    "error": "Email is required."
+                })
+
+            otp = str(random.randint(100000, 999999))
+
+            request.session["student_reg_email"] = email
+            request.session["student_reg_otp"] = otp
+            request.session["student_reg_token"] = str(token)
+            request.session["student_reg_verified"] = False
+
+            send_mail(
+                subject="Your OTP for Student Registration",
+                message=f"Your OTP is: {otp}",
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[email],
+                fail_silently=False,
+            )
+
+            return render(request, "batches/student_email_otp.html", {
+                "batch": reg_link.batch,
+                "show_otp": True,
+                "email": email,
+                "manual_mode": False,
+                "message": "OTP has been sent to your email."
+            })
+
+        if action == "verify_otp":
+            email = request.POST.get("email", "").strip().lower()
+            entered_otp = request.POST.get("otp", "").strip()
+
+            saved_email = request.session.get("student_reg_email")
+            saved_otp = request.session.get("student_reg_otp")
+            saved_token = request.session.get("student_reg_token")
+
+            if not saved_email or not saved_otp or saved_token != str(token):
+                return render(request, "batches/student_email_otp.html", {
+                    "batch": reg_link.batch,
+                    "show_otp": False,
+                    "email": "",
+                    "manual_mode": False,
+                    "error": "Please send OTP first."
+                })
+
+            if email != saved_email:
+                return render(request, "batches/student_email_otp.html", {
+                    "batch": reg_link.batch,
+                    "show_otp": True,
+                    "email": saved_email,
+                    "manual_mode": False,
+                    "error": "Email does not match OTP request."
+                })
+
+            if entered_otp != saved_otp:
+                return render(request, "batches/student_email_otp.html", {
+                    "batch": reg_link.batch,
+                    "show_otp": True,
+                    "email": saved_email,
+                    "manual_mode": False,
+                    "error": "Invalid OTP."
+                })
+
+            request.session["student_reg_verified"] = True
+            request.session["student_reg_token"] = str(token)
+
+            existing_student = StudentProfile.objects.filter(
+                user__email=saved_email
+            ).first()
+
+            if existing_student:
+                BatchStudent.objects.get_or_create(
+                    batch=reg_link.batch,
+                    student=existing_student,
+                    defaults={"registration_link": reg_link}
+                )
+
+                clear_student_registration_session(request)
+
+                return render(request, "batches/registration_success.html", {
+                    "batch": reg_link.batch
+                })
+
+            return redirect("student_registration_form", token=token)
+
+    email_value = request.session.get("student_reg_email", "")
+    show_otp = bool(email_value)
+
+    return render(request, "batches/student_email_otp.html", {
+        "batch": reg_link.batch,
+        "show_otp": show_otp,
+        "email": email_value,
+        "manual_mode": False
+    })
+
+
+def student_registration_form(request, token):
+    link = get_object_or_404(
+        BatchRegistrationLink,
+        token=token,
+        is_active=True
+    )
+
+    email = request.session.get("student_reg_email")
+    verified = request.session.get("student_reg_verified")
+    saved_token = request.session.get("student_reg_token")
+
+    if not email or not verified or saved_token != str(token):
+        messages.error(request, "Email not found. Please verify OTP again.")
+        return redirect("student_email_otp_entry", token=token)
+
+    if request.method == "POST":
+        full_name = request.POST.get("full_name", "").strip()
+        phone_number = request.POST.get("phone_number", "").strip()
+        roll_number = request.POST.get("roll_number", "").strip()
+        aadhar_no = request.POST.get("aadhar_no", "").strip()
+        address = request.POST.get("address", "").strip()
+        password = request.POST.get("password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+
+        if not full_name or not phone_number or not roll_number or not aadhar_no:
+            messages.error(request, "Full name, phone number, roll number and Aadhar number are required.")
+            return redirect("student_registration_form", token=token)
+
+        if not password or not confirm_password:
+            messages.error(request, "Password and confirm password are required.")
+            return redirect("student_registration_form", token=token)
+
+        if password != confirm_password:
+            messages.error(request, "Passwords do not match.")
+            return redirect("student_registration_form", token=token)
+
+        user, created = User.objects.get_or_create(
+            email=email,
+            defaults={
+                "full_name": full_name,
+                "role": "student",
+                "is_active": True,
+            }
+        )
+
+        if created:
+            user.set_password(password)
+            user.save()
+        else:
+            if full_name:
+                user.full_name = full_name
+            if user.role != "student":
+                user.role = "student"
+            user.save()
+
+        student_profile, profile_created = StudentProfile.objects.get_or_create(
+            user=user,
+            defaults={
+                "address": address,
+                "phone_number": phone_number,
+                "roll_number": roll_number,
+                "aadhar_no": aadhar_no,
+            }
+        )
+
+        if not profile_created:
+            student_profile.address = address
+            student_profile.phone_number = phone_number
+            student_profile.roll_number = roll_number
+            student_profile.aadhar_no = aadhar_no
+            student_profile.save()
+
+        BatchStudent.objects.get_or_create(
+            batch=link.batch,
+            student=student_profile,
+            defaults={"registration_link": link}
+        )
+
+        clear_student_registration_session(request)
+
+        messages.success(request, "Student registered successfully.")
+        return render(request, "batches/registration_success.html", {
+            "batch": link.batch
+        })
+
+    return render(request, "batches/student_registration_form.html", {
+        "batch": link.batch,
+        "email": email,
+        "public_mode": True,
+        "manual_mode": False,
+    })
+
+
+@login_required
+def manual_register_student(request, batch_id):
+    batch = get_object_or_404(Batch, id=batch_id)
+
+    if not can_manage_batch(request.user, batch):
+        return HttpResponseForbidden("You are not allowed to register students in this batch.")
+
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+
+        if not email:
+            return render(request, "batches/student_email_otp.html", {
+                "batch": batch,
+                "manual_mode": True,
+                "show_otp": False,
+                "email": "",
+                "error": "Email is required."
+            })
+
+        if email == request.user.email and is_assigned_teacher_of_batch(request.user, batch):
+            return render(request, "batches/student_email_otp.html", {
+                "batch": batch,
+                "manual_mode": True,
+                "show_otp": False,
+                "email": email,
+                "error": "You cannot register yourself in the batch assigned to you."
+            })
+
+        existing_student = StudentProfile.objects.filter(
+            user__email=email
+        ).first()
+
+        if existing_student:
+            BatchStudent.objects.get_or_create(
+                batch=batch,
+                student=existing_student,
+                defaults={"registration_link": None}
+            )
+
+            messages.success(request, f"{existing_student.user.full_name} linked to {batch.name}.")
+            return redirect_dashboard(request.user)
+
+        existing_user = User.objects.filter(email=email).first()
+
+        request.session["manual_reg_email"] = email
+        request.session["manual_reg_batch_id"] = batch.id
+
+        if existing_user:
+            request.session["manual_existing_user_id"] = existing_user.id
+        else:
+            request.session.pop("manual_existing_user_id", None)
+
+        return redirect("manual_register_student_form", batch_id=batch.id)
+
+    return render(request, "batches/student_email_otp.html", {
+        "batch": batch,
+        "manual_mode": True,
+        "show_otp": False,
+        "email": ""
+    })
+
+
+@login_required
+def manual_register_student_form(request, batch_id):
+    batch = get_object_or_404(Batch, id=batch_id)
+
+    if not can_manage_batch(request.user, batch):
+        return HttpResponseForbidden("You are not allowed to add students.")
+
+    session_batch_id = request.session.get("manual_reg_batch_id")
+    email = request.session.get("manual_reg_email")
+    existing_user_id = request.session.get("manual_existing_user_id")
+
+    if session_batch_id != batch.id or not email:
+        messages.error(request, "Manual registration session expired. Please enter email again.")
+        return redirect("manual_register_student", batch_id=batch.id)
+
+    if request.method == "POST":
+        full_name = request.POST.get("full_name", "").strip()
+        phone_number = request.POST.get("phone_number", "").strip()
+        roll_number = request.POST.get("roll_number", "").strip()
+        aadhar_no = request.POST.get("aadhar_no", "").strip()
+        address = request.POST.get("address", "").strip()
+
+        if not full_name or not phone_number or not roll_number or not aadhar_no:
+            messages.error(request, "Full name, phone number, roll number and Aadhar number are required.")
+            return redirect("manual_register_student_form", batch_id=batch.id)
+
+        password_sent = False
+        random_password = None
+
+        if existing_user_id:
+            user = get_object_or_404(User, id=existing_user_id)
+
+            if full_name:
+                user.full_name = full_name
+
+            if existing_user_id:
+                  user = get_object_or_404(User, id=existing_user_id)
+
+                  if full_name:
+                      user.full_name = full_name
+
+                  user.save()
+
+            user.save()
+
+        else:
+            random_password = get_random_string(length=10)
+
+            user = User.objects.create_user(
+                email=email,
+                password=random_password,
+                full_name=full_name,
+                role="student",
+                is_active=True
+            )
+
+            send_mail(
+                subject="Student Account Created",
+                message=(
+                    f"Dear {full_name},\n\n"
+                    f"Your student account has been created.\n\n"
+                    f"Email: {email}\n"
+                    f"Temporary Password: {random_password}\n\n"
+                    f"Please login and change your password after first login."
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[email],
+                fail_silently=False,
+            )
+
+            password_sent = True
+
+        student_profile, profile_created = StudentProfile.objects.get_or_create(
+            user=user,
+            defaults={
+                "address": address,
+                "phone_number": phone_number,
+                "roll_number": roll_number,
+                "aadhar_no": aadhar_no,
+            }
+        )
+
+        if not profile_created:
+            student_profile.address = address
+            student_profile.phone_number = phone_number
+            student_profile.roll_number = roll_number
+            student_profile.aadhar_no = aadhar_no
+            student_profile.save()
+
+        BatchStudent.objects.get_or_create(
+            batch=batch,
+            student=student_profile,
+            defaults={"registration_link": None}
+        )
+
+        clear_manual_registration_session(request)
+
+        if password_sent:
+            messages.success(
+                request,
+                "Student profile created, linked with batch, and temporary password sent by email."
+            )
+        else:
+            messages.success(
+                request,
+                "Student profile created and linked with batch. Existing user found, so password was not sent."
+            )
+
+        return redirect("batch_student_list", batch_id=batch.id)
+
+    return render(request, "batches/student_registration_form.html", {
+        "batch": batch,
+        "email": email,
+        "manual_mode": True,
+        "public_mode": False,
+    })
+
+
+@login_required
+def manual_add_student_to_batch(request, batch_id):
+    batch = get_object_or_404(Batch, id=batch_id)
+
+    if not can_manage_batch(request.user, batch):
+        return HttpResponseForbidden("You are not allowed to add students to this batch.")
+
+    if request.method == "POST":
+        student_id = request.POST.get("student_id")
+        student = get_object_or_404(StudentProfile, id=student_id)
+
+        _, created = BatchStudent.objects.get_or_create(
+            batch=batch,
+            student=student,
+            defaults={"registration_link": None}
+        )
+
+        if created:
+            messages.success(request, f"{student.user.full_name} added to {batch.name}.")
+        else:
+            messages.info(request, f"{student.user.full_name} is already in {batch.name}.")
+
+    return redirect_dashboard(request.user)
+
+
+@login_required
+def batch_student_list(request, batch_id):
+    batch = get_object_or_404(
+        Batch.objects.select_related("assigned_teacher__user").prefetch_related(
+            Prefetch(
+                "batch_students",
+                queryset=BatchStudent.objects.select_related(
+                    "student__user",
+                    "registration_link"
+                )
+            )
+        ),
+        id=batch_id
+    )
+
+    if not can_manage_batch(request.user, batch):
+        return HttpResponseForbidden("You are not allowed to view students of this batch.")
+
+    return render(request, "batches/batch_student_list.html", {
+        "batch": batch,
+        "batch_students": batch.batch_students.all(),
+    })
+
+@login_required
+def student_dashboard(request):
+    student_profile = StudentProfile.objects.filter(user=request.user).first()
+
+    if not student_profile:
+        return render(request, "core/unauthorized.html", status=403)
+
+    batch_students = BatchStudent.objects.filter(
+        student=student_profile
+    ).select_related("batch", "registration_link")
+
+    return render(request, "core/student_dashboard.html", {
+        "student_profile": student_profile,
+        "batch_students": batch_students,
+    })

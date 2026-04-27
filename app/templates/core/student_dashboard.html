@@ -5,6 +5,41 @@
 </head>
 <body>
     <h1>Student Dashboard</h1>
-    <p>Welcome to the student dashboard.</p>
+
+    <p>Welcome, {{ request.user.full_name }}</p>
+
+    <h2>My Registered Batches</h2>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Batch Name</th>
+            <th>Registration Type</th>
+        </tr>
+
+        {% for item in batch_students %}
+        <tr>
+            <td>{{ item.batch.name }}</td>
+            <td>
+                {% if item.registration_link %}
+                    Public Link
+                {% else %}
+                    Manual
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="2">You are not registered in any batch.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <br>
+
+    {% if request.user.role == "admin" %}
+        <a href="{% url 'admin_dashboard' %}">Back to Admin Dashboard</a>
+    {% elif request.user.role == "teacher" %}
+        <a href="{% url 'teacher_dashboard' %}">Back to Teacher Dashboard</a>
+    {% endif %}
 </body>
 </html>
