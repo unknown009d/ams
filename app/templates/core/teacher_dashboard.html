@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Teacher Dashboard</title>
+</head>
+<body>
+    <h1>Teacher Dashboard</h1>
+
+    <p>Welcome, {{ request.user.full_name }}</p>
+
+    <ul>
+        <li><a href="{% url 'account_logout' %}">Sign Out</a></li>
+    </ul>
+
+    <hr>
+
+    <h2>My Assigned Batches</h2>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Batch Name</th>
+            <th>Status</th>
+            <th>Actions</th>
+            <th>Active Link</th>
+        </tr>
+
+        {% for batch in assigned_batches %}
+        <tr>
+            <td>{{ batch.name }}</td>
+            <td>
+                {% if batch.active_link %}
+                    Active
+                {% else %}
+                    Inactive
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'activate_batch' batch.id %}">Activate</a>
+                <a href="{% url 'deactivate_batch' batch.id %}">Deactivate</a>
+            </td>
+            <td>
+                {% if batch.active_link %}
+                    <a href="{% url 'register_with_batch_link' batch.active_link.token %}" target="_blank">Open Link</a>
+                    <br>
+                    {{ request.scheme }}://{{ request.get_host }}{% url 'register_with_batch_link' batch.active_link.token %}
+                {% else %}
+                    No active link
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No assigned batches found.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

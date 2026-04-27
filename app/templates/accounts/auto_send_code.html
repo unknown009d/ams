@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sending OTP</title>
+</head>
+<body>
+    <h2>Sending OTP...</h2>
+    <p>Please wait. We are sending a one-time code to your email.</p>
+
+    <form id="send-code-form" method="post" action="{% url 'account_request_login_code' %}">
+        {% csrf_token %}
+        <input type="hidden" name="email" value="{{ email }}">
+        <noscript>
+            <button type="submit">Send OTP</button>
+        </noscript>
+    </form>
+
+    <script>
+        document.getElementById("send-code-form").submit();
+    </script>
+</body>
+</html>

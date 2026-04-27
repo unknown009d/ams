@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+</head>
+<body>
+    <h1>Admin Dashboard</h1>
+
+    <p>Welcome, {{ request.user.full_name }}</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color: green;">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <ul>
+        <li><a href="{% url 'teacher_create' %}">Add Teacher</a></li>
+        <li><a href="{% url 'account_logout' %}">Sign Out</a></li>
+    </ul>
+
+    <hr>
+
+    <h2>Create Batch</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Create Batch</button>
+    </form>
+
+    <hr>
+
+    <h2>All Batches</h2>
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Batch Name</th>
+            <th>Assigned Teacher</th>
+            <th>Status</th>
+            <th>Actions</th>
+            <th>Active Link</th>
+        </tr>
+        {% for batch in batches %}
+        <tr>
+            <td>{{ batch.name }}</td>
+            <td>
+                {% if batch.assigned_teacher %}
+                    {{ batch.assigned_teacher.user.full_name }}
+                {% else %}
+                    Not Assigned
+                {% endif %}
+            </td>
+            <td>
+                {% with active_found=False %}
+                    {% for link in batch.registration_links.all %}
+                        {% if link.is_active %}
+                            Active
+                        {% endif %}
+                    {% empty %}
+                        Inactive
+                    {% endfor %}
+                {% endwith %}
+            </td>
+            <td>
+                <a href="{% url 'activate_batch' batch.id %}">Activate</a>
+                <a href="{% url 'deactivate_batch' batch.id %}">Deactivate</a>
+            </td>
+            <td>
+                {% for link in batch.registration_links.all %}
+                    {% if link.is_active %}
+                        <a href="{% url 'register_with_batch_link' link.token %}" target="_blank">
+                            Open Link
+                        </a>
+                        <br>
+                        {{ request.scheme }}://{{ request.get_host }}{% url 'register_with_batch_link' link.token %}
+                    {% endif %}
+                {% empty %}
+                    No active link
+                {% endfor %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No batches found.</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <hr>
+
+    <h2>Teachers and Assigned Batches</h2>
+
+    {% for teacher in teachers %}
+        <h3>{{ teacher.user.full_name }}</h3>
+        <ul>
+            {% for batch in teacher.batches.all %}
+                <li>{{ batch.name }}</li>
+            {% empty %}
+                <li>No batch assigned</li>
+            {% endfor %}
+        </ul>
+    {% empty %}
+        <p>No teachers found.</p>
+    {% endfor %}
+</body>
+</html>
