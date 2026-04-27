@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Teacher</title>
+</head>
+<body>
+    <h2>Add Teacher</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color:red;">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Create Teacher</button>
+    </form>
+
+    <p><a href="{% url 'admin_dashboard' %}">Back to Dashboard</a></p>
+</body>
+</html>

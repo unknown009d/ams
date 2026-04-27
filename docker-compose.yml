@@ -3,6 +3,9 @@ services:
     build:
       context: .
       dockerfile: docker/django/Dockerfile
+      args:
+        UID: ${UID}
+        GID: ${GID}
     user: "${UID}:${GID}"
     volumes:
       - ./app:/app
@@ -18,6 +21,7 @@ services:
     build:
       context: .
       dockerfile: docker/node/Dockerfile
+    user: "${UID}:${GID}"
     volumes:
       - ./:/app
     environment:
