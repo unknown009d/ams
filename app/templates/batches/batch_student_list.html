@@ -1,46 +1,341 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Batch Students</title>
+
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --border: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 18px;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 18px;
+            margin-top: 12px;
+        }
+
+        .meta-item {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .meta-item strong {
+            color: var(--text);
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .section-header p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .count-badge {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th {
+            background: #f8fafc;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #374151;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .student-name {
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .email {
+            color: var(--muted);
+            word-break: break-word;
+        }
+
+        .pill {
+            display: inline-flex;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px;
+        }
+
+        .actions {
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-soft {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-soft:hover {
+            background: #f8fafc;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .topbar,
+            .card {
+                padding: 18px;
+            }
+
+            .topbar h1 {
+                font-size: 24px;
+            }
+
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header {
+                display: block;
+            }
+
+            .count-badge {
+                display: inline-flex;
+                margin-top: 10px;
+            }
+
+            .actions {
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Students in {{ batch.name }}</h1>
 
-    {% if batch.assigned_teacher %}
-        <p>Assigned Teacher: {{ batch.assigned_teacher.user.full_name }}</p>
-    {% endif %}
+<div class="page">
 
-    <table border="1" cellpadding="8">
-        <tr>
-            <th>Student Name</th>
-            <th>Email</th>
-            <th>Registration Type</th>
-        </tr>
-        {% for item in batch_students %}
-        <tr>
-            <td>{{ item.student.user.full_name }}</td>
-            <td>{{ item.student.user.email }}</td>
-            <td>
-                {% if item.registration_link %}
-                    Through Link
-                {% else %}
-                    Manual
+    <section class="topbar">
+        <h1>Students in Batch</h1>
+
+        <div class="meta-grid">
+            <div class="meta-item">
+                <strong>Batch:</strong> {{ batch.name }}
+            </div>
+
+            {% if batch.course %}
+                <div class="meta-item">
+                    <strong>Course:</strong> {{ batch.course.name }}
+                </div>
+
+                <div class="meta-item">
+                    <strong>Course Type:</strong> {{ batch.course.course_type.name }}
+                </div>
+            {% endif %}
+
+            <div class="meta-item">
+                <strong>Batch Created At:</strong> {{ batch.created_at|date:"d-m-Y h:i A" }}
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h2>Registered Students</h2>
+                <p>Students linked with this batch are listed below.</p>
+            </div>
+
+            <div class="count-badge">
+                Total Students: {{ batch_students|length }}
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Email</th>
+                    <th>Roll Number</th>
+                    <th>Aadhaar No</th>
+                    <th>Registered At</th>
+                </tr>
+
+                {% for item in batch_students %}
+                    <tr>
+                        <td>
+                            <span class="student-name">
+                                {{ item.student.user.full_name }}
+                            </span>
+                        </td>
+                        <td class="email">
+                            {{ item.student.user.email }}
+                        </td>
+                        <td>
+                            <span class="pill">
+                                {{ item.student.roll_number }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="pill">
+                                {{ item.student.aadhar_no }}
+                            </span>
+                        </td>
+                        <td>
+                            {{ item.created_at|date:"d-m-Y h:i A" }}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" class="empty">
+                            No students found in this batch.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <div class="actions">
+            <div>
+                {% if request.user.role == "admin" %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">
+                        Back to Admin Dashboard
+                    </a>
+                {% elif request.user.role == "teacher" %}
+                    <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">
+                        Back to Teacher Dashboard
+                    </a>
                 {% endif %}
-            </td>
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="3">No students found in this batch.</td>
-        </tr>
-        {% endfor %}
-    </table>
+            </div>
+        </div>
+    </section>
 
-    <br>
+</div>
 
-    {% if request.user.role == "admin" %}
-        <a href="{% url 'admin_dashboard' %}">Back to Admin Dashboard</a>
-    {% else %}
-        <a href="{% url 'teacher_dashboard' %}">Back to Teacher Dashboard</a>
-    {% endif %}
 </body>
 </html>

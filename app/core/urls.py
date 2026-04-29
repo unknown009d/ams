@@ -1,8 +1,40 @@
 from django.urls import path
-from .views import admin_dashboard, teacher_dashboard, student_dashboard
+from . import views
 
 urlpatterns = [
-    path("admin-dashboard/", admin_dashboard, name="admin_dashboard"),
-    path("teacher-dashboard/", teacher_dashboard, name="teacher_dashboard"),
-    path("student-dashboard/", student_dashboard, name="student_dashboard"),
+    path("admin-dashboard/", views.admin_dashboard, name="admin_dashboard"),
+    path("teacher-dashboard/", views.teacher_dashboard, name="teacher_dashboard"),
+    path("student-dashboard/", views.student_dashboard, name="student_dashboard"),
+    path("student-dashboard/batch/<int:batch_id>/attendance/", views.student_batch_attendance, name="student_batch_attendance"),
+
+    path("batch/<int:batch_id>/approve/", views.approve_batch, name="approve_batch"),
+    path("batch/<int:batch_id>/reject/", views.reject_batch, name="reject_batch"),
+    path("student-dashboard/profile/edit/", views.edit_student_profile, name="edit_student_profile"),
+
+    path(
+        "student-registration/<int:batch_student_id>/approve/",
+        views.approve_student_registration,
+        name="approve_student_registration"
+    ),
+    path(
+        "student-registration/<int:batch_student_id>/reject/",
+        views.reject_student_registration,
+        name="reject_student_registration"
+    ),
+
+    path(
+        "batch/<int:batch_id>/sessions/create/",
+        views.create_class_session,
+        name="create_class_session"
+    ),
+    path(
+        "batch/<int:batch_id>/sessions/",
+        views.batch_sessions,
+        name="batch_sessions"
+    ),
+    path(
+        "session/<int:session_id>/attendance/",
+        views.take_attendance_session,
+        name="take_attendance_session"
+    ),
 ]

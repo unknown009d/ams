@@ -1,68 +1,289 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Registration Form</title>
+
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --border: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger-bg: #fef2f2;
+            --danger-text: #991b1b;
+            --danger-border: #fecaca;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .page {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 18px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .batch-badge {
+            display: inline-block;
+            margin-top: 12px;
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .messages {
+            margin-bottom: 16px;
+        }
+
+        .message {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border: 1px solid var(--danger-border);
+            padding: 11px 13px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #374151;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 14px;
+            background: #ffffff;
+            color: var(--text);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        input[readonly] {
+            background: #f9fafb;
+            color: var(--muted);
+            cursor: not-allowed;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 22px;
+        }
+
+        button {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            min-width: 150px;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .header,
+            .card {
+                padding: 18px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                display: block;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Student Registration Form</h1>
-    <h2>Batch: {{ batch.name }}</h2>
 
-    <form method="post">
-        {% csrf_token %}
+<div class="page">
 
-        <!-- Email -->
-        <p>
-            <label>Email</label><br>
-            <input type="email" value="{{ email }}" readonly>
-        </p>
+    <section class="header">
+        <h1>Student Registration Form</h1>
+        <p>Please fill in the required details to register for the batch.</p>
 
-        <!-- Hidden email for backend -->
-        <input type="hidden" name="email" value="{{ email }}">
+        <div class="batch-badge">
+            Batch: {{ batch.name }}
+        </div>
+    </section>
+
+    <section class="card">
 
         {% if messages %}
-            {% for message in messages %}
-                <p style="color:red;">{{ message }}</p>
-            {% endfor %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message">{{ message }}</div>
+                {% endfor %}
+            </div>
         {% endif %}
 
-        <p>
-            <label>Full Name</label><br>
-            <input type="text" name="full_name" required>
-        </p>
+        <form method="post">
+            {% csrf_token %}
 
-        <p>
-            <label>Phone Number</label><br>
-            <input type="text" name="phone_number" required>
-        </p>
+            <div class="form-grid">
 
-        <p>
-            <label>Address</label><br>
-            <textarea name="address" required></textarea>
-        </p>
+                <div class="form-group full">
+                    <label>Email</label>
+                    <input type="email" value="{{ email }}" readonly>
+                    <input type="hidden" name="email" value="{{ email }}">
+                </div>
 
-        <p>
-            <label>Aadhaar Number</label><br>
-            <input type="text" name="aadhar_no" maxlength="12" pattern="\d{12}" required>
-        </p>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" required>
+                </div>
 
-        <p>
-            <label>Roll Number</label><br>
-            <input type="text" name="roll_number" required>
-        </p>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="phone_number" required>
+                </div>
 
-        {% if public_mode %}
-            <p>
-                <label>Password</label><br>
-                <input type="password" name="password" required>
-            </p>
+                <div class="form-group full">
+                    <label>Address</label>
+                    <textarea name="address" required></textarea>
+                </div>
 
-            <p>
-                <label>Confirm Password</label><br>
-                <input type="password" name="confirm_password" required>
-            </p>
-        {% endif %}
+                <div class="form-group">
+                    <label>Aadhaar Number</label>
+                    <input
+                        type="text"
+                        name="aadhar_no"
+                        maxlength="12"
+                        pattern="\d{12}"
+                        required
+                    >
+                    <span class="hint">Enter 12 digit Aadhaar number.</span>
+                </div>
 
-        <button type="submit">Register</button>
-    </form>
+                <div class="form-group">
+                    <label>Roll Number</label>
+                    <input type="text" name="roll_number" required>
+                </div>
+
+                {% if public_mode %}
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" name="password" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" name="confirm_password" required>
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <div class="actions">
+                <button type="submit">Register</button>
+            </div>
+        </form>
+
+    </section>
+
+</div>
+
 </body>
 </html>

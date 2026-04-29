@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Student Profile</title>
+
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --border: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success-bg: #ecfdf5;
+            --success-text: #166534;
+            --danger-bg: #fef2f2;
+            --danger-text: #991b1b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .page {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 11px 13px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .success {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .error {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .full {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 14px;
+            background: white;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        input[readonly] {
+            background: #f9fafb;
+            color: var(--muted);
+        }
+
+        hr {
+            margin: 22px 0;
+            border: none;
+            border-top: 1px solid var(--border);
+        }
+
+        .actions {
+            margin-top: 22px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn,
+        button {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+        }
+
+        .btn:hover,
+        button:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-soft {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-soft:hover {
+            background: #f8fafc;
+        }
+
+        .note {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .btn,
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+    <section class="card">
+        <h1>Edit Student Profile</h1>
+        <p class="subtitle">Update your personal details and password.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {% if message.tags == 'success' %}success{% else %}error{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <!-- PROFILE SECTION -->
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label>Email</label>
+                    <input type="email" value="{{ request.user.email }}" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" value="{{ request.user.full_name }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" name="phone_number" value="{{ student_profile.phone_number }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Aadhaar Number</label>
+                    <input type="text" name="aadhar_no" value="{{ student_profile.aadhar_no }}" maxlength="12" pattern="\d{12}" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Roll Number</label>
+                    <input type="text" name="roll_number" value="{{ student_profile.roll_number }}" required>
+                </div>
+
+                <div class="form-group full">
+                    <label>Address</label>
+                    <textarea name="address" required>{{ student_profile.address }}</textarea>
+                </div>
+            </div>
+
+            <!-- PASSWORD SECTION -->
+            <hr>
+
+            <h3>Change Password</h3>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Current Password</label>
+                    <input type="password" name="current_password">
+                </div>
+
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" name="new_password">
+                </div>
+
+                <div class="form-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" name="confirm_password">
+                </div>
+            </div>
+
+            <p class="note">
+                Leave password fields empty if you do not want to change password.
+            </p>
+
+            <div class="actions">
+                <a href="{% url 'student_dashboard' %}" class="btn btn-soft">Back to Dashboard</a>
+                <button type="submit">Update Profile</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+</body>
+</html>

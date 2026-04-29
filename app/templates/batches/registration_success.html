@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Successful</title>
+
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --border: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success-bg: #ecfdf5;
+            --success-text: #166534;
+            --success-border: #bbf7d0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .card {
+            width: 100%;
+            max-width: 560px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 32px;
+            text-align: center;
+        }
+
+        .icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--success-bg);
+            color: var(--success-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            font-weight: bold;
+            margin: 0 auto 18px;
+            border: 1px solid var(--success-border);
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .message {
+            color: var(--success-text);
+            background: var(--success-bg);
+            border: 1px solid var(--success-border);
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        p {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 6px;
+        }
+
+        .batch {
+            margin-top: 14px;
+            display: inline-block;
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .actions {
+            margin-top: 24px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            min-width: 130px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-soft {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-soft:hover {
+            background: #f8fafc;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 24px 18px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .actions {
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <div class="icon">✓</div>
+
+    <h1>Registration Submitted</h1>
+
+    <div class="message">
+        {{ message }}
+    </div>
+
+    <p>Your registration has been submitted successfully.</p>
+    <p>Please wait for approval from the admin or assigned teacher.</p>
+
+    {% if batch %}
+        <div class="batch">
+            Batch: {{ batch.name }}
+        </div>
+    {% endif %}
+
+    <div class="actions">
+        {% if request.user.is_authenticated %}
+            <a href="/signout/" class="btn btn-soft">Sign Out</a>
+
+            {% if request.user.role == "student" %}
+                <a href="{% url 'student_dashboard' %}" class="btn">Go to Dashboard</a>
+            {% elif request.user.role == "admin" %}
+                <a href="{% url 'admin_dashboard' %}" class="btn">Go to Dashboard</a>
+            {% elif request.user.role == "teacher" %}
+                <a href="{% url 'teacher_dashboard' %}" class="btn">Go to Dashboard</a>
+            {% endif %}
+        {% else %}
+            <a href="/signin/" class="btn">Sign In</a>
+        {% endif %}
+    </div>
+</div>
+
+</body>
+</html>
