@@ -134,7 +134,10 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
-
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+    BASE_DIR / "static_build",
+]
 
 # ======== CODE ADDED BY RONIT =========
 #   - TODO: Shift secrets to .env file

@@ -10,6 +10,9 @@ from batches.forms import BatchCreateForm
 from courses.models import Course
 from courses.forms import CourseCreateForm
 
+def index(request):
+    return render(request, "core/index.html")
+
 @login_required
 def admin_dashboard(request):
     if request.user.role != "admin":
