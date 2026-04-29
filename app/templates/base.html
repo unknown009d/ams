@@ -14,6 +14,32 @@
     <header>{% block header %}{% endblock %}</header>
     <main>{% block content %}{% endblock %}</main>
     <footer>{% block footer %}{% endblock %}</footer>
+    <script>
+        const shareCurrentPage = () => {
+            const url = window.location.href;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: document.title,
+                    url: url
+                }).catch(console.error);
+            } else {
+                // fallback: copy to clipboard
+                navigator.clipboard.writeText(url)
+                    .then(() => alert('Link copied!'))
+                    .catch(() => alert('Copy failed'));
+            }
+        }
+        const scrollCarousel = (direction) => {
+            const carousel = document.querySelector('.carousel');
+            const scrollAmount = carousel.offsetWidth; // one screen
+
+            carousel.scrollBy({
+                left: direction * scrollAmount,
+                behavior: 'smooth'
+            });
+        }
+    </script>
 </body>
 
 </html>

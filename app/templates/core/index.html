@@ -6,9 +6,127 @@ Attendance Management System
 {% endblock %}
 
 {% block content %}
-<section class="p-6 mt-5">
-  <img src="{% static 'assets/Logo.png' %}" width="72px" alt="AMS Logo">
-  <h2 class="text-5xl mt-8">Sign In</h2>
-  <p class="mt-6">to continue in Attendance Management System</p>
+<section class="p-8 mt-2 md:mx-auto md:w-6/12">
+  <div class="flex flex-row md:flex-row-reverse items-start md:justify-between justify-start gap-4">
+    <img src="{% static 'assets/Logo.png' %}" class="w-21 md:w-32 md:scale-150 md:translate-y-8" alt="AMS Logo">
+    <div>
+      <h2 class="text-2xl md:text-6xl font-medium mb-2 md:mb-8">Amsys</h2>
+      <a href="https://nielit.gov.in/agartala/index.php" target="_blank"
+        class="text-sm font-semibold link link-hover link-primary">NIELIT Agartala</a>
+      <p class="text-xs opacity-80">Might contains ads • No In-app purchases</p>
+    </div>
+  </div>
+
+  <div class="flex flex-row gap-4 my-6 items-center justify-around md:w-100">
+    <div>
+      <div class="flex flex-row items-center justify-center font-medium gap-1">
+        4.5
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-3">
+          <path fill-rule="evenodd"
+            d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z"
+            clip-rule="evenodd" />
+        </svg>
+      </div>
+      <p class="text-xs">1+ reviews</p>
+    </div>
+
+    <div class="w-px h-8 bg-base-300"></div>
+
+    <div>
+      <div class="flex flex-row items-center justify-center font-medium gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+          class="lucide lucide-arrow-down-to-line-icon lucide-arrow-down-to-line">
+          <path d="M12 17V3" />
+          <path d="m6 11 6 6 6-6" />
+          <path d="M19 21H5" />
+        </svg>
+      </div>
+      <p class="text-xs">200 kb</p>
+    </div>
+
+    <div class="w-px h-8 bg-base-300"></div>
+
+    <div>
+      <div class="flex flex-row items-center justify-center font-medium gap-1">
+        100+
+      </div>
+      <p class="text-xs">Downloads</p>
+    </div>
+
+  </div>
+
+  <div class="flex flex-col md:flex-row md:justify-start md:items-start gap-2 mb-4 md:w-48">
+    <button class="btn btn-primary shadow-none rounded-4xl md:rounded-lg py-5 w-full">
+      Install
+    </button>
+    <button onclick="shareCurrentPage()"
+      class="btn btn-primary btn-ghost shadow-none fixed top-5 right-5 md:flex md:rounded-lg md:py-5">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="lucide lucide-share2-icon lucide-share-2">
+        <circle cx="18" cy="5" r="3" />
+        <circle cx="6" cy="12" r="3" />
+        <circle cx="18" cy="19" r="3" />
+        <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+        <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+      </svg>
+      <span class="hidden md:inline">Share</span>
+    </button>
+  </div>
+
+  <div class="relative max-w-md md:mt-8">
+
+    <!-- Carousel -->
+    <div class="carousel carousel-center bg-base rounded-box h-64 md:h-80 space-x-4">
+
+      <a id="slide1" href="{% static 'amsys1.jpg' %}" target="_blank" class="carousel-item">
+        <img src="{% static 'amsys1.jpg' %}" class="rounded-box" />
+      </a>
+
+      <a id="slide2" href="{% static 'amsys2.jpg' %}" target="_blank" class="carousel-item">
+        <img src="{% static 'amsys2.jpg' %}" class="rounded-box" />
+      </a>
+
+      <a id="slide3" href="{% static 'amsys3.jpg' %}" target="_blank" class="carousel-item">
+        <img src="{% static 'amsys3.jpg' %}" class="rounded-box" />
+      </a>
+
+      <a id="slide4" href="{% static 'amsys4.jpg' %}" target="_blank" class="carousel-item">
+        <img src="{% static 'amsys4.jpg' %}" class="rounded-box" />
+      </a>
+
+    </div>
+
+    <!-- Desktop Controls -->
+    <div class="hidden md:flex justify-between items-center absolute inset-y-0 left-0 right-0 px-2">
+
+      <!-- Prev -->
+      <button onclick="scrollCarousel(-1)" class="btn btn-circle btn-sm bg-base-100/70 hover:bg-base-100">
+        ❮
+      </button>
+
+      <!-- Next -->
+      <button onclick="scrollCarousel(1)" class="btn btn-circle btn-sm bg-base-100/70 hover:bg-base-100">
+        ❯
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="my-6 flex flex-col gap-2">
+    <h3 class="font-medium text-normal">About this app</h3>
+    <p class="text-sm opacity-80">
+      Non-AI powered Attendance Management System.
+    </p>
+  </div>
+
+  <div class="flex flex-wrap gap-4 mt-4">
+    <span class="badge badge-soft badge-primary text-sm font-medium p-3 opacity-80">#1 top free in NIELIT</span>
+    <span class="badge badge-soft badge-primary text-sm font-medium p-3 opacity-80">Non-AI playground</span>
+    <span class="badge badge-soft badge-primary text-sm font-medium p-3 opacity-80">Makes your life arguably
+      easier</span>
+  </div>
 </section>
 {% endblock %}
