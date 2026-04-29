@@ -2784,11 +2784,17 @@
   .top-5 {
     top: calc(var(--spacing) * 5);
   }
+  .top-auto {
+    top: auto;
+  }
   .right-0 {
     right: calc(var(--spacing) * 0);
   }
   .right-5 {
     right: calc(var(--spacing) * 5);
+  }
+  .right-auto {
+    right: auto;
   }
   .left-0 {
     left: calc(var(--spacing) * 0);
@@ -4396,14 +4402,29 @@
       position: fixed;
     }
   }
+  .md\:static {
+    @media (width >= 48rem) {
+      position: static;
+    }
+  }
   .md\:top-5 {
     @media (width >= 48rem) {
       top: calc(var(--spacing) * 5);
     }
   }
+  .md\:top-auto {
+    @media (width >= 48rem) {
+      top: auto;
+    }
+  }
   .md\:right-5 {
     @media (width >= 48rem) {
       right: calc(var(--spacing) * 5);
+    }
+  }
+  .md\:right-auto {
+    @media (width >= 48rem) {
+      right: auto;
     }
   }
   .md\:mx-auto {
