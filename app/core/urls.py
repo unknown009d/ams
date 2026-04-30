@@ -1,7 +1,9 @@
 from django.urls import path
 from . import views
+from .views import admin_dashboard, teacher_dashboard, student_dashboard, index
 
 urlpatterns = [
+    path("", index, name="index"),
     path("admin-dashboard/", views.admin_dashboard, name="admin_dashboard"),
     path("teacher-dashboard/", views.teacher_dashboard, name="teacher_dashboard"),
     path("student-dashboard/", views.student_dashboard, name="student_dashboard"),

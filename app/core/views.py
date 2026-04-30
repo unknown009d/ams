@@ -15,6 +15,8 @@ from class_sessions.models import ClassSession
 from attendance.models import Attendance
 from django.contrib.auth.hashers import check_password
 
+def index(request):
+    return render(request, "core/index.html")
 
 def create_default_absent_attendance_for_session(session):
     approved_students = BatchStudent.objects.filter(
