@@ -13,6 +13,7 @@ from courses.forms import CourseCreateForm
 
 from class_sessions.models import ClassSession
 from attendance.models import Attendance
+from django.contrib.auth.hashers import check_password
 
 
 def create_default_absent_attendance_for_session(session):
