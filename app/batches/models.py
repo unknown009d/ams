@@ -24,6 +24,8 @@ class Batch(models.Model):
         related_name="batches"
     )
 
+    is_approved = models.BooleanField(default=False)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -33,22 +35,30 @@ class Batch(models.Model):
     def __str__(self):
         return self.name
 
+
 class BatchRegistrationLink(models.Model):
     batch = models.ForeignKey(
         Batch,
         on_delete=models.CASCADE,
         related_name="registration_links"
     )
+
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True
     )
+
     is_active = models.BooleanField(default=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     deactivated_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
 
     def __str__(self):
         return f"{self.batch.name} - {self.token}"
@@ -74,7 +84,9 @@ class BatchStudent(models.Model):
         blank=True
     )
 
-    created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    is_approved = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         unique_together = ("batch", "student")

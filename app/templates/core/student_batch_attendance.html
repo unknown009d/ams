@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch Attendance</title>
+
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --border: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success-bg: #ecfdf5;
+            --success-text: #166534;
+            --danger-bg: #fef2f2;
+            --danger-text: #991b1b;
+            --warning-bg: #fffbeb;
+            --warning-text: #92400e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .page {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 18px;
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 18px;
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .meta strong {
+            color: var(--text);
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 22px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .section-header h2 {
+            font-size: 21px;
+            margin-bottom: 4px;
+        }
+
+        .section-header p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .summary {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .summary-pill {
+            display: inline-flex;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 620px;
+        }
+
+        th {
+            background: #f8fafc;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #374151;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 13px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status {
+            display: inline-flex;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .present {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .absent {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px;
+        }
+
+        .actions {
+            margin-top: 18px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-soft {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-soft:hover {
+            background: #f8fafc;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .topbar,
+            .card {
+                padding: 18px;
+            }
+
+            .topbar h1 {
+                font-size: 24px;
+            }
+
+            .meta-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .actions {
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <section class="topbar">
+        <h1>{{ batch.name }} Attendance</h1>
+
+        <div class="meta-grid">
+            {% if batch.course %}
+                <p class="meta"><strong>Course:</strong> {{ batch.course.name }}</p>
+
+                {% if batch.course.course_type %}
+                    <p class="meta"><strong>Course Type:</strong> {{ batch.course.course_type.name }}</p>
+                {% endif %}
+            {% endif %}
+
+            {% if batch.assigned_teacher %}
+                <p class="meta"><strong>Teacher:</strong> {{ batch.assigned_teacher.user.full_name }}</p>
+            {% endif %}
+
+            <p class="meta"><strong>Student:</strong> {{ request.user.full_name }}</p>
+            <p class="meta"><strong>Email:</strong> {{ request.user.email }}</p>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-header">
+            <div>
+                <h2>Date-wise Attendance</h2>
+                <p>Your attendance records for this batch are shown below.</p>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+
+                {% for attendance in attendance_records %}
+                    <tr>
+                        <td>{{ attendance.session.date|date:"d-m-Y" }}</td>
+                        <td>
+                            {% if attendance.status == "present" %}
+                                <span class="status present">Present</span>
+                            {% else %}
+                                <span class="status absent">Absent</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="2" class="empty">
+                            No attendance has been marked for this batch yet.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </section>
+
+    <div class="actions">
+        <a href="{% url 'student_dashboard' %}" class="btn btn-soft">Back to Batch List</a>
+
+        {% if request.user.role == "admin" %}
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">Back to Admin Dashboard</a>
+        {% elif request.user.role == "teacher" %}
+            <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">Back to Teacher Dashboard</a>
+        {% endif %}
+
+        <a href="/signout/" class="btn btn-soft">Sign Out</a>
+    </div>
+
+</div>
+
+</body>
+</html>
