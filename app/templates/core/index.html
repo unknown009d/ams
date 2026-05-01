@@ -6,9 +6,9 @@ Attendance Management System
 {% endblock %}
 
 {% block content %}
-<section class="p-8 mt-2 md:mx-auto md:w-6/12">
+<section class="p-8 mt-2 md:mx-auto md:w-8/12 lg:w-6/12">
   <div class="flex flex-row md:flex-row-reverse items-start md:justify-between justify-start gap-4">
-    <img src="{% static 'assets/Logo.png' %}" class="w-21 md:w-32 md:scale-150 md:translate-y-8" alt="AMS Logo">
+    <img src="{% static 'assets/Logo.png' %}" class="w-21 xl:w-32 xl:scale-150 xl:translate-y-8" alt="AMS Logo">
     <div>
       <h2 class="text-2xl md:text-6xl font-medium mb-2 md:mb-8">Amsys</h2>
       <a href="https://nielit.gov.in/agartala/index.php" target="_blank"
@@ -57,9 +57,12 @@ Attendance Management System
   </div>
 
   <div class="flex flex-col md:flex-row md:justify-start md:items-start gap-2 mb-4 md:w-48">
-    <button class="btn btn-primary shadow-none rounded-4xl md:rounded-lg py-5 w-full">
+    <button class="btn btn-primary shadow-none rounded-4xl md:rounded-lg py-5 w-full" id="installBtn">
       Install
     </button>
+    <a href="/signin/" class="btn shadow-none rounded-4xl md:rounded-lg py-5 w-full hidden" id="browserOpen">
+      Open in browser
+    </a>
     <button onclick="shareCurrentPage()"
       class="btn btn-primary btn-ghost shadow-none fixed top-5 right-5 md:static md:top-auto md:right-auto md:flex md:rounded-lg md:py-5">
       <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
@@ -80,20 +83,20 @@ Attendance Management System
     <!-- Carousel -->
     <div class="carousel carousel-center bg-base rounded-box h-64 md:h-80 space-x-4">
 
-      <a id="slide1" href="{% static 'amsys1.jpg' %}" target="_blank" class="carousel-item">
-        <img src="{% static 'amsys1.jpg' %}" class="rounded-box" />
+      <a id="slide1" href="{% static 'showcase/amsys1.jpg' %}" target="_blank" class="carousel-item">
+        <img src="{% static 'showcase/amsys1.jpg' %}" class="rounded-box" />
       </a>
 
-      <a id="slide2" href="{% static 'amsys2.jpg' %}" target="_blank" class="carousel-item">
-        <img src="{% static 'amsys2.jpg' %}" class="rounded-box" />
+      <a id="slide2" href="{% static 'showcase/amsys2.jpg' %}" target="_blank" class="carousel-item">
+        <img src="{% static 'showcase/amsys2.jpg' %}" class="rounded-box" />
       </a>
 
-      <a id="slide3" href="{% static 'amsys3.jpg' %}" target="_blank" class="carousel-item">
-        <img src="{% static 'amsys3.jpg' %}" class="rounded-box" />
+      <a id="slide3" href="{% static 'showcase/amsys3.jpg' %}" target="_blank" class="carousel-item">
+        <img src="{% static 'showcase/amsys3.jpg' %}" class="rounded-box" />
       </a>
 
-      <a id="slide4" href="{% static 'amsys4.jpg' %}" target="_blank" class="carousel-item">
-        <img src="{% static 'amsys4.jpg' %}" class="rounded-box" />
+      <a id="slide4" href="{% static 'showcase/amsys4.jpg' %}" target="_blank" class="carousel-item">
+        <img src="{% static 'showcase/amsys4.jpg' %}" class="rounded-box" />
       </a>
 
     </div>
@@ -129,4 +132,91 @@ Attendance Management System
       easier</span>
   </div>
 </section>
+<script>
+  let deferredPrompt;
+  let supported = false;
+
+  const installBtn = document.getElementById('installBtn');
+  const browserOpen = document.getElementById('browserOpen');
+
+  /* ---------------- Install Prompt ---------------- */
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+
+    localStorage.setItem("installed", "false");
+
+    enableInstall();
+    disableBrowserOpen();
+  });
+
+  /* ---------------- Install Button ---------------- */
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log(outcome);
+
+    deferredPrompt = null;
+  });
+
+  /* ---------------- PWA Detection ---------------- */
+
+  const isPWA = () => {
+    return window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone === true;
+  };
+
+  /* ---------------- UI Controls ---------------- */
+
+  const disableInstall = (text = "App is already installed") => {
+    installBtn.innerText = text;
+    installBtn.disabled = true;
+  };
+
+  const enableInstall = () => {
+    installBtn.innerText = "Install";
+    installBtn.disabled = false;
+  };
+
+  const enableBrowserOpen = () => {
+    browserOpen.style.display = "flex";
+  };
+
+  const disableBrowserOpen = () => {
+    browserOpen.style.display = "none";
+  };
+
+  /* ---------------- App Installed Event ---------------- */
+
+  window.addEventListener("appinstalled", () => {
+    localStorage.setItem("installed", "true");
+    disableInstall("App is installing");
+    if (isPWA()) {
+      setTimeout(() => {
+        location.href = "signin/";
+      }, 300);
+    }
+  });
+
+  /* ---------------- Initial State ---------------- */
+
+  if (localStorage.getItem("installed") === "true") {
+    disableInstall();
+    enableBrowserOpen();
+  }
+
+  /* ---------------- Fallback (your 1s logic) ---------------- */
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      if (!deferredPrompt) {
+        enableBrowserOpen();
+      }
+    }, 2000);
+  });
+
+</script>
 {% endblock %}

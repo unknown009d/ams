@@ -1,13 +1,4 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if page_mode == "signin" %}Sign In{% else %}Student Registration{% endif %}</title>
-
-    <style>
+<!-- <style>
          :root {
             --primary: #4f46e5;
             --primary-dark: #4338ca;
@@ -188,8 +179,15 @@
         .footer-text a:hover {
             text-decoration: underline;
         }
-    </style>
-</head>
+    </style> -->
+{% extends "../base.html" %}
+{% load static %}
+
+{% block title %}
+{% if page_mode == "signin" %}Sign In{% else %}Student Registration{% endif %}
+{% endblock %}
+
+{% block content %}
 
 <body>
     <div class="page">
@@ -224,7 +222,9 @@
 
                 <div class="form-group">
                     <label for="email">Email Address</label>
-                    <input type="email" id="email" name="email" value="{{ email|default:'' }}" placeholder="Enter email address" required {% if block_remaining_seconds %}disabled{% endif %}> {% if block_remaining_seconds %}
+                    <input type="email" id="email" name="email" value="{{ email|default:'' }}"
+                        placeholder="Enter email address" required {% if block_remaining_seconds %}disabled{% endif %}>
+                    {% if block_remaining_seconds %}
                     <input type="hidden" name="email" value="{{ email|default:'' }}"> {% endif %}
                 </div>
 
@@ -232,12 +232,14 @@
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Enter password" required {% if block_remaining_seconds %}disabled{% endif %}>
+                    <input type="password" id="password" name="password" placeholder="Enter password" required {% if
+                        block_remaining_seconds %}disabled{% endif %}>
                 </div>
 
-                <button type="submit" name="action" value="password_login" class="btn btn-primary" {% if block_remaining_seconds %}disabled{% endif %}>
-                        Sign In
-                    </button>
+                <button type="submit" name="action" value="password_login" class="btn btn-primary" {% if
+                    block_remaining_seconds %}disabled{% endif %}>
+                    Sign In
+                </button>
 
                 <p class="footer-text">
                     <a href="{% url 'signin' %}">Sign in with OTP</a>
@@ -247,20 +249,23 @@
 
                 <div class="form-group">
                     <label for="otp">Enter OTP</label>
-                    <input type="text" id="otp" name="otp" class="otp-input" placeholder="••••••" required {% if otp_input_blocked %}disabled{% endif %}>
+                    <input type="text" id="otp" name="otp" class="otp-input" placeholder="••••••" required {% if
+                        otp_input_blocked %}disabled{% endif %}>
                 </div>
 
                 <p class="footer-text">
                     OTP expires in <strong id="otpCountdown">02:00</strong>
                 </p>
 
-                <button type="submit" name="action" value="verify_login_otp" class="btn btn-primary" {% if otp_input_blocked %}disabled{% endif %}>
-                            Verify OTP
-                        </button>
+                <button type="submit" name="action" value="verify_login_otp" class="btn btn-primary" {% if
+                    otp_input_blocked %}disabled{% endif %}>
+                    Verify OTP
+                </button>
 
-                <button type="submit" name="action" value="send_login_otp" id="resendBtn" class="btn btn-primary" disabled>
-                            Resend OTP
-                        </button>
+                <button type="submit" name="action" value="send_login_otp" id="resendBtn" class="btn btn-primary"
+                    disabled>
+                    Resend OTP
+                </button>
 
                 <p class="footer-text">
                     OTP sent {{ otp_send_count|default:1 }} / {{ max_otp_sends|default:3 }} times
@@ -269,9 +274,10 @@
 
                 {% else %}
 
-                <button type="submit" name="action" value="send_login_otp" class="btn btn-primary" {% if block_remaining_seconds %}disabled{% endif %}>
-                            Send OTP
-                        </button> {% endif %}
+                <button type="submit" name="action" value="send_login_otp" class="btn btn-primary" {% if
+                    block_remaining_seconds %}disabled{% endif %}>
+                    Send OTP
+                </button> {% endif %}
 
                 <p class="footer-text">
                     <a href="{% url 'signin' %}?method=password">Sign in with password</a>
@@ -280,8 +286,8 @@
                 {% endif %} {% else %} {% if manual_mode %}
 
                 <button type="submit" class="btn btn-primary">
-                        Continue
-                    </button> {% else %} {% if show_otp %}
+                    Continue
+                </button> {% else %} {% if show_otp %}
 
                 <div class="form-group">
                     <label for="otp">Enter OTP</label>
@@ -289,16 +295,18 @@
                 </div>
 
                 <button type="submit" name="action" value="verify_otp" class="btn btn-primary">
-                            Verify OTP
-                        </button> {% else %}
+                    Verify OTP
+                </button> {% else %}
 
                 <button type="submit" name="action" value="send_otp" class="btn btn-primary">
-                            Send OTP
-                        </button> {% endif %} {% endif %} {% endif %}
+                    Send OTP
+                </button> {% endif %} {% endif %} {% endif %}
             </form>
 
             <p class="footer-text">
-                {% if page_mode == "signin" %} {% if login_method == "password" %} Password login allows maximum 5 failed attempts. {% else %} OTP is valid for 2 minutes. Each OTP allows 3 attempts. Maximum resend limit is 3. {% endif %} {% else %} Use a valid email
+                {% if page_mode == "signin" %} {% if login_method == "password" %} Password login allows maximum 5
+                failed attempts. {% else %} OTP is valid for 2 minutes. Each OTP allows 3 attempts. Maximum resend limit
+                is 3. {% endif %} {% else %} Use a valid email
                 address to continue student registration. {% endif %}
             </p>
 
@@ -354,7 +362,4 @@
         updateBlockCountdown();
     </script>
     {% endif %}
-
-</body>
-
-</html>
+    {% endblock %}
