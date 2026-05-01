@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Attendance</title>
+
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --border: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success-bg: #ecfdf5;
+            --success-text: #166534;
+            --danger-bg: #fef2f2;
+            --danger-text: #991b1b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .topbar h1 {
+            font-size: 26px;
+            margin-bottom: 6px;
+        }
+
+        .topbar p {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .date-badge {
+            background: #eff6ff;
+            color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .message {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border: 1px solid #bbf7d0;
+            padding: 11px 13px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .section-header {
+            margin-bottom: 16px;
+        }
+
+        .section-header h2 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .section-header p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+        }
+
+        th {
+            background: #f8fafc;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            color: #374151;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-group {
+            display: inline-flex;
+            gap: 8px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 5px;
+            border-radius: 999px;
+        }
+
+        .status-option {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .status-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 90px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+            border: 1px solid transparent;
+            color: var(--muted);
+            background: transparent;
+            transition: 0.2s ease;
+        }
+
+        .status-option input[value="present"]:checked + .status-pill {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: #bbf7d0;
+        }
+
+        .status-option input[value="absent"]:checked + .status-pill {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border-color: #fecaca;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .left-actions,
+        .right-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button,
+        .btn {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 40px;
+        }
+
+        button:hover,
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-soft {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-soft:hover {
+            background: #f8fafc;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 18px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 12px;
+            }
+
+            .topbar {
+                display: block;
+                padding: 18px;
+            }
+
+            .topbar h1 {
+                font-size: 23px;
+            }
+
+            .date-badge {
+                display: inline-block;
+                margin-top: 10px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            table {
+                min-width: 640px;
+            }
+
+            .actions {
+                display: block;
+            }
+
+            .left-actions,
+            .right-actions {
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 8px;
+                margin-bottom: 8px;
+            }
+
+            button,
+            .btn {
+                width: 100%;
+            }
+
+            .status-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .status-pill {
+                min-width: 80px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <section class="topbar">
+        <div>
+            <h1>Take / Edit Attendance</h1>
+
+            <p><strong>Batch:</strong> {{ batch.name }}</p>
+
+            {% if batch.course %}
+                <p><strong>Course:</strong> {{ batch.course.name }}</p>
+            {% endif %}
+        </div>
+
+        <div class="date-badge">
+            {{ session.date|date:"d-m-Y" }}
+        </div>
+    </section>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="card">
+        <div class="section-header">
+            <h2>Student Attendance</h2>
+            <p>Default status is absent. Saved attendance will show again when the teacher opens this session.</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Student</th>
+                        <th>Status</th>
+                    </tr>
+
+                    {% for row in attendance_rows %}
+                        <tr>
+                            <td>{{ row.student.user.full_name }}</td>
+
+                            <td>
+                                <div class="status-group">
+                                    <label class="status-option">
+                                        <input
+                                            type="radio"
+                                            name="status_{{ row.student.id }}"
+                                            value="present"
+                                            {% if row.status == "present" %}checked{% endif %}
+                                        >
+                                        <span class="status-pill">Present</span>
+                                    </label>
+
+                                    <label class="status-option">
+                                        <input
+                                            type="radio"
+                                            name="status_{{ row.student.id }}"
+                                            value="absent"
+                                            {% if row.status == "absent" %}checked{% endif %}
+                                        >
+                                        <span class="status-pill">Absent</span>
+                                    </label>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="2" class="empty">No approved students found in this batch.</td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+
+            <div class="actions">
+                <div class="left-actions">
+                    <a href="{% url 'batch_sessions' batch.id %}" class="btn btn-soft">
+                        Back to Sessions
+                    </a>
+
+                    {% if request.user.role == "admin" %}
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">
+                            Back to Dashboard
+                        </a>
+                    {% elif request.user.role == "teacher" %}
+                        <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">
+                            Back to Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="right-actions">
+                    <button type="submit">Save Attendance</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+</div>
+
+</body>
+</html>
