@@ -28,6 +28,11 @@ DEBUG = os.getenv('DEBUG', '1') == '1'
 
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '*').split(',')
 
+CSRF_TRUSTED_ORIGINS = [
+    i.strip()
+    for i in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if i.strip()
+]
 
 # Application definition
 
@@ -81,7 +86,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'config.wsgi.application'
-
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases

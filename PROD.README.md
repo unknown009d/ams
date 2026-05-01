@@ -32,6 +32,7 @@ MYSQL_PORT=3306
 DEBUG=0
 SECRET_KEY=your-very-long-random-secret-key
 ALLOWED_HOSTS=127.0.0.1,localhost,your-server-ip,your-domain.com # Change with your IP and Domain
+CSRF_TRUSTED_ORIGINS=https://*.trycloudflare.com # remove if not needed
 ```
 
 >NOTE: Make sure to remove the UID and GID for deafult root (only in production)

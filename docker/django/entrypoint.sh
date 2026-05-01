@@ -116,8 +116,8 @@ echo "Creating superuser (if not exists)..."
 #     print("Superuser environment variables not set.")
 # EOF
 
-if [ -n "$DJANGO_SUPERUSER_EMAIL" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ]; then
-    python manage.py createsuperuser --no-input || true
+if [ -n "$DJANGO_SUPERUSER_EMAIL" ] && [ -n "$DJANGO_SUPERUSER_PASSWORD" ] && [ -n "$DJANGO_SUPERUSER_FULL_NAME"]; then
+    python manage.py createsuperuser --no-input || echo "Superuser creation failed"
 else
     echo "Please consider creating superuser as it's not being created."
 fi
