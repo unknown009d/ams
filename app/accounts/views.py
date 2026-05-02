@@ -82,6 +82,9 @@ def signin_view(request):
         return redirect("dashboard_redirect")
 
     login_method = request.GET.get("method")
+    emaildefault = request.GET.get("email", "").strip().lower()
+    display_name = emaildefault.split("@")[0]
+    user_name = request.session.get("login_user_name") or display_name
 
     if login_method not in ["otp", "password"]:
         login_method = "otp"
@@ -91,7 +94,28 @@ def signin_view(request):
 
     if request.method == "POST":
         action = request.POST.get("action")
-        email = request.POST.get("email", "").strip().lower()
+        email = request.POST.get("email") or request.session.get("login_otp_email", "")
+        email = email.strip().lower()
+
+        # === Druba Code for continuation ===
+        if action == "switch_to_password":
+            return render(request, "batches/student_email_otp.html", {
+                "page_mode": "signin",
+                "login_method": "password",
+                "email": email,
+                "user_name": user_name,
+                "show_otp": False,
+            })
+
+        if action == "switch_to_otp":
+            return render(request, "batches/student_email_otp.html", {
+                "page_mode": "signin",
+                "login_method": "otp",
+                "email": email,
+                "user_name": user_name,
+                "show_otp": False,
+            })
+        # === Druba Code for email continuation End ===
 
         if not email:
             return render(request, "batches/student_email_otp.html", {
@@ -109,6 +133,7 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "password",
                     "email": email,
+                    "user_name": user_name,
                     "show_otp": False,
                     "error": "Password login is temporarily blocked.",
                     "block_remaining_seconds": password_block_remaining,
@@ -135,6 +160,7 @@ def signin_view(request):
                         "page_mode": "signin",
                         "login_method": "password",
                         "email": email,
+                        "user_name": user_name,
                         "show_otp": False,
                         "error": "Maximum password attempts reached. Password login is blocked.",
                         "block_remaining_seconds": block_seconds,
@@ -146,6 +172,7 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "password",
                     "email": email,
+                    "user_name": user_name,
                     "show_otp": False,
                     "error": f"Invalid email or password. Remaining attempts: {remaining_attempts}",
                 })
@@ -156,6 +183,32 @@ def signin_view(request):
 
             login(request, user)
             return redirect("dashboard_redirect")
+        
+        # === Druba code for edit email otp START ===
+        if action == "change_email":
+            # --- Clear OTP session ---
+            request.session.pop("login_otp", None)
+            request.session.pop("login_otp_email", None)
+            request.session.pop("login_otp_expires_at", None)
+            request.session.pop("login_otp_attempts", None)
+            request.session.pop("login_otp_send_count", None)
+
+            # --- Clear user identity ---
+            request.session.pop("login_user_name", None)
+
+            # --- Clear password state ---
+            request.session.pop("password_attempts", None)
+            request.session.pop("password_blocked_until", None)
+            request.session.pop("password_block_count", None)
+
+            return render(request, "batches/student_email_otp.html", {
+                "page_mode": "signin",
+                "login_method": "otp",
+                "show_otp": False,
+                "email": request.POST.get("email", ""),
+                "focus_email": True,
+            })
+        # === Druba code for edit email otp END ===
 
         if action == "send_login_otp":
             otp_blocked, otp_block_remaining = is_blocked(request, "otp_blocked_until")
@@ -165,6 +218,7 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "otp",
                     "email": email,
+                    "user_name": user_name,
                     "show_otp": False,
                     "error": "OTP login is temporarily blocked.",
                     "block_remaining_seconds": otp_block_remaining,
@@ -179,8 +233,9 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "otp",
                     "email": email,
+                    "user_name": user_name,
                     "show_otp": True,
-                    "error": "Please wait for the current OTP to expire before resending.",
+                    "error": "",
                     "otp_remaining_seconds": current_remaining,
                     "otp_send_count": request.session.get("login_otp_send_count", 1),
                     "max_otp_sends": MAX_OTP_SENDS,
@@ -205,6 +260,7 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "otp",
                     "email": email,
+                    "user_name": user_name,
                     "show_otp": False,
                     "error": "Maximum OTP resend limit reached. OTP login is blocked.",
                     "block_remaining_seconds": block_seconds,
@@ -217,10 +273,13 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "otp",
                     "email": email,
+                    "user_name": user_name,
                     "show_otp": False,
-                    "error": "No account found with this email.",
+                    "error": "Unauthorized Access!",
                 })
-
+            
+            first_name = (user.full_name or "").strip().split(" ")[0]
+            
             otp = str(random.randint(100000, 999999))
             expires_at = timezone.now() + timedelta(seconds=OTP_EXPIRY_SECONDS)
 
@@ -229,10 +288,16 @@ def signin_view(request):
             request.session["login_otp_expires_at"] = expires_at.isoformat()
             request.session["login_otp_attempts"] = 0
             request.session["login_otp_send_count"] = otp_send_count + 1
+            request.session["login_user_name"] = first_name
 
             send_mail(
-                subject="Your Login OTP",
-                message=f"Your login OTP is: {otp}. It will expire in 2 minutes.",
+                subject="Your sign-in code | Amsys",
+                message = (
+                    f"{otp}\n\n"
+                    "Use this code for verification.\n"
+                    "Expires in 2 minutes.\n\n"
+                    "Didn't request this? Ignore this email."
+                ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[email],
                 fail_silently=False,
@@ -244,6 +309,7 @@ def signin_view(request):
                 "email": email,
                 "show_otp": True,
                 "message": "OTP has been sent to your email.",
+                "user_name": request.session.get("login_user_name"),
                 "otp_remaining_seconds": OTP_EXPIRY_SECONDS,
                 "otp_send_count": request.session["login_otp_send_count"],
                 "max_otp_sends": MAX_OTP_SENDS,
@@ -260,6 +326,7 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "otp",
                     "email": email,
+                    "user_name": user_name,
                     "show_otp": False,
                     "error": "OTP login is temporarily blocked.",
                     "block_remaining_seconds": otp_block_remaining,
@@ -278,6 +345,7 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "otp",
                     "email": email,
+                    "user_name": user_name,
                     "show_otp": False,
                     "error": "Please request OTP first.",
                 })
@@ -291,6 +359,7 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "otp",
                     "email": saved_email,
+                    "user_name": user_name,
                     "show_otp": True,
                     "error": "OTP expired. Please resend OTP.",
                     "otp_remaining_seconds": 0,
@@ -306,6 +375,7 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "otp",
                     "email": saved_email,
+                    "user_name": user_name,
                     "show_otp": True,
                     "error": "Maximum OTP attempts reached for this OTP. Please wait and resend OTP.",
                     "otp_remaining_seconds": otp_remaining_seconds,
@@ -321,6 +391,7 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "otp",
                     "email": saved_email,
+                    "user_name": user_name,
                     "show_otp": True,
                     "error": "Email does not match OTP request.",
                     "otp_remaining_seconds": otp_remaining_seconds,
@@ -347,6 +418,7 @@ def signin_view(request):
                     "page_mode": "signin",
                     "login_method": "otp",
                     "email": saved_email,
+                    "user_name": user_name,
                     "show_otp": True,
                     "error": error_message,
                     "otp_remaining_seconds": otp_remaining_seconds,
@@ -381,13 +453,16 @@ def signin_view(request):
             "page_mode": "signin",
             "login_method": login_method,
             "email": email,
+            "user_name": user_name,
             "show_otp": False,
             "error": "Invalid login request.",
         })
+    
 
     return render(request, "batches/student_email_otp.html", {
         "page_mode": "signin",
         "login_method": login_method,
+        "email": emaildefault,
         "show_otp": False,
         "otp_blocked": otp_blocked,
         "password_blocked": password_blocked,

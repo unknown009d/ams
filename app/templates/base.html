@@ -5,20 +5,23 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
     <meta name="theme-color" content="#EAEAEA">
     <link rel="stylesheet" href="{% static 'output.css' %}">
-    <title>{% block title %}AMS{% endblock %}| NILEIT Agartala</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>{% block title %}AMS{% endblock %}| Amsys</title>
     <link rel="manifest" href="{% static 'manifest.json' %}">
     <link rel="icon" href="{% static 'icons/favicon.ico' %}" type="image/x-icon">
     <script>
-        if ("serviceWorker" in navigator) {
-            window.addEventListener("load", function () {
-                navigator.serviceWorker.register("/sw.js")
-                    .then(reg => { console.log("SW registered", reg) })
-                    .catch(err => { console.log("SW failed", err) });
-            });
-        }
+        // TODO : remove this before production
+        // if ("serviceWorker" in navigator) {
+        //     window.addEventListener("load", function () {
+        //         navigator.serviceWorker.register("/sw.js")
+        //             .then(reg => { console.log("SW registered", reg) })
+        //             .catch(err => { console.log("SW failed", err) });
+        //     });
+        // }
     </script>
 </head>
 
@@ -51,6 +54,40 @@
                 behavior: 'smooth'
             });
         }
+    </script>
+    <script>
+        (function () {
+            const forms = document.querySelectorAll("form");
+            if (!forms.length) return;
+
+            forms.forEach(form => {
+                const hidden = form.querySelector("input[name='action']");
+
+                form.querySelectorAll("button[type='submit']").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        if (hidden && btn.value) {
+                            hidden.value = btn.value;
+                        }
+                    });
+                });
+
+                form.addEventListener("submit", () => {
+                    if (!form.checkValidity()) return;
+
+                    const buttons = form.querySelectorAll("button[type='submit']");
+
+                    buttons.forEach(btn => {
+                        if (hidden && btn.value === hidden.value) {
+                            // show spinner
+                            btn.innerHTML = `<span class="loading loading-spinner"></span>`;
+                            btn.classList.add("flex", "items-center", "justify-center", "pointer-events-none");
+                        } else {
+                            btn.disabled = true;
+                        }
+                    });
+                });
+            });
+        })();
     </script>
 </body>
 
