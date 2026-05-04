@@ -422,7 +422,6 @@ def create_class_session(request, batch_id):
         "today": timezone.now().date(),
     })
 @login_required
-@login_required
 def take_attendance_for_today(request, batch_id):
     # Check if the user is admin or teacher
     if request.user.role not in ["admin", "teacher"]:

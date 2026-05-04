@@ -713,7 +713,6 @@
                         <th>Public Link Status</th>
                         <th>Actions</th>
                         <th>Active Public Link</th>
-                        <th>Add Existing Student</th>
                     </tr>
                     </thead>
 
@@ -780,23 +779,7 @@
                                 {% endif %}
                             </td>
 
-                            <td>
-                                <form class="inline-form" method="post" action="{% url 'manual_add_student_to_batch' batch.id %}">
-                                    {% csrf_token %}
-
-                                    <select name="student_id" required>
-                                        <option value="">Select student</option>
-
-                                        {% for student in students %}
-                                            <option value="{{ student.id }}">
-                                                {{ student.user.full_name }} - {{ student.user.email }}
-                                            </option>
-                                        {% endfor %}
-                                    </select>
-
-                                    <button type="submit">Add</button>
-                                </form>
-                            </td>
+ 
                         </tr>
                     {% empty %}
                         <tr>
