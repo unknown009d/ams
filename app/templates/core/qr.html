@@ -1,0 +1,32 @@
+{% extends "../base.html" %}
+{% load static %}
+
+{% block title %}
+{% if page_mode == "signin" %}Sign In{% else %}Student Registration{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+{% if qr_url %}
+<main class="w-full h-screen overflow-hidden flex flex-col justify-center items-center">
+    <div id="qrcode" class="p-6"></div>
+    <p class="badge badge-soft">
+        <!-- TODO: Give url here -->
+    </p>
+</main>
+
+<script>
+    new QRCode(document.getElementById("qrcode"), {
+        text: "{{ qr_url|escapejs }}",
+        width: 256,
+        height: 256
+    });
+
+</script>
+{% endif %}
+
+{% endblock %}

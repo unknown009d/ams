@@ -5,16 +5,53 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#EAEAEA">
     <link rel="stylesheet" href="{% static 'output.css' %}">
-    <title>{% block title %}AMS{% endblock %}| NILEIT Agartala</title>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <title>{% block title %}AMS{% endblock %}| Amsys</title>
+    <link rel="manifest" href="{% static 'manifest.json' %}">
+    <link rel="icon" href="{% static 'icons/favicon.ico' %}" type="image/x-icon">
+    <script>
+        // if ("serviceWorker" in navigator) {
+        //     window.addEventListener("load", function () {
+        //         navigator.serviceWorker.register("/sw.js")
+        //             .then(reg => { console.log("SW registered", reg) })
+        //             .catch(err => { console.log("SW failed", err) });
+        //     });
+        // }
+    </script>
+    {% block scripts %}{% endblock %}
 </head>
 
 <body>
-    <header>{% block header %}{% endblock %}</header>
-    <main>{% block content %}{% endblock %}</main>
-    <footer>{% block footer %}{% endblock %}</footer>
+    {% block content %}{% endblock %}
+    <div id="toast-container" class="toast toast-top toast-end z-50"></div>
     <script>
+        let infoicon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-info h-5 w-5 shrink-0"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`
+        let warningicon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" /></svg>`;
+        let clipboardicon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0 0 13.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 0 1-.75.75H9a.75.75 0 0 1-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75A2.25 2.25 0 0 1 4.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 0 1 1.927-.184" /></svg>`;
+        let crossicon = `  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+        showtoast = (svgIcon = infoicon, text, type, duration = 3000) => {
+            const container = document.getElementById("toast-container");
+
+            const toast = document.createElement("div");
+            toast.className = `alert ${type} shadow-lg flex items-center gap-3`;
+
+            toast.innerHTML = `<span class="w-5 h-5 shrink-0">${svgIcon}</span><span>${text}</span>`;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, duration);
+        }
+        const copytoclipboard = (data) => {
+            navigator.clipboard.writeText(data)
+                .then(() => showtoast(clipboardicon, 'Link has been copied to clipboard.', 'alert-success'))
+                .catch(() => showtoast(warningicon, data + ' was unable to copy!', 'alert-error'));
+        }
         const shareCurrentPage = () => {
             const url = window.location.href;
 
@@ -24,15 +61,12 @@
                     url: url
                 }).catch(console.error);
             } else {
-                // fallback: copy to clipboard
-                navigator.clipboard.writeText(url)
-                    .then(() => alert('Link copied!'))
-                    .catch(() => alert('Copy failed'));
+                copytoclipboard(url);
             }
         }
         const scrollCarousel = (direction) => {
             const carousel = document.querySelector('.carousel');
-            const scrollAmount = carousel.offsetWidth; // one screen
+            const scrollAmount = carousel.offsetWidth;
 
             carousel.scrollBy({
                 left: direction * scrollAmount,

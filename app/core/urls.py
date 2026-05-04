@@ -1,6 +1,6 @@
 from django.urls import path
 from . import views
-from .views import admin_dashboard, teacher_dashboard, student_dashboard, index
+from .views import admin_dashboard, teacher_dashboard, student_dashboard, index, qr_generator
 
 urlpatterns = [
     path("", index, name="index"),
@@ -45,4 +45,6 @@ urlpatterns = [
     views.delete_class_session,
     name="delete_class_session"
 ),
+    path("qr/", qr_generator, name="qr_generator"),
+
 ]

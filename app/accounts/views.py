@@ -231,8 +231,13 @@ def signin_view(request):
             request.session["login_otp_send_count"] = otp_send_count + 1
 
             send_mail(
-                subject="Your Login OTP",
-                message=f"Your login OTP is: {otp}. It will expire in 2 minutes.",
+                subject="Your sign-in code | Amsys",
+                message = (
+                    f"{otp}\n\n"
+                    "Use this code for verification.\n"
+                    "Expires in 2 minutes.\n\n"
+                    "Didn't request this? Ignore this email."
+                ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[email],
                 fail_silently=False,

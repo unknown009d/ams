@@ -42,3 +42,15 @@
   --depth: 0;
   --noise: 0;
 }
+
+select{
+  @apply select;
+}
+
+input[type="text"]{
+  @apply input;
+}
+
+.btn{
+  @apply shadow-none;
+}

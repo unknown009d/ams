@@ -661,3 +661,14 @@ def delete_class_session(request, session_id):
     
 def unauthorized(request):
     return render(request, "core/unauthorized.html", status=403)
+
+def qr_generator(request):
+    qr_url = request.GET.get("url", "").strip()
+
+    return render(
+        request,
+        "core/qr.html",
+        {
+            "qr_url": qr_url
+        }
+    )

@@ -143,8 +143,13 @@ def student_email_otp_entry(request, token):
             request.session["student_reg_verified"] = False
 
             send_mail(
-                subject="Your OTP for Student Registration",
-                message=f"Your OTP is: {otp}",
+                subject="Your sign-up code | Amsys",
+                message = (
+                    f"{otp}\n\n"
+                    "Use this code for verification.\n"
+                    "Expires in 2 minutes.\n\n"
+                    "Didn't request this? Ignore this email."
+                ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[email],
                 fail_silently=False,
@@ -453,7 +458,7 @@ def manual_register_student_form(request, batch_id):
             )
 
             send_mail(
-                subject="Student Account Created",
+                subject="Student Account Created | Amsys",
                 message=(
                     f"Dear {full_name},\n\n"
                     f"Your student account has been created.\n\n"
