@@ -174,14 +174,14 @@ ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_ADAPTER = "accounts.adapter.MyAccountAdapter"
 ACCOUNT_SIGNUP_FORM_CLASS = "students.forms.StudentSignupExtraForm"
 
-LOGIN_URL = "account_login"
-LOGIN_REDIRECT_URL = "account_login"
-LOGOUT_REDIRECT_URL = "account_login"
+LOGIN_URL = "/signin/"
+LOGIN_REDIRECT_URL = "/signin/"
+LOGOUT_REDIRECT_URL = "/signin/"
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = "rknagaragt123@gmail.com"
-EMAIL_HOST_PASSWORD = "tqny tudf iivn rsai"
+EMAIL_HOST_USER = "noreply.nielitagt@gmail.com"
+EMAIL_HOST_PASSWORD = "opkq gewn vhnn mkua"
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER

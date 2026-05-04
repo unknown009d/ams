@@ -6,6 +6,7 @@
     <title>Batch Attendance</title>
 
     <style>
+        /* Your existing styles */
         :root {
             --bg: #f4f6f9;
             --card: #ffffff;
@@ -245,7 +246,6 @@
         <div class="meta-grid">
             {% if batch.course %}
                 <p class="meta"><strong>Course:</strong> {{ batch.course.name }}</p>
-
                 {% if batch.course.course_type %}
                     <p class="meta"><strong>Course Type:</strong> {{ batch.course.course_type.name }}</p>
                 {% endif %}
@@ -260,6 +260,26 @@
         </div>
     </section>
 
+    <!-- Month Selector Dropdown -->
+    <section class="card">
+        <form method="GET" action="{% url 'student_batch_attendance' batch.id %}">
+            <div class="section-header">
+                <div>
+                    <label for="month">Select Month:</label>
+                    <select name="month" id="month">
+                        <option value="">--Select Month--</option>
+                        {% for month in available_months %}
+                            <option value="{{ month }}" {% if selected_month == month %} selected {% endif %}>
+                                {{ month|date:"F Y" }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn">Filter</button>
+                </div>
+            </div>
+        </form>
+    </section>
+
     <section class="card">
         <div class="section-header">
             <div>
@@ -269,31 +289,30 @@
         </div>
 
         <div class="table-wrap">
-            <table>
-                <tr>
-                    <th>Date</th>
-                    <th>Status</th>
-                </tr>
+            {% for month, records in grouped_by_month.items %}
+                <h3>{{ month|date:"F Y" }}</h3> <!-- Display Month -->
+                <table>
+                    <tr>
+                        <th>Session Date</th>
+                        <th>Session Time</th>
+                        <th>Status</th>
+                    </tr>
 
-                {% for attendance in attendance_records %}
-                    <tr>
-                        <td>{{ attendance.session.date|date:"d-m-Y" }}</td>
-                        <td>
-                            {% if attendance.status == "present" %}
-                                <span class="status present">Present</span>
-                            {% else %}
-                                <span class="status absent">Absent</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="2" class="empty">
-                            No attendance has been marked for this batch yet.
-                        </td>
-                    </tr>
-                {% endfor %}
-            </table>
+                    {% for record in records %}
+                        <tr>
+                            <td>{{ record.session.session_date|date:"d-m-Y" }}</td>
+                            <td>{{ record.session.session_time|time:"h:i A" }}</td>
+                            <td>
+                                {% for attendance in record.attendance_records %}
+                                    <span class="status {% if attendance.status == 'present' %}present{% else %}absent{% endif %}">
+                                        {{ attendance.status|capfirst }}
+                                    </span>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            {% endfor %}
         </div>
     </section>
 
@@ -305,7 +324,6 @@
         {% elif request.user.role == "teacher" %}
             <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">Back to Teacher Dashboard</a>
         {% endif %}
-
         <a href="/signout/" class="btn btn-soft">Sign Out</a>
     </div>
 
