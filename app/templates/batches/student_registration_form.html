@@ -1,13 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Registration Form</title>
-</head>
+{% extends "../base.html" %}
+{% load static %}
 
-<body>
+{% block title %}
+Student Registration
+{% endblock %}
 
+{% block content %}
 <div class="page">
 
     <section class="header">
@@ -22,11 +20,11 @@
     <section class="card">
 
         {% if messages %}
-            <div class="messages">
-                {% for message in messages %}
-                    <div class="message">{{ message }}</div>
-                {% endfor %}
-            </div>
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
         {% endif %}
 
         <form method="post">
@@ -57,13 +55,7 @@
 
                 <div class="form-group">
                     <label>Aadhaar Number</label>
-                    <input
-                        type="text"
-                        name="aadhar_no"
-                        maxlength="12"
-                        pattern="\d{12}"
-                        required
-                    >
+                    <input type="text" name="aadhar_no" maxlength="12" pattern="\d{12}" required>
                     <span class="hint">Enter 12 digit Aadhaar number.</span>
                 </div>
 
@@ -73,18 +65,20 @@
                 </div>
 
                 {% if public_mode %}
-                    <div class="form-group">
-                        <label>Password</label>
-                        <input type="password" name="password" required 
-                            minlength="8"
-                            pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
-                            title="Must be more than 8 characters, including number, lowercase letter, uppercase letter">
-                    </div>
+                <label class="input validator">
+                    <input type="password" required placeholder="Password" minlength="8"
+                        pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+                        title="Must be more than 8 characters, including number, lowercase letter, uppercase letter" />
+                </label>
+                <p class="validator-hint hidden">
+                    Must be more than 8 characters, including
+                    <br />At least one number <br />At least one lowercase letter <br />At least one uppercase letter
+                </p>
 
-                    <div class="form-group">
-                        <label>Confirm Password</label>
-                        <input type="password" name="confirm_password" required>
-                    </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" name="confirm_password" required>
+                </div>
                 {% endif %}
 
             </div>
@@ -98,5 +92,4 @@
 
 </div>
 
-</body>
-</html>
+{% endblock %}
