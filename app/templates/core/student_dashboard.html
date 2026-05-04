@@ -276,6 +276,12 @@
 
                             <span class="badge">View Attendance</span>
                         </div>
+
+                        {% for attendance in item.attendance_set.all %}
+                            <p class="meta">
+                                <strong>Attendance Taken At:</strong> {{ attendance.created_at|date:"d-m-Y h:i A" }}
+                            </p>
+                        {% endfor %}
                     </a>
                 {% endfor %}
             </div>

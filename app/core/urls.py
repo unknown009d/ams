@@ -12,6 +12,7 @@ urlpatterns = [
     path("batch/<int:batch_id>/approve/", views.approve_batch, name="approve_batch"),
     path("batch/<int:batch_id>/reject/", views.reject_batch, name="reject_batch"),
     path("student-dashboard/profile/edit/", views.edit_student_profile, name="edit_student_profile"),
+      path('batch/<int:batch_id>/take-attendance/', views.take_attendance_for_today, name='take_attendance_for_today'),
 
     path(
         "student-registration/<int:batch_student_id>/approve/",
@@ -39,4 +40,9 @@ urlpatterns = [
         views.take_attendance_session,
         name="take_attendance_session"
     ),
+    path(
+    "session/<int:session_id>/delete/",
+    views.delete_class_session,
+    name="delete_class_session"
+),
 ]

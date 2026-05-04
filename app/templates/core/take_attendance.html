@@ -308,9 +308,17 @@
             {% endif %}
         </div>
 
-        <div class="date-badge">
-            {{ session.date|date:"d-m-Y" }}
-        </div>
+      <div class="date-badge">
+             Session Date: {{ session.session_date|date:"d-m-Y" }}
+
+             {% if session.attendance_saved_at %}
+                 <br>
+                 Saved At: {{ session.attendance_saved_at|date:"d-m-Y h:i A" }}
+             {% else %}
+                 <br>
+                 Not saved yet
+             {% endif %}
+      </div>
     </section>
 
     {% if messages %}

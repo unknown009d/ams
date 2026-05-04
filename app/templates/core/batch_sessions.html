@@ -14,6 +14,8 @@
             --muted: #6b7280;
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
+            --danger: #dc2626;
+            --danger-dark: #b91c1c;
             --success-bg: #ecfdf5;
             --success-text: #166534;
         }
@@ -42,10 +44,6 @@
             border-radius: 16px;
             padding: 24px;
             margin-bottom: 18px;
-            display: flex;
-            justify-content: space-between;
-            gap: 16px;
-            align-items: center;
         }
 
         .topbar h1 {
@@ -105,7 +103,7 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 620px;
+            min-width: 720px;
         }
 
         th {
@@ -140,6 +138,12 @@
             font-weight: 700;
         }
 
+        .row-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
         .actions {
             display: flex;
             justify-content: space-between;
@@ -148,8 +152,7 @@
             flex-wrap: wrap;
         }
 
-        .left-actions,
-        .right-actions {
+        .left-actions {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
@@ -185,6 +188,14 @@
             background: #f8fafc;
         }
 
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-dark);
+        }
+
         .btn-small {
             padding: 8px 12px;
             font-size: 13px;
@@ -203,7 +214,6 @@
             }
 
             .topbar {
-                display: block;
                 padding: 18px;
             }
 
@@ -224,16 +234,12 @@
                 width: 100%;
             }
 
-            .actions {
-                display: block;
-            }
-
+            .actions,
             .left-actions,
-            .right-actions {
+            .row-actions {
                 display: grid;
                 grid-template-columns: 1fr;
                 gap: 8px;
-                margin-bottom: 8px;
             }
 
             .btn {
@@ -248,15 +254,13 @@
 <div class="page">
 
     <section class="topbar">
-        <div>
-            <h1>Batch Sessions</h1>
+        <h1>Batch Sessions</h1>
 
-            <p><strong>Batch:</strong> {{ batch.name }}</p>
+        <p><strong>Batch:</strong> {{ batch.name }}</p>
 
-            {% if batch.course %}
-                <p><strong>Course:</strong> {{ batch.course.name }}</p>
-            {% endif %}
-        </div>
+        {% if batch.course %}
+            <p><strong>Course:</strong> {{ batch.course.name }}</p>
+        {% endif %}
     </section>
 
     {% if messages %}
@@ -272,38 +276,73 @@
                 <p>Create sessions and manage attendance for this batch.</p>
             </div>
 
-            <a href="{% url 'create_class_session' batch.id %}" class="btn">
-                Create New Session
+            <a href="{% url 'take_attendance_for_today' batch.id %}" class="btn">
+                Take Attendance
             </a>
         </div>
 
         <div class="table-wrap">
             <table>
-                <tr>
-                    <th>Date</th>
-                    <th>Action</th>
-                </tr>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Session Time</th>
+                        <th>Attendance Saved At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-                {% for session in sessions %}
-                    <tr>
-                        <td>
-                            <span class="date-pill">
-                                {{ session.date|date:"d-m-Y" }}
-                            </span>
-                        </td>
-                        <td>
-                            <a href="{% url 'take_attendance_session' session.id %}" class="btn btn-small">
-                                Take / Edit Attendance
-                            </a>
-                        </td>
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="2" class="empty">
-                            No session created yet.
-                        </td>
-                    </tr>
-                {% endfor %}
+                <tbody>
+                    {% for session in sessions %}
+                        <tr>
+                            <td>
+                                <span class="date-pill">
+                                    {{ session.session_date|date:"d-m-Y" }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="date-pill">
+                                    {{ session.session_time|time:"h:i A" }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if session.attendance_saved_at %}
+                                    <span class="date-pill">
+                                        {{ session.attendance_saved_at|date:"d-m-Y h:i A" }}
+                                    </span>
+                                {% else %}
+                                    <span class="date-pill">
+                                        Not saved yet
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="row-actions">
+                                    <a href="{% url 'take_attendance_session' session.id %}" class="btn btn-small">
+                                        Take / Edit Attendance
+                                    </a>
+
+                                    <a
+                                        href="{% url 'delete_class_session' session.id %}"
+                                        class="btn btn-danger btn-small"
+                                        onclick="return confirm('Delete this session? Attendance data will also be removed.')"
+                                    >
+                                        Delete Session
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty">
+                                No session created yet.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
             </table>
         </div>
 

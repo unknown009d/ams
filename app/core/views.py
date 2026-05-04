@@ -36,10 +36,9 @@ def mark_previous_sessions_absent(batch_student):
     join_date = timezone.now().date()
 
     previous_sessions = ClassSession.objects.filter(
-        batch=batch_student.batch,
-        date__lt=join_date
+    batch=batch_student.batch,
+    session_date__lt=join_date  # Corrected from 'date' to 'session_date'
     )
-
     for session in previous_sessions:
         Attendance.objects.get_or_create(
             session=session,
@@ -371,7 +370,7 @@ def student_batch_attendance(request, batch_id):
         session__batch=batch_student.batch
     ).select_related(
         "session"
-    ).order_by("-session__date")
+    ).order_by("-session__session_date")  # Corrected from 'date' to 'session_date'
 
     return render(request, "core/student_batch_attendance.html", {
         "student_profile": student_profile,
@@ -379,7 +378,6 @@ def student_batch_attendance(request, batch_id):
         "batch": batch_student.batch,
         "attendance_records": attendance_records,
     })
-
 
 @login_required
 def create_class_session(request, batch_id):
@@ -395,17 +393,21 @@ def create_class_session(request, batch_id):
             return render(request, "core/unauthorized.html", status=403)
 
     if request.method == "POST":
+        # Get session date from the form (should be passed in the POST data)
         date = request.POST.get("date")
 
         if not date:
             messages.error(request, "Please select session date.")
             return redirect("create_class_session", batch_id=batch.id)
 
+        # Create session, store the current timestamp for creation
         session, created = ClassSession.objects.get_or_create(
             batch=batch,
-            date=date
+            session_date=date,  # Use session_date from the form
+            defaults={"started_at": timezone.now(), "teacher": teacher}  # Set timestamp for session creation
         )
 
+        # Ensure that attendance for approved students is created automatically for the session
         create_default_absent_attendance_for_session(session)
 
         if created:
@@ -419,7 +421,43 @@ def create_class_session(request, batch_id):
         "batch": batch,
         "today": timezone.now().date(),
     })
+@login_required
+@login_required
+def take_attendance_for_today(request, batch_id):
+    # Check if the user is admin or teacher
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
 
+    # Get the batch
+    batch = get_object_or_404(Batch, id=batch_id, is_approved=True)
+
+    # If the user is a teacher, ensure they are assigned to the batch
+    if request.user.role == "teacher":
+        teacher = get_object_or_404(TeacherProfile, user=request.user)  # Get the TeacherProfile associated with the User
+
+        if batch.assigned_teacher != teacher:
+            return render(request, "core/unauthorized.html", status=403)
+
+    # Create a new session for today's date
+    session_date = timezone.now().date()
+    session_time = timezone.localtime().time()  # Get current time for the session
+
+    session, created = ClassSession.objects.get_or_create(
+        batch=batch,
+        session_date=session_date,  # Use today's date for the session
+        session_time=session_time,  # Store the current time as session time
+        defaults={"started_at": timezone.now(), "teacher": teacher.user}  # Use teacher.user instead of teacher (teacher is the TeacherProfile)
+    )
+
+    # If the session is newly created, create attendance for all approved students
+    if created:
+        create_default_absent_attendance_for_session(session)
+        messages.success(request, "Class session created and attendance marked as absent by default.")
+    else:
+        messages.info(request, "Class session already exists. Attendance list is ready.")
+
+    # Redirect to the attendance page for the created or existing session
+    return redirect("take_attendance_session", session_id=session.id)
 
 @login_required
 def edit_student_profile(request):
@@ -502,7 +540,7 @@ def batch_sessions(request, batch_id):
         if batch.assigned_teacher != teacher:
             return render(request, "core/unauthorized.html", status=403)
 
-    sessions = ClassSession.objects.filter(batch=batch).order_by("-date")
+    sessions = ClassSession.objects.filter(batch=batch).order_by("-session_date")  
 
     return render(request, "core/batch_sessions.html", {
         "batch": batch,
@@ -592,6 +630,35 @@ def take_attendance_session(request, session_id):
         "batch": batch,
         "attendance_rows": attendance_rows,
     })
+@login_required
+def delete_class_session(request, session_id):
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
 
+    session = get_object_or_404(
+        ClassSession.objects.select_related(
+            "batch",
+            "batch__assigned_teacher"
+        ),
+        id=session_id
+    )
+
+    if request.user.role == "teacher":
+        teacher = get_object_or_404(
+            TeacherProfile,
+            user=request.user
+        )
+
+        if session.batch.assigned_teacher != teacher:
+            return render(request, "core/unauthorized.html", status=403)
+
+    batch_id = session.batch.id
+
+    session.delete()
+
+    messages.success(request, "Class session deleted successfully.")
+
+    return redirect("batch_sessions", batch_id=batch_id)
+    
 def unauthorized(request):
     return render(request, "core/unauthorized.html", status=403)

@@ -7,29 +7,31 @@
 
     <style>
         :root {
-            --bg: #f4f6f9;
-            --surface: #ffffff;
-            --surface-soft: #f8fafc;
-            --text: #111827;
-            --muted: #6b7280;
-            --border: #e5e7eb;
+            --bg: #f3f6fb;
+            --card: #ffffff;
+            --card-soft: #f8fafc;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
-            --success: #15803d;
-            --danger: #b91c1c;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --info: #0284c7;
             --warning-bg: #fff7ed;
             --warning-text: #c2410c;
             --green-bg: #ecfdf5;
             --green-text: #166534;
-            --gray-bg: #f3f4f6;
-            --gray-text: #374151;
-            --sidebar: #111827;
+            --gray-bg: #f1f5f9;
+            --gray-text: #334155;
+            --sidebar: #0f172a;
         }
 
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            font-family: Arial, sans-serif;
         }
 
         html {
@@ -37,26 +39,25 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
             background: var(--bg);
             color: var(--text);
-            line-height: 1.5;
         }
 
         a {
             color: inherit;
+            text-decoration: none;
         }
 
         .layout {
             display: grid;
-            grid-template-columns: 260px minmax(0, 1fr);
+            grid-template-columns: 270px minmax(0, 1fr);
             min-height: 100vh;
         }
 
         .sidebar {
-            background: var(--sidebar);
-            color: #ffffff;
-            padding: 22px 18px;
+            background: linear-gradient(180deg, #0f172a, #111827);
+            color: white;
+            padding: 22px 16px;
             position: sticky;
             top: 0;
             height: 100vh;
@@ -64,44 +65,43 @@
         }
 
         .brand {
-            padding: 8px 8px 22px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-            margin-bottom: 18px;
+            padding: 10px 10px 20px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
         }
 
         .brand h2 {
-            font-size: 23px;
-            letter-spacing: -0.3px;
+            font-size: 24px;
+            letter-spacing: -0.5px;
         }
 
         .brand p {
-            font-size: 13px;
             color: #cbd5e1;
+            font-size: 13px;
             margin-top: 4px;
         }
 
         .nav-title {
+            color: #94a3b8;
             font-size: 11px;
-            color: #9ca3af;
-            font-weight: 700;
+            font-weight: 800;
             text-transform: uppercase;
-            letter-spacing: 0.7px;
-            margin: 18px 8px 8px;
+            letter-spacing: 0.8px;
+            margin: 18px 10px 8px;
         }
 
         .nav a {
             display: block;
-            text-decoration: none;
             color: #e5e7eb;
-            padding: 10px 12px;
-            border-radius: 8px;
+            padding: 11px 12px;
+            border-radius: 12px;
             font-size: 14px;
-            font-weight: 600;
-            margin-bottom: 4px;
+            font-weight: 700;
+            margin-bottom: 6px;
         }
 
         .nav a:hover {
-            background: rgba(255, 255, 255, 0.08);
+            background: rgba(255,255,255,0.09);
         }
 
         .nav .danger {
@@ -109,26 +109,27 @@
         }
 
         .main {
-            padding: 24px;
+            padding: 26px;
             min-width: 0;
         }
 
         .topbar {
-            background: var(--surface);
+            background: linear-gradient(135deg, #ffffff, #eff6ff);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 24px;
-            margin-bottom: 20px;
+            border-radius: 22px;
+            padding: 26px;
+            margin-bottom: 22px;
             display: flex;
             justify-content: space-between;
             gap: 18px;
             align-items: center;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.06);
         }
 
         .topbar h1 {
-            font-size: 28px;
-            letter-spacing: -0.5px;
-            margin-bottom: 4px;
+            font-size: 31px;
+            letter-spacing: -0.8px;
+            margin-bottom: 5px;
         }
 
         .topbar p {
@@ -137,12 +138,12 @@
         }
 
         .topbar-badge {
-            background: #eff6ff;
+            background: #dbeafe;
             color: #1d4ed8;
-            padding: 8px 12px;
+            padding: 10px 14px;
             border-radius: 999px;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
             white-space: nowrap;
         }
 
@@ -154,10 +155,10 @@
             background: var(--green-bg);
             color: var(--green-text);
             border: 1px solid #bbf7d0;
-            padding: 11px 13px;
-            border-radius: 10px;
+            padding: 12px 14px;
+            border-radius: 14px;
             margin-bottom: 8px;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 14px;
         }
 
@@ -165,83 +166,51 @@
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 16px;
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
         .summary-card {
-            background: var(--surface);
+            background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.05);
         }
 
         .summary-card span {
-            display: block;
             color: var(--muted);
             font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 8px;
-        }
-
-        .summary-card h2 {
-            font-size: 32px;
-            line-height: 1;
-        }
-
-        .workflow {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 14px;
-            margin-bottom: 20px;
-        }
-
-        .step {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px;
-        }
-
-        .step-number {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: #eff6ff;
-            color: var(--primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
             font-weight: 800;
+            display: block;
             margin-bottom: 10px;
         }
 
-        .step strong {
-            display: block;
-            margin-bottom: 6px;
-            font-size: 15px;
-        }
-
-        .step p {
-            color: var(--muted);
-            font-size: 13px;
+        .summary-card h2 {
+            font-size: 36px;
+            line-height: 1;
         }
 
         .section {
-            background: var(--surface);
+            background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 20px;
-            margin-bottom: 20px;
+            border-radius: 22px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.05);
         }
 
         .section-header {
-            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: flex-start;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
         }
 
         .section-header h2 {
-            font-size: 21px;
-            letter-spacing: -0.2px;
+            font-size: 22px;
+            letter-spacing: -0.4px;
             margin-bottom: 4px;
         }
 
@@ -256,25 +225,26 @@
 
         label {
             display: block;
-            font-weight: 700;
+            font-weight: 800;
             font-size: 13px;
-            margin-bottom: 5px;
+            margin-bottom: 6px;
+            color: #334155;
         }
 
         input, select, textarea {
             width: 100%;
-            padding: 11px 12px;
+            padding: 12px 13px;
             border: 1px solid var(--border);
-            border-radius: 9px;
+            border-radius: 12px;
             font-size: 14px;
             outline: none;
-            background: #ffffff;
-            margin-bottom: 10px;
+            background: white;
+            margin-bottom: 12px;
         }
 
         input:focus, select:focus, textarea:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
         }
 
         button, .btn {
@@ -283,28 +253,29 @@
             justify-content: center;
             border: 1px solid transparent;
             background: var(--primary);
-            color: #ffffff;
-            padding: 9px 12px;
-            border-radius: 9px;
-            font-weight: 700;
+            color: white;
+            padding: 10px 13px;
+            border-radius: 12px;
+            font-weight: 800;
             cursor: pointer;
-            text-decoration: none;
             font-size: 13px;
-            min-height: 38px;
+            min-height: 40px;
+            transition: 0.15s ease;
         }
 
         button:hover, .btn:hover {
             background: var(--primary-dark);
+            transform: translateY(-1px);
         }
 
         .btn-soft {
-            background: #ffffff;
-            border-color: var(--border);
+            background: white;
             color: var(--text);
+            border-color: var(--border);
         }
 
         .btn-soft:hover {
-            background: var(--surface-soft);
+            background: var(--card-soft);
         }
 
         .btn-success {
@@ -312,7 +283,7 @@
         }
 
         .btn-success:hover {
-            background: #166534;
+            background: #15803d;
         }
 
         .btn-danger {
@@ -320,23 +291,23 @@
         }
 
         .btn-danger:hover {
-            background: #991b1b;
+            background: #b91c1c;
         }
 
         .btn-info {
-            background: #0369a1;
+            background: var(--info);
         }
 
         .btn-info:hover {
-            background: #075985;
+            background: #0369a1;
         }
 
         .badge {
-            display: inline-block;
-            padding: 5px 9px;
+            display: inline-flex;
+            padding: 6px 10px;
             border-radius: 999px;
             font-size: 12px;
-            font-weight: 800;
+            font-weight: 900;
             white-space: nowrap;
         }
 
@@ -355,34 +326,34 @@
             color: var(--warning-text);
         }
 
-        .desktop-table {
+        .table-box {
             width: 100%;
             overflow-x: auto;
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: 16px;
+            background: white;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 900px;
-            background: #ffffff;
+            min-width: 950px;
         }
 
         th {
-            background: var(--surface-soft);
-            color: #374151;
+            background: #f8fafc;
+            color: #334155;
             text-align: left;
             font-size: 12px;
-            padding: 12px;
+            padding: 13px;
             border-bottom: 1px solid var(--border);
             white-space: nowrap;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.4px;
         }
 
         td {
-            padding: 12px;
+            padding: 13px;
             border-bottom: 1px solid var(--border);
             font-size: 14px;
             vertical-align: top;
@@ -393,7 +364,7 @@
         }
 
         tr:hover td {
-            background: #f9fafb;
+            background: #f8fafc;
         }
 
         .actions,
@@ -404,16 +375,17 @@
         }
 
         .link-text {
-            margin-top: 8px;
+            margin-top: 9px;
             font-size: 12px;
             color: var(--muted);
             word-break: break-all;
+            line-height: 1.4;
         }
 
         .empty {
             color: var(--muted);
             text-align: center;
-            padding: 18px;
+            padding: 20px;
             font-size: 14px;
         }
 
@@ -422,24 +394,24 @@
         }
 
         .item-card {
-            background: #ffffff;
+            background: white;
             border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 15px;
-            margin-bottom: 12px;
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 13px;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
         }
 
         .item-card h3 {
-            font-size: 17px;
+            font-size: 18px;
             margin-bottom: 10px;
-            letter-spacing: -0.2px;
         }
 
         .item-row {
             display: grid;
-            grid-template-columns: 120px 1fr;
+            grid-template-columns: 125px 1fr;
             gap: 10px;
-            padding: 8px 0;
+            padding: 9px 0;
             border-top: 1px solid #f1f5f9;
             font-size: 14px;
         }
@@ -450,12 +422,12 @@
 
         .item-label {
             color: var(--muted);
-            font-weight: 700;
+            font-weight: 800;
             font-size: 13px;
         }
 
         .item-value {
-            font-weight: 600;
+            font-weight: 700;
             word-break: break-word;
         }
 
@@ -463,14 +435,10 @@
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 8px;
-            margin-top: 12px;
+            margin-top: 13px;
         }
 
         @media (max-width: 1150px) {
-            .workflow {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-
             .summary-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
@@ -483,14 +451,7 @@
 
             .sidebar {
                 position: static;
-                width: 100%;
                 height: auto;
-                padding: 16px;
-            }
-
-            .brand {
-                margin-bottom: 12px;
-                padding-bottom: 14px;
             }
 
             .nav {
@@ -501,12 +462,11 @@
 
             .nav-title {
                 grid-column: 1 / -1;
-                margin: 12px 4px 4px;
             }
 
             .nav a {
+                background: rgba(255,255,255,0.06);
                 margin-bottom: 0;
-                background: rgba(255, 255, 255, 0.06);
             }
 
             .main {
@@ -517,24 +477,23 @@
         @media (max-width: 768px) {
             .topbar {
                 display: block;
-                padding: 18px;
+                padding: 20px;
             }
 
             .topbar h1 {
-                font-size: 24px;
+                font-size: 25px;
             }
 
             .topbar-badge {
-                display: inline-block;
+                display: inline-flex;
                 margin-top: 12px;
             }
 
-            .summary-grid,
-            .workflow {
+            .summary-grid {
                 grid-template-columns: 1fr;
             }
 
-            .desktop-table {
+            .table-box {
                 display: none;
             }
 
@@ -543,7 +502,7 @@
             }
 
             .section {
-                padding: 16px;
+                padding: 18px;
             }
 
             .item-actions {
@@ -569,16 +528,8 @@
                 grid-template-columns: 1fr;
             }
 
-            .section,
-            .summary-card,
-            .step,
-            .topbar {
-                border-radius: 11px;
-            }
-
             .item-row {
                 display: block;
-                padding: 9px 0;
             }
 
             .item-label {
@@ -600,11 +551,10 @@
         <nav class="nav">
             <div class="nav-title">Dashboard</div>
             <a href="#summary">Summary</a>
-            <a href="#workflow">Attendance Flow</a>
 
             <div class="nav-title">Batch</div>
             <a href="#create-batch">Create Batch Request</a>
-            <a href="#pending-batches">Pending Batch Requests</a>
+            <a href="#pending-batches">Pending Batches</a>
             <a href="#batches">Assigned Batches</a>
 
             <div class="nav-title">Approvals</div>
@@ -655,11 +605,12 @@
             </div>
         </section>
 
-
         <section id="create-batch" class="section">
             <div class="section-header">
-                <h2>Create Batch Request</h2>
-                <p>This request will be sent to admin for approval.</p>
+                <div>
+                    <h2>Create Batch Request</h2>
+                    <p>This request will be sent to admin for approval.</p>
+                </div>
             </div>
 
             <form method="post" action="{% url 'teacher_dashboard' %}">
@@ -672,11 +623,13 @@
 
         <section id="pending-batches" class="section">
             <div class="section-header">
-                <h2>Pending Batch Requests</h2>
-                <p>Batches created by you and waiting for admin approval.</p>
+                <div>
+                    <h2>Pending Batch Requests</h2>
+                    <p>Batches created by you and waiting for admin approval.</p>
+                </div>
             </div>
 
-            <div class="desktop-table">
+            <div class="table-box">
                 <table>
                     <thead>
                     <tr>
@@ -710,26 +663,10 @@
                 {% for batch in pending_batches %}
                     <div class="item-card">
                         <h3>{{ batch.name }}</h3>
-
-                        <div class="item-row">
-                            <div class="item-label">Course Type</div>
-                            <div class="item-value">{% if batch.course %}{{ batch.course.course_type.name }}{% else %}No Course{% endif %}</div>
-                        </div>
-
-                        <div class="item-row">
-                            <div class="item-label">Course</div>
-                            <div class="item-value">{% if batch.course %}{{ batch.course.name }}{% else %}No Course{% endif %}</div>
-                        </div>
-
-                        <div class="item-row">
-                            <div class="item-label">Created</div>
-                            <div class="item-value">{{ batch.created_at|date:"d-m-Y h:i A" }}</div>
-                        </div>
-
-                        <div class="item-row">
-                            <div class="item-label">Status</div>
-                            <div class="item-value"><span class="badge badge-pending">Pending Admin Approval</span></div>
-                        </div>
+                        <div class="item-row"><div class="item-label">Course Type</div><div class="item-value">{% if batch.course %}{{ batch.course.course_type.name }}{% else %}No Course{% endif %}</div></div>
+                        <div class="item-row"><div class="item-label">Course</div><div class="item-value">{% if batch.course %}{{ batch.course.name }}{% else %}No Course{% endif %}</div></div>
+                        <div class="item-row"><div class="item-label">Created</div><div class="item-value">{{ batch.created_at|date:"d-m-Y h:i A" }}</div></div>
+                        <div class="item-row"><div class="item-label">Status</div><div class="item-value"><span class="badge badge-pending">Pending Admin Approval</span></div></div>
                     </div>
                 {% empty %}
                     <div class="empty">No pending batch request.</div>
@@ -739,11 +676,13 @@
 
         <section id="student-approvals" class="section">
             <div class="section-header">
-                <h2>Pending Student Registrations</h2>
-                <p>Students who registered using your batch public link.</p>
+                <div>
+                    <h2>Pending Student Registrations</h2>
+                    <p>Students who registered using your batch public link.</p>
+                </div>
             </div>
 
-            <div class="desktop-table">
+            <div class="table-box">
                 <table>
                     <thead>
                     <tr>
@@ -795,36 +734,12 @@
                 {% for approval in pending_students %}
                     <div class="item-card">
                         <h3>{{ approval.student.user.full_name }}</h3>
-
-                        <div class="item-row">
-                            <div class="item-label">Email</div>
-                            <div class="item-value">{{ approval.student.user.email }}</div>
-                        </div>
-
-                        <div class="item-row">
-                            <div class="item-label">Batch</div>
-                            <div class="item-value">{{ approval.batch.name }}</div>
-                        </div>
-
-                        <div class="item-row">
-                            <div class="item-label">Course Type</div>
-                            <div class="item-value">{% if approval.batch.course %}{{ approval.batch.course.course_type.name }}{% else %}No Course{% endif %}</div>
-                        </div>
-
-                        <div class="item-row">
-                            <div class="item-label">Course</div>
-                            <div class="item-value">{% if approval.batch.course %}{{ approval.batch.course.name }}{% else %}No Course{% endif %}</div>
-                        </div>
-
-                        <div class="item-row">
-                            <div class="item-label">Registered</div>
-                            <div class="item-value">{{ approval.created_at|date:"d-m-Y h:i A" }}</div>
-                        </div>
-
-                        <div class="item-row">
-                            <div class="item-label">Status</div>
-                            <div class="item-value"><span class="badge badge-pending">Pending Teacher Approval</span></div>
-                        </div>
+                        <div class="item-row"><div class="item-label">Email</div><div class="item-value">{{ approval.student.user.email }}</div></div>
+                        <div class="item-row"><div class="item-label">Batch</div><div class="item-value">{{ approval.batch.name }}</div></div>
+                        <div class="item-row"><div class="item-label">Course Type</div><div class="item-value">{% if approval.batch.course %}{{ approval.batch.course.course_type.name }}{% else %}No Course{% endif %}</div></div>
+                        <div class="item-row"><div class="item-label">Course</div><div class="item-value">{% if approval.batch.course %}{{ approval.batch.course.name }}{% else %}No Course{% endif %}</div></div>
+                        <div class="item-row"><div class="item-label">Registered</div><div class="item-value">{{ approval.created_at|date:"d-m-Y h:i A" }}</div></div>
+                        <div class="item-row"><div class="item-label">Status</div><div class="item-value"><span class="badge badge-pending">Pending Teacher Approval</span></div></div>
 
                         <div class="item-actions">
                             <form method="post" action="{% url 'approve_student_registration' approval.id %}">
@@ -846,11 +761,13 @@
 
         <section id="batches" class="section">
             <div class="section-header">
-                <h2>Assigned Approved Batches</h2>
-                <p>Create sessions, mark attendance, manage students and registration links.</p>
+                <div>
+                    <h2>Assigned Approved Batches</h2>
+                    <p>Create sessions, mark attendance, manage students and registration links.</p>
+                </div>
             </div>
 
-            <div class="desktop-table">
+            <div class="table-box">
                 <table>
                     <thead>
                     <tr>
@@ -880,7 +797,7 @@
                                     <span class="badge badge-inactive">Inactive</span>
                                 {% endif %}
 
-                                <div class="actions" style="margin-top: 8px;">
+                                <div class="actions" style="margin-top: 9px;">
                                     <a class="btn btn-soft" href="{% url 'activate_batch' batch.id %}">Activate</a>
                                     <a class="btn btn-soft" href="{% url 'deactivate_batch' batch.id %}">Deactivate</a>
                                 </div>
@@ -895,7 +812,7 @@
 
                             <td>
                                 <div class="actions">
-                                    <a class="btn btn-success" href="{% url 'create_class_session' batch.id %}">Create Class Session</a>
+                                    <a class="btn btn-success" href="{% url 'create_class_session' batch.id %}">Create Session</a>
                                     <a class="btn" href="{% url 'batch_sessions' batch.id %}">Sessions / Attendance</a>
                                 </div>
                             </td>
@@ -928,20 +845,9 @@
                     <div class="item-card">
                         <h3>{{ batch.name }}</h3>
 
-                        <div class="item-row">
-                            <div class="item-label">Course Type</div>
-                            <div class="item-value">{% if batch.course %}{{ batch.course.course_type.name }}{% else %}No Course{% endif %}</div>
-                        </div>
-
-                        <div class="item-row">
-                            <div class="item-label">Course</div>
-                            <div class="item-value">{% if batch.course %}{{ batch.course.name }}{% else %}No Course{% endif %}</div>
-                        </div>
-
-                        <div class="item-row">
-                            <div class="item-label">Created</div>
-                            <div class="item-value">{{ batch.created_at|date:"d-m-Y h:i A" }}</div>
-                        </div>
+                        <div class="item-row"><div class="item-label">Course Type</div><div class="item-value">{% if batch.course %}{{ batch.course.course_type.name }}{% else %}No Course{% endif %}</div></div>
+                        <div class="item-row"><div class="item-label">Course</div><div class="item-value">{% if batch.course %}{{ batch.course.name }}{% else %}No Course{% endif %}</div></div>
+                        <div class="item-row"><div class="item-label">Created</div><div class="item-value">{{ batch.created_at|date:"d-m-Y h:i A" }}</div></div>
 
                         <div class="item-row">
                             <div class="item-label">Public Link</div>
