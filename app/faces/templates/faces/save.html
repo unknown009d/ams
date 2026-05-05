@@ -1,0 +1,128 @@
+{% extends "faces/base.html" %}
+{% load static %}
+{% block title %}Save Face{% endblock %}
+
+{% block content %}
+  <div class="mb-4">
+    <h1 class="text-2xl font-bold">Save Face</h1>
+    <p class="text-sm text-base-content/70">Enroll a new student by capturing three angles.</p>
+  </div>
+
+  {# Step indicator #}
+  <ul class="steps steps-horizontal w-full mb-4 text-xs sm:text-sm">
+    <li class="step step-primary" data-step="details">Details</li>
+    <li class="step" data-step="front">Front</li>
+    <li class="step" data-step="left">Left</li>
+    <li class="step" data-step="right">Right</li>
+    <li class="step" data-step="done">Save</li>
+  </ul>
+
+  {# ---------- Step 1: details ---------- #}
+  <section id="panel-details" class="card bg-base-100 shadow-sm">
+    <div class="card-body p-4 sm:p-6">
+      <h2 class="card-title text-lg">Student details</h2>
+      <div class="form-control">
+        <label class="label" for="f-name"><span class="label-text">Full name</span></label>
+        <input id="f-name" type="text" class="input input-bordered" autocomplete="off" />
+      </div>
+      <div class="form-control">
+        <label class="label" for="f-code"><span class="label-text">Student ID / Roll number</span></label>
+        <input id="f-code" type="text" class="input input-bordered" autocomplete="off" />
+        <label class="label"><span id="code-status" class="label-text-alt"></span></label>
+      </div>
+      <div class="form-control">
+        <label class="label" for="f-class"><span class="label-text">Class / Section <span class="text-base-content/50">(optional)</span></span></label>
+        <input id="f-class" type="text" class="input input-bordered" autocomplete="off" />
+      </div>
+      <div class="card-actions justify-end mt-2">
+        <button id="btn-start-capture" class="btn btn-primary" disabled>Continue</button>
+      </div>
+    </div>
+  </section>
+
+  {# ---------- Step 2-4: capture ---------- #}
+  <section id="panel-capture" class="hidden card bg-base-100 shadow-sm">
+    <div class="card-body p-4 sm:p-6">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <h2 class="card-title text-lg" id="capture-title">Front view</h2>
+        <button id="btn-flip" class="btn btn-ghost btn-sm" type="button" aria-label="Flip camera">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M5 13a7 7 0 0011.6 4M19 11a7 7 0 00-11.6-4"/></svg>
+        </button>
+      </div>
+      <p class="text-sm text-base-content/70" id="capture-hint">Look straight at the camera.</p>
+
+      <div class="relative video-frame rounded-box overflow-hidden bg-black my-3">
+        <video id="cam" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <canvas id="cam-canvas" class="hidden"></canvas>
+
+        {# Pose guide overlay #}
+        <div id="pose-guide" class="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <div class="w-2/3 h-3/4 border-2 border-white/70 rounded-[50%] shadow-[0_0_0_9999px_rgba(0,0,0,0.25)]"></div>
+        </div>
+
+        {# Captured preview #}
+        <img id="cam-preview" class="absolute inset-0 w-full h-full object-cover hidden" alt="" />
+
+        {# Status overlay #}
+        <div id="cam-status" class="absolute top-2 left-2 right-2 hidden"></div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div class="flex flex-col items-center gap-1">
+          <div class="avatar placeholder">
+            <div id="thumb-front" class="bg-base-200 text-base-content rounded w-14 h-14"><span class="text-xs">Front</span></div>
+          </div>
+          <span class="text-[11px] text-base-content/60">Front</span>
+        </div>
+        <div class="flex flex-col items-center gap-1">
+          <div class="avatar placeholder">
+            <div id="thumb-left" class="bg-base-200 text-base-content rounded w-14 h-14"><span class="text-xs">Left</span></div>
+          </div>
+          <span class="text-[11px] text-base-content/60">Left</span>
+        </div>
+        <div class="flex flex-col items-center gap-1">
+          <div class="avatar placeholder">
+            <div id="thumb-right" class="bg-base-200 text-base-content rounded w-14 h-14"><span class="text-xs">Right</span></div>
+          </div>
+          <span class="text-[11px] text-base-content/60">Right</span>
+        </div>
+      </div>
+
+      <div class="card-actions justify-between items-center mt-3 gap-2">
+        <button id="btn-retake" class="btn btn-ghost" type="button" disabled>Retake</button>
+        <div class="flex gap-2">
+          <button id="btn-capture" class="btn btn-primary" type="button">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7h3l2-3h8l2 3h3v12H3V7z"/><circle cx="12" cy="13" r="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Capture
+          </button>
+          <button id="btn-next" class="btn btn-secondary hidden" type="button">Next →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------- Step 5: review & save ---------- #}
+  <section id="panel-review" class="hidden card bg-base-100 shadow-sm">
+    <div class="card-body p-4 sm:p-6">
+      <h2 class="card-title text-lg">Review &amp; save</h2>
+      <p class="text-sm text-base-content/70">Make sure all three angles look clear, then save.</p>
+      <div class="grid grid-cols-3 gap-2 my-3">
+        <div class="bg-base-200 rounded overflow-hidden aspect-square"><img id="rev-front" class="w-full h-full object-cover" alt="Front"/></div>
+        <div class="bg-base-200 rounded overflow-hidden aspect-square"><img id="rev-left" class="w-full h-full object-cover" alt="Left"/></div>
+        <div class="bg-base-200 rounded overflow-hidden aspect-square"><img id="rev-right" class="w-full h-full object-cover" alt="Right"/></div>
+      </div>
+      <div id="save-result" class="hidden"></div>
+      <div class="card-actions justify-between mt-2">
+        <button id="btn-back-capture" class="btn btn-ghost" type="button">Back</button>
+        <button id="btn-save" class="btn btn-success">
+          <span class="loading loading-spinner loading-xs hidden" id="save-spinner"></span>
+          Save student
+        </button>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'faces/js/face_save.js' %}"></script>
+{% endblock %}

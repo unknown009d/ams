@@ -50,6 +50,8 @@ INSTALLED_APPS = [
     'attendance',
     'core',
     'courses',
+
+    "faces",
 ]
 
 MIDDLEWARE = [
@@ -116,6 +118,11 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 
 # Internationalization
 # https://docs.djangoproject.com/en/6.0/topics/i18n/
@@ -181,3 +188,7 @@ EMAIL_USE_TLS = True
 EMAIL_HOST_USER = "noreply.nielitagt@gmail.com"
 EMAIL_HOST_PASSWORD = "opkq gewn vhnn mkua"
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+DATA_UPLOAD_MAX_MEMORY_SIZE = 25 * 1024 * 1024  # 25 MB (increase if you start sending huge burst payloads)
