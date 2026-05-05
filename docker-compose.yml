@@ -11,6 +11,7 @@ services:
       - ./app:/app
       - ./static_build:/app/static_build
       - ./static:/app/static
+      - ./media:/app/media 
     ports:
       - "8000:8000"
     env_file: .env
