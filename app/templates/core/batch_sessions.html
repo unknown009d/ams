@@ -287,7 +287,6 @@
                     <tr>
                         <th>Date</th>
                         <th>Session Time</th>
-                        <th>Attendance Saved At</th>
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -308,21 +307,9 @@
                             </td>
 
                             <td>
-                                {% if session.attendance_saved_at %}
-                                    <span class="date-pill">
-                                        {{ session.attendance_saved_at|date:"d-m-Y h:i A" }}
-                                    </span>
-                                {% else %}
-                                    <span class="date-pill">
-                                        Not saved yet
-                                    </span>
-                                {% endif %}
-                            </td>
-
-                            <td>
                                 <div class="row-actions">
                                     <a href="{% url 'take_attendance_session' session.id %}" class="btn btn-small">
-                                        Take / Edit Attendance
+                                        Edit Attendance
                                     </a>
 
                                     <a

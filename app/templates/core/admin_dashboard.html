@@ -301,7 +301,7 @@
                 <div class="card-body">
                     <h2 class="card-title">Batches</h2>
 
-                    <div class="overflow-x-auto overflow-y-visible">
+                    <div class="overflow-x-auto">
                         <table class="table table-zebra">
                             <thead>
                                 <tr>
@@ -380,12 +380,16 @@
                                             </div>
                                             <ul tabindex="-1"
                                                 class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
+                                                {% if not batch.active_link %}
                                                 <li>
                                                     <a href="{% url 'activate_batch' batch.id %}">Activate Link</a>
                                                 </li>
+                                                {% endif %}
+                                                {% if batch.active_link %}
                                                 <li>
                                                     <a href="{% url 'deactivate_batch' batch.id %}">Deactivate Link</a>
                                                 </li>
+                                                {% endif %}
                                                 <li>
                                                     <a href="{% url 'manual_register_student' batch.id %}">Manual
                                                         Registration</a>

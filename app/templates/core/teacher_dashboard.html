@@ -47,9 +47,11 @@
         </section>
 
         {% if messages %}
-        <div class="messages">
+        <div class="toast toast-top toast-end">
             {% for message in messages %}
-            <div class="message">{{ message }}</div>
+            <div class="alert">
+                {{ message }}
+            </div>
             {% endfor %}
         </div>
         {% endif %}
@@ -137,8 +139,9 @@
                     </div>
                     <div class="item-row">
                         <div class="item-label">Course</div>
-                        <div class="item-value">{% if batch.course %}{{ batch.course.name }}{% else %}No Course{% endif
-                            %}</div>
+                        <div class="item-value">{% if batch.course %}{{ batch.course.name }}{% else %}
+                            No Course
+                            {% endif %}</div>
                     </div>
                     <div class="item-row">
                         <div class="item-label">Created</div>
@@ -186,8 +189,8 @@
                             <td>{{ approval.batch.name }}</td>
                             <td>{% if approval.batch.course %}{{ approval.batch.course.course_type.name }}{% else %}No
                                 Course{% endif %}</td>
-                            <td>{% if approval.batch.course %}{{ approval.batch.course.name }}{% else %}No Course{%
-                                endif %}</td>
+                            <td>{% if approval.batch.course %}{{ approval.batch.course.name }}{% else %}No Course
+                                {% endif %}</td>
                             <td>{{ approval.created_at|date:"d-m-Y h:i A" }}</td>
                             <td><span class="badge badge-pending">Pending Teacher Approval</span></td>
                             <td>
@@ -319,7 +322,7 @@
                             <td>
                                 <div class="actions">
 
-                                    <a class="btn" href="{% url 'batch_sessions' batch.id %}">Sessions / Attendance</a>
+                                    <a class="btn" href="{% url 'batch_sessions' batch.id %}">Start Attendance</a>
                                 </div>
                             </td>
 
@@ -331,8 +334,8 @@
                                 </a>
 
                                 <div class="link-text">
-                                    {{ request.scheme }}://{{ request.get_host }}{% url 'student_email_otp_entry'
-                                    batch.active_link.token %}
+                                    {{ request.scheme }}://{{ request.get_host }}
+                                    {% url 'student_email_otp_entry' batch.active_link.token %}
                                 </div>
                                 {% else %}
                                 No active link
@@ -360,8 +363,9 @@
                     </div>
                     <div class="item-row">
                         <div class="item-label">Course</div>
-                        <div class="item-value">{% if batch.course %}{{ batch.course.name }}{% else %}No Course{% endif
-                            %}</div>
+                        <div class="item-value">{% if batch.course %}{{ batch.course.name }}{% else %}
+                            No Course
+                            {% endif %}</div>
                     </div>
                     <div class="item-row">
                         <div class="item-label">Created</div>
@@ -398,8 +402,8 @@
 
                     {% if batch.active_link %}
                     <div class="link-text">
-                        {{ request.scheme }}://{{ request.get_host }}{% url 'student_email_otp_entry'
-                        batch.active_link.token %}
+                        {{ request.scheme }}://{{ request.get_host }}
+                        {% url 'student_email_otp_entry' batch.active_link.token %}
                     </div>
                     {% endif %}
                 </div>

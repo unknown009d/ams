@@ -3051,20 +3051,6 @@
       }
     }
   }
-  .toast-bottom {
-    @layer daisyui.l1.l2 {
-      top: auto;
-      bottom: calc(0.25rem * 4);
-      --toast-y: 0;
-    }
-  }
-  .toast-bottom {
-    @layer daisyui.l1.l2 {
-      top: auto;
-      bottom: calc(0.25rem * 4);
-      --toast-y: 0;
-    }
-  }
   .toast-top {
     @layer daisyui.l1.l2 {
       top: calc(0.25rem * 4);
@@ -3319,6 +3305,9 @@
   }
   .m-1 {
     margin: calc(var(--spacing) * 1);
+  }
+  .m-4 {
+    margin: calc(var(--spacing) * 4);
   }
   .filter {
     @layer daisyui.l1.l2.l3 {
@@ -3999,32 +3988,17 @@
   .h-8 {
     height: calc(var(--spacing) * 8);
   }
-  .h-10 {
-    height: calc(var(--spacing) * 10);
-  }
   .h-12 {
     height: calc(var(--spacing) * 12);
   }
-  .h-16 {
-    height: calc(var(--spacing) * 16);
-  }
   .h-64 {
     height: calc(var(--spacing) * 64);
-  }
-  .h-\[100vh\] {
-    height: 100vh;
-  }
-  .h-dvh {
-    height: 100dvh;
   }
   .h-screen {
     height: 100vh;
   }
   .min-h-28 {
     min-height: calc(var(--spacing) * 28);
-  }
-  .min-h-dvh {
-    min-height: 100dvh;
   }
   .min-h-full {
     min-height: 100%;
@@ -4038,14 +4012,8 @@
   .w-6 {
     width: calc(var(--spacing) * 6);
   }
-  .w-10 {
-    width: calc(var(--spacing) * 10);
-  }
   .w-12 {
     width: calc(var(--spacing) * 12);
-  }
-  .w-16 {
-    width: calc(var(--spacing) * 16);
   }
   .w-21 {
     width: calc(var(--spacing) * 21);
@@ -4207,6 +4175,9 @@
   .justify-start {
     justify-content: flex-start;
   }
+  .justify-stretch {
+    justify-content: stretch;
+  }
   .gap-1 {
     gap: calc(var(--spacing) * 1);
   }
@@ -4266,9 +4237,6 @@
   .overflow-x-auto {
     overflow-x: auto;
   }
-  .overflow-y-visible {
-    overflow-y: visible;
-  }
   .rounded-4xl {
     border-radius: var(--radius-4xl);
   }
@@ -4287,10 +4255,6 @@
   .border {
     border-style: var(--tw-border-style);
     border-width: 1px;
-  }
-  .border-2 {
-    border-style: var(--tw-border-style);
-    border-width: 2px;
   }
   .border-r {
     border-right-style: var(--tw-border-style);
@@ -4392,47 +4356,6 @@
   .bg-base-300 {
     background-color: var(--color-base-300);
   }
-  .bg-black {
-    background-color: var(--color-black);
-  }
-  .alert-soft {
-    @layer daisyui.l1 {
-      color: var(--alert-color, var(--color-base-content));
-      background: var(--alert-color, var(--color-base-content));
-      @supports (color: color-mix(in lab, red, red)) {
-        background: color-mix( in oklab, var(--alert-color, var(--color-base-content)) 8%, var(--color-base-100) );
-      }
-      --alert-border-color: var(--alert-color, var(--color-base-content));
-      @supports (color: color-mix(in lab, red, red)) {
-        --alert-border-color: color-mix(
-      in oklab,
-      var(--alert-color, var(--color-base-content)) 10%,
-      var(--color-base-100)
-    );
-      }
-      box-shadow: none;
-      background-image: none;
-    }
-  }
-  .alert-soft {
-    @layer daisyui.l1 {
-      color: var(--alert-color, var(--color-base-content));
-      background: var(--alert-color, var(--color-base-content));
-      @supports (color: color-mix(in lab, red, red)) {
-        background: color-mix( in oklab, var(--alert-color, var(--color-base-content)) 8%, var(--color-base-100) );
-      }
-      --alert-border-color: var(--alert-color, var(--color-base-content));
-      @supports (color: color-mix(in lab, red, red)) {
-        --alert-border-color: color-mix(
-      in oklab,
-      var(--alert-color, var(--color-base-content)) 10%,
-      var(--color-base-100)
-    );
-      }
-      box-shadow: none;
-      background-image: none;
-    }
-  }
   .stroke-current {
     stroke: currentcolor;
   }
@@ -4493,6 +4416,9 @@
   .py-10 {
     padding-block: calc(var(--spacing) * 10);
   }
+  .pr-3 {
+    padding-right: calc(var(--spacing) * 3);
+  }
   .text-center {
     text-align: center;
   }
@@ -4546,9 +4472,6 @@
   }
   .text-wrap {
     text-wrap: wrap;
-  }
-  .break-all {
-    word-break: break-all;
   }
   .alert-error {
     @layer daisyui.l1.l2 {
@@ -4770,10 +4693,6 @@
     transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
-  .ease-in-out {
-    --tw-ease: var(--ease-in-out);
-    transition-timing-function: var(--ease-in-out);
-  }
   .ease-out {
     --tw-ease: var(--ease-out);
     transition-timing-function: var(--ease-out);
@@ -4926,42 +4845,6 @@
       --fontsize: 0.75rem;
       --btn-p: 0.75rem;
       --size: calc(var(--size-field, 0.25rem) * 8);
-    }
-  }
-  .badge-accent {
-    @layer daisyui.l1.l2 {
-      --badge-color: var(--color-accent);
-      --badge-fg: var(--color-accent-content);
-    }
-  }
-  .badge-accent {
-    @layer daisyui.l1.l2 {
-      --badge-color: var(--color-accent);
-      --badge-fg: var(--color-accent-content);
-    }
-  }
-  .badge-error {
-    @layer daisyui.l1.l2 {
-      --badge-color: var(--color-error);
-      --badge-fg: var(--color-error-content);
-    }
-  }
-  .badge-error {
-    @layer daisyui.l1.l2 {
-      --badge-color: var(--color-error);
-      --badge-fg: var(--color-error-content);
-    }
-  }
-  .badge-info {
-    @layer daisyui.l1.l2 {
-      --badge-color: var(--color-info);
-      --badge-fg: var(--color-info-content);
-    }
-  }
-  .badge-info {
-    @layer daisyui.l1.l2 {
-      --badge-color: var(--color-info);
-      --badge-fg: var(--color-info-content);
     }
   }
   .badge-neutral {

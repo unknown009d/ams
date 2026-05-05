@@ -605,6 +605,8 @@ def take_attendance_session(request, session_id):
                 }
             )
 
+        session.updated_at = timezone.now()
+        session.save(update_fields=["updated_at"])
         messages.success(request, "Attendance saved successfully.")
         return redirect("take_attendance_session", session_id=session.id)
 
