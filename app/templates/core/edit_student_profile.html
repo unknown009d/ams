@@ -38,6 +38,21 @@
             margin: 0 auto;
         }
 
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
         .card {
             background: var(--card);
             border: 1px solid var(--border);
@@ -54,6 +69,7 @@
             color: var(--muted);
             font-size: 14px;
             margin-bottom: 20px;
+            line-height: 1.5;
         }
 
         .message {
@@ -183,6 +199,10 @@
                 padding: 18px;
             }
 
+            h1 {
+                font-size: 24px;
+            }
+
             .form-grid {
                 grid-template-columns: 1fr;
             }
@@ -203,9 +223,25 @@
 <body>
 
 <div class="page">
+
+    {% if is_admin_edit %}
+        <a href="{% url 'admin_student_approvals' %}" class="back-link">
+            ← Back to Student Approvals
+        </a>
+    {% else %}
+        <a href="{% url 'student_dashboard' %}" class="back-link">
+            ← Back to Dashboard
+        </a>
+    {% endif %}
+
     <section class="card">
         <h1>Edit Student Profile</h1>
-        <p class="subtitle">Update your personal details and password.</p>
+
+        {% if is_admin_edit %}
+            <p class="subtitle">Update student profile details from admin panel.</p>
+        {% else %}
+            <p class="subtitle">Update your personal details and password.</p>
+        {% endif %}
 
         {% if messages %}
             {% for message in messages %}
@@ -218,16 +254,15 @@
         <form method="post">
             {% csrf_token %}
 
-            <!-- PROFILE SECTION -->
             <div class="form-grid">
                 <div class="form-group full">
                     <label>Email</label>
-                    <input type="email" value="{{ request.user.email }}" readonly>
+                    <input type="email" value="{{ edit_user.email }}" readonly>
                 </div>
 
                 <div class="form-group">
                     <label>Full Name</label>
-                    <input type="text" name="full_name" value="{{ request.user.full_name }}" required>
+                    <input type="text" name="full_name" value="{{ edit_user.full_name }}" required>
                 </div>
 
                 <div class="form-group">
@@ -251,34 +286,40 @@
                 </div>
             </div>
 
-            <!-- PASSWORD SECTION -->
-            <hr>
+            {% if not is_admin_edit %}
+                <hr>
 
-            <h3>Change Password</h3>
+                <h3>Change Password</h3>
 
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>Current Password</label>
-                    <input type="password" name="current_password">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Current Password</label>
+                        <input type="password" name="current_password">
+                    </div>
+
+                    <div class="form-group">
+                        <label>New Password</label>
+                        <input type="password" name="new_password">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Confirm New Password</label>
+                        <input type="password" name="confirm_password">
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label>New Password</label>
-                    <input type="password" name="new_password">
-                </div>
-
-                <div class="form-group">
-                    <label>Confirm New Password</label>
-                    <input type="password" name="confirm_password">
-                </div>
-            </div>
-
-            <p class="note">
-                Leave password fields empty if you do not want to change password.
-            </p>
+                <p class="note">
+                    Leave password fields empty if you do not want to change password.
+                </p>
+            {% endif %}
 
             <div class="actions">
-                <a href="{% url 'student_dashboard' %}" class="btn btn-soft">Back to Dashboard</a>
+                {% if is_admin_edit %}
+                    <a href="{% url 'admin_student_approvals' %}" class="btn btn-soft">Back to Student Approvals</a>
+                {% else %}
+                    <a href="{% url 'student_dashboard' %}" class="btn btn-soft">Back to Dashboard</a>
+                {% endif %}
+
                 <button type="submit">Update Profile</button>
             </div>
         </form>

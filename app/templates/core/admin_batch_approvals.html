@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch Approval Requests</title>
+
+    <style>
+        :root {
+            --bg: #f4f6f8;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #dfe3e8;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger: #dc2626;
+            --danger-dark: #b91c1c;
+            --warning-bg: #fff7ed;
+            --warning-text: #9a3412;
+            --table-head: #f9fafb;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .page {
+            max-width: 1150px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .header {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            margin-bottom: 6px;
+            font-weight: 800;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .content-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .section-title h2 {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .count-badge {
+            background: var(--warning-bg);
+            color: var(--warning-text);
+            border: 1px solid #fed7aa;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+            background: white;
+        }
+
+        th {
+            background: var(--table-head);
+            color: #374151;
+            text-align: left;
+            font-size: 13px;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f9fafb;
+        }
+
+        .status {
+            display: inline-block;
+            background: var(--warning-bg);
+            color: var(--warning-text);
+            border: 1px solid #fed7aa;
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .approval-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 9px 13px;
+            border-radius: 7px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-approve {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-approve:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-reject {
+            background: #fff;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .btn-reject:hover {
+            background: #fef2f2;
+            color: var(--danger-dark);
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 28px;
+            font-size: 15px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 14px;
+            }
+
+            .header {
+                padding: 18px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .content-card {
+                padding: 14px;
+            }
+
+            .section-title {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <a href="{% url 'admin_dashboard' %}" class="back-link">
+        ← Back to Admin Dashboard
+    </a>
+
+    <section class="header">
+        <h1>Batch Approval Requests</h1>
+        <p>Review all pending batch creation requests before they become active in the system.</p>
+    </section>
+
+    <section class="content-card">
+
+        <div class="section-title">
+            <h2>Pending Approvals</h2>
+
+            <span class="count-badge">
+                {{ pending_batches|length }} Pending
+            </span>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Course Type</th>
+                    <th>Course Name</th>
+                    <th>Batch Name</th>
+                    <th>Requested By</th>
+                    <th>Created At</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                {% for batch in pending_batches %}
+                    <tr>
+                        <td>
+                            {% if batch.course %}
+                                {{ batch.course.course_type.name }}
+                            {% else %}
+                                No Course
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if batch.course %}
+                                {{ batch.course.name }}
+                            {% else %}
+                                No Course
+                            {% endif %}
+                        </td>
+
+                        <td>{{ batch.name }}</td>
+
+                        <td>
+                            {% if batch.assigned_teacher %}
+                                {{ batch.assigned_teacher.user.full_name }}
+                            {% else %}
+                                Admin
+                            {% endif %}
+                        </td>
+
+                        <td>{{ batch.created_at|date:"d-m-Y h:i A" }}</td>
+
+                        <td>
+                            <span class="status">Pending</span>
+                        </td>
+
+                        <td>
+                            <div class="approval-actions">
+                                <form method="post" action="{% url 'approve_batch' batch.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-approve">Approve</button>
+                                </form>
+
+                                <form method="post" action="{% url 'reject_batch' batch.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn-reject">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No pending batch approval requests found.
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>
