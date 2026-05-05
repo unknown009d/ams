@@ -602,6 +602,8 @@ def reject_batch_student(request, batch_student_id):
     return redirect("batch_student_list", batch_id=batch_id)
 
 
+
+
 @login_required
 def batch_student_list(request, batch_id):
     batch = get_object_or_404(
