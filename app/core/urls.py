@@ -137,5 +137,21 @@ urlpatterns = [
         views.delete_class_session,
         name="delete_class_session"
     ),
+    path(
+        "admin-teachers/",
+        views.admin_teachers,
+        name="admin_teachers"
+    ),
+
+    path(
+        "admin-teachers/<int:teacher_id>/",
+        views.admin_teacher_detail,
+        name="admin_teacher_detail"
+    ),
+    path(
+        "admin-teachers/<int:teacher_id>/",
+        views.admin_teacher_detail,
+        name="admin_teacher_detail"
+    ),
 
 ]

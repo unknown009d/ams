@@ -21,7 +21,7 @@ from courses.forms import CourseCreateForm
 
 from class_sessions.models import ClassSession
 from attendance.models import Attendance
-
+from teachers.forms import TeacherProfileUpdateForm
 def index(request):
     return render(request, "core/index.html")
 
@@ -919,6 +919,56 @@ def delete_class_session(request, session_id):
     messages.success(request, "Class session deleted successfully.")
 
     return redirect("batch_sessions", batch_id=batch_id)
+
+@login_required
+def admin_teachers(request):
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    teachers = TeacherProfile.objects.select_related(
+        "user"
+    ).prefetch_related(
+        "batches",
+        "batches__course",
+        "batches__course__course_type"
+    ).order_by("user__full_name")
+
+    return render(request, "core/admin_teachers.html", {
+        "teachers": teachers,
+    })
+
+@login_required
+def admin_teacher_detail(request, teacher_id):
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    teacher = get_object_or_404(TeacherProfile, id=teacher_id)
+
+    assigned_batches = Batch.objects.filter(assigned_teacher=teacher)
+
+    pending_batches = Batch.objects.filter(
+        assigned_teacher=teacher,
+        is_approved=False
+    ) if hasattr(Batch, "is_approved") else Batch.objects.none()
+
+    if request.method == "POST":
+        form = TeacherProfileUpdateForm(request.POST, instance=teacher)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Teacher profile updated successfully.")
+            return redirect("admin_teacher_detail", teacher_id=teacher.id)
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = TeacherProfileUpdateForm(instance=teacher)
+
+    return render(request, "core/admin_teacher_detail.html", {
+        "teacher": teacher,
+        "form": form,
+        "assigned_batches": assigned_batches,
+        "pending_batches": pending_batches,
+    })
     
 def unauthorized(request):
     return render(request, "core/unauthorized.html", status=403)

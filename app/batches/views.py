@@ -10,6 +10,12 @@ from django.conf import settings
 from django.db.models import Prefetch
 import random
 
+from django.contrib import messages
+from django.utils import timezone
+
+from .models import Batch
+from .forms import BatchEditForm
+
 from .models import Batch, BatchRegistrationLink, BatchStudent
 from students.models import StudentProfile
 
@@ -602,6 +608,52 @@ def reject_batch_student(request, batch_student_id):
     return redirect("batch_student_list", batch_id=batch_id)
 
 
+@login_required
+def edit_batch(request, batch_id):
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    batch = get_object_or_404(Batch, id=batch_id)
+
+    if request.method == "POST":
+        form = BatchEditForm(request.POST, instance=batch)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Batch updated successfully.")
+            return redirect("admin_approved_batches")
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = BatchEditForm(instance=batch)
+
+    return render(request, "batches/edit_batch.html", {
+        "batch": batch,
+        "form": form,
+    })
+
+
+@login_required
+def end_batch(request, batch_id):
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    batch = get_object_or_404(Batch, id=batch_id)
+
+    if request.method == "POST":
+        batch.is_closed = True
+        batch.ended_at = timezone.now()
+        batch.save(update_fields=["is_closed", "ended_at", "updated_at"])
+
+        if hasattr(batch, "active_link") and batch.active_link:
+            batch.active_link.is_active = False
+            batch.active_link.deactivated_at = timezone.now()
+            batch.active_link.save()
+
+        messages.success(request, "Batch ended successfully.")
+        return redirect("admin_approved_batches")
+
+    return redirect("admin_approved_batches")
 
 
 @login_required
