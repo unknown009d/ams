@@ -1,7 +1,6 @@
 from django.urls import path
 from . import views
 
-
 urlpatterns = [
 
     # Landing page
@@ -11,7 +10,9 @@ urlpatterns = [
         name="index"
     ),
 
-    # Dashboards
+    # =========================
+    # DASHBOARDS
+    # =========================
     path(
         "admin-dashboard/",
         views.admin_dashboard,
@@ -29,27 +30,20 @@ urlpatterns = [
         views.student_dashboard,
         name="student_dashboard"
     ),
-    path(
-         "admin/student/<int:student_id>/edit/",
-         views.edit_student_profile_admin,
-         name="edit_student_profile_admin"
-    ),
 
-    # Student profile
+    # =========================
+    # STUDENT MANAGEMENT BY ADMIN
+    # =========================
     path(
-        "student-dashboard/profile/edit/",
-        views.edit_student_profile,
-        name="edit_student_profile"
-    ),
-    path(
-        "admin/student/<int:student_id>/edit/",
+        "student-management/student/<int:student_id>/edit/",
         views.edit_student_profile_admin,
         name="edit_student_profile_admin"
-   ),
+    ),
+
     path(
-        "student-approvals/",
-        views.admin_student_approvals,
-        name="admin_student_approvals"
+        "student-management/student/<int:student_id>/batch/<int:batch_student_id>/remove/",
+        views.remove_student_from_batch_admin,
+        name="remove_student_from_batch_admin"
     ),
 
     path(
@@ -57,28 +51,52 @@ urlpatterns = [
         views.admin_link_student_batch,
         name="admin_link_student_batch"
     ),
-    
 
-    # Student attendance
+    # =========================
+    # STUDENT PROFILE
+    # =========================
+    path(
+        "student-dashboard/profile/edit/",
+        views.edit_student_profile,
+        name="edit_student_profile"
+    ),
+
+    # =========================
+    # STUDENT APPROVALS
+    # =========================
+    path(
+        "student-approvals/",
+        views.admin_student_approvals,
+        name="admin_student_approvals"
+    ),
+
+    # =========================
+    # STUDENT ATTENDANCE
+    # =========================
     path(
         "student-dashboard/batch/<int:batch_id>/attendance/",
         views.student_batch_attendance,
         name="student_batch_attendance"
     ),
-    path(
-    "approved-batches/",
-    views.admin_approved_batches,
-    name="admin_approved_batches"
-),
 
-    # Admin notifications / approval pages
+    # =========================
+    # APPROVED BATCHES
+    # =========================
+    path(
+        "approved-batches/",
+        views.admin_approved_batches,
+        name="admin_approved_batches"
+    ),
+
+    # =========================
+    # BATCH APPROVALS
+    # =========================
     path(
         "batch-approvals/",
         views.admin_batch_approvals,
         name="admin_batch_approvals"
     ),
 
-    # Batch approval actions
     path(
         "batch/<int:batch_id>/approve/",
         views.approve_batch,
@@ -91,7 +109,9 @@ urlpatterns = [
         name="reject_batch"
     ),
 
-    # Student registration approval actions
+    # =========================
+    # STUDENT REGISTRATION APPROVALS
+    # =========================
     path(
         "student-registration/<int:batch_student_id>/approve/",
         views.approve_student_registration,
@@ -104,14 +124,18 @@ urlpatterns = [
         name="reject_student_registration"
     ),
 
-    # Attendance for today
+    # =========================
+    # ATTENDANCE
+    # =========================
     path(
         "batch/<int:batch_id>/take-attendance/",
         views.take_attendance_for_today,
         name="take_attendance_for_today"
     ),
 
-    # Class sessions
+    # =========================
+    # CLASS SESSIONS
+    # =========================
     path(
         "batch/<int:batch_id>/sessions/",
         views.batch_sessions,
@@ -124,19 +148,21 @@ urlpatterns = [
         name="create_class_session"
     ),
 
-    # Session attendance
     path(
         "session/<int:session_id>/attendance/",
         views.take_attendance_session,
         name="take_attendance_session"
     ),
 
-    # Delete session
     path(
         "session/<int:session_id>/delete/",
         views.delete_class_session,
         name="delete_class_session"
     ),
+
+    # =========================
+    # TEACHERS
+    # =========================
     path(
         "admin-teachers/",
         views.admin_teachers,
@@ -149,9 +175,14 @@ urlpatterns = [
         name="admin_teacher_detail"
     ),
     path(
-        "admin-teachers/<int:teacher_id>/",
-        views.admin_teacher_detail,
-        name="admin_teacher_detail"
+    "batch/<int:batch_id>/archive/",
+        views.archive_batch,
+        name="archive_batch"
     ),
-
+    
+    path(
+        "archived-batches/",
+        views.archived_batches,
+        name="archived_batches"
+    ),
 ]

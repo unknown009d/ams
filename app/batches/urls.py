@@ -19,6 +19,11 @@ urlpatterns = [
         views.edit_batch,
         name="edit_batch"
     ),
+    path(
+        "batch/<int:batch_id>/student/<int:student_id>/edit/",
+        views.edit_batch_student,
+        name="edit_batch_student"
+    ),
 
     path(
         "batch/<int:batch_id>/end/",

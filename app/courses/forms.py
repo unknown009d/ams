@@ -21,5 +21,20 @@ class CourseCreateForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        self.fields["course_type"].queryset = CourseType.objects.filter(is_active=True)
+        self.fields["course_type"].queryset = CourseType.objects.all()
         self.fields["course_type"].empty_label = "Select Course Type"
+class CourseTypeCreateForm(forms.ModelForm):
+    class Meta:
+        model = CourseType
+        fields = ["name"]
+
+        labels = {
+            "name": "Course Type Name",
+        }
+
+        widgets = {
+            "name": forms.TextInput(attrs={
+                "placeholder": "Enter course type name",
+                "class": "form-input",
+            }),
+        }

@@ -1,4 +1,4 @@
-<!-- FULL TEMPLATE: Approved Batches with 3-Dots Action Menu -->
+<!-- FULL TEMPLATE: Approved Batches with Archive Button and 3-Dots Action Menu -->
 
 <!DOCTYPE html>
 <html lang="en">
@@ -19,8 +19,6 @@
             --border: #e5e7eb;
             --success-bg: #dcfce7;
             --success-text: #166534;
-            --success: #16a34a;
-            --muted-bg: #f1f5f9;
             --danger: #dc2626;
             --danger-dark: #b91c1c;
             --danger-bg: #ffcdcd;
@@ -73,7 +71,6 @@
             padding: 26px;
             margin-bottom: 18px;
             box-shadow: var(--shadow);
-            backdrop-filter: blur(14px);
         }
 
         .hero-row {
@@ -86,7 +83,6 @@
 
         .hero h1 {
             font-size: 34px;
-            letter-spacing: -0.8px;
             margin-bottom: 8px;
         }
 
@@ -95,6 +91,13 @@
             font-size: 15px;
             line-height: 1.6;
             max-width: 780px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
         }
 
         .header-count {
@@ -106,6 +109,29 @@
             font-size: 14px;
             font-weight: 900;
             white-space: nowrap;
+        }
+
+        .btn {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 900;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-dark {
+            background: var(--dark) !important;
+            color: white !important;
         }
 
         .batch-list {
@@ -144,7 +170,6 @@
             font-weight: 900;
             font-size: 22px;
             flex-shrink: 0;
-            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.24);
         }
 
         .batch-title {
@@ -213,7 +238,7 @@
         }
 
         .badge-muted {
-            background: var(--muted-bg);
+            background: #f1f5f9;
             color: #475569;
         }
 
@@ -296,7 +321,6 @@
             color: var(--primary);
         }
 
-        .dropdown-menu .danger-link,
         .dropdown-menu .danger-action {
             color: var(--danger);
         }
@@ -308,10 +332,20 @@
 
         .closed-text {
             color: var(--muted) !important;
-            background: var(--muted-bg) !important;
+            background: #f1f5f9 !important;
             font-size: 12px !important;
             line-height: 1.5;
             cursor: default !important;
+        }
+
+        .text-green {
+            color: var(--success-text) !important;
+            background-color: var(--success-bg) !important;
+        }
+
+        .deactivatelink {
+            color: var(--danger-dark) !important;
+            background-color: var(--danger-bg) !important;
         }
 
         .registration-card {
@@ -342,8 +376,7 @@
             color: var(--text);
         }
 
-        .copy-row button,
-        .btn {
+        .copy-row button {
             border: none;
             background: var(--primary);
             color: white;
@@ -352,35 +385,22 @@
             font-size: 13px;
             font-weight: 900;
             cursor: pointer;
-            text-align: center;
-            text-decoration: none;
         }
 
-        .copy-row button:hover,
-        .btn:hover {
+        .copy-row button:hover {
             background: var(--primary-dark);
         }
 
         .link-actions {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: 1fr;
             gap: 8px;
             margin-top: 9px;
         }
 
-        .btn-soft {
-            background: var(--primary-soft) !important;
-            color: var(--primary) !important;
-        }
-
-        .btn-dark {
-            background: var(--dark) !important;
-            color: white !important;
-        }
-
         .no-link {
             color: var(--muted);
-            background: var(--muted-bg);
+            background: #f1f5f9;
             padding: 11px 12px;
             border-radius: 12px;
             font-size: 13px;
@@ -501,7 +521,14 @@
                 font-size: 26px;
             }
 
-            .header-count {
+            .hero-actions {
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header-count,
+            .btn {
                 width: 100%;
                 text-align: center;
             }
@@ -515,8 +542,7 @@
                 flex-direction: column;
             }
 
-            .details-grid,
-            .link-actions {
+            .details-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -524,8 +550,7 @@
                 flex-direction: column;
             }
 
-            .copy-row button,
-            .btn {
+            .copy-row button {
                 width: 100%;
             }
 
@@ -544,28 +569,6 @@
                 height: 210px;
             }
         }
-
-        @media (max-width: 430px) {
-            body {
-                padding: 10px;
-            }
-
-            .hero h1 {
-                font-size: 24px;
-            }
-
-            .batch-title h2 {
-                font-size: 19px;
-            }
-        }
-        .text-green{
-            color: var(--success-text) !important;
-            background-color: var(--success-bg) !important;
-        }
-        .deactivatelink{
-            color: var(--danger-dark) !important;
-            background-color: var(--danger-bg) !important;  
-        }
     </style>
 </head>
 
@@ -574,7 +577,7 @@
 <div class="page">
 
     <a href="{% url 'admin_dashboard' %}" class="back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg> Back to Admin Dashboard
+        ← Back to Admin Dashboard
     </a>
 
     <section class="hero">
@@ -587,8 +590,14 @@
                 </p>
             </div>
 
-            <div class="header-count">
-                {{ batches|length }} Approved Batch{{ batches|length|pluralize:"es" }}
+            <div class="hero-actions">
+                <a href="{% url 'archived_batches' %}" class="btn">
+                    View Archived Batches
+                </a>
+
+                <div class="header-count">
+                    {{ batches|length }} Approved Batch{{ batches|length|pluralize:"es" }}
+                </div>
             </div>
         </div>
     </section>
@@ -626,13 +635,14 @@
                 </div>
 
                 <div class="details-grid">
+
                     <div class="detail-box">
                         <div class="detail-label">Course Type</div>
                         <div class="detail-value">
-                            {% if batch.course %}
+                            {% if batch.course and batch.course.course_type %}
                                 {{ batch.course.course_type.name }}
                             {% else %}
-                                No Course
+                                No Course Type
                             {% endif %}
                         </div>
                     </div>
@@ -687,6 +697,7 @@
                             {% endif %}
                         </div>
                     </div>
+
                 </div>
 
                 <div class="right-panel">
@@ -702,6 +713,7 @@
                         </button>
 
                         <div id="menu-{{ batch.id }}" class="dropdown-menu">
+
                             <a href="{% url 'edit_batch' batch.id %}" class="primary-link">
                                 Edit Batch
                             </a>
@@ -711,14 +723,15 @@
                             </a>
 
                             {% if not batch.is_closed %}
+
                                 {% if not batch.active_link %}
-                                <a href="{% url 'activate_batch' batch.id %}"  class="text-green">
-                                    Activate Link
-                                </a>
+                                    <a href="{% url 'activate_batch' batch.id %}" class="text-green">
+                                        Activate Link
+                                    </a>
                                 {% else %}
-                                <a href="{% url 'deactivate_batch' batch.id %}" class="deactivatelink">
-                                    Deactivate Link
-                                </a>
+                                    <a href="{% url 'deactivate_batch' batch.id %}" class="deactivatelink">
+                                        Deactivate Link
+                                    </a>
                                 {% endif %}
 
                                 <a href="{% url 'manual_register_student' batch.id %}">
@@ -727,19 +740,21 @@
 
                                 <form
                                     method="post"
-                                    action="{% url 'end_batch' batch.id %}"
-                                    onsubmit="return confirm('Are you sure you want to end this batch? Once ended, the batch will be closed.');"
+                                    action="{% url 'archive_batch' batch.id %}"
+                                    onsubmit="return confirm('Are you sure you want to archive this batch?');"
                                 >
                                     {% csrf_token %}
                                     <button type="submit" class="danger-action">
-                                        End Batch
+                                        Archive Batch
                                     </button>
                                 </form>
+
                             {% else %}
                                 <span class="closed-text">
                                     Batch ended on {{ batch.ended_at|date:"d-m-Y h:i A" }}
                                 </span>
                             {% endif %}
+
                         </div>
                     </div>
 
@@ -761,10 +776,6 @@
                             </div>
 
                             <div class="link-actions">
-                                <a href="{{ batch.registration_url }}" target="_blank" class="btn btn-soft">
-                                    Open Form
-                                </a>
-
                                 <button
                                     type="button"
                                     class="btn btn-dark"

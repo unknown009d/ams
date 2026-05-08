@@ -8,6 +8,7 @@ from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
 from django.conf import settings
 from django.db.models import Prefetch
+from students.forms import StudentProfileEditForm
 import random
 
 from django.contrib import messages
@@ -607,7 +608,52 @@ def reject_batch_student(request, batch_student_id):
     messages.success(request, "Student rejected. Student profile is still saved.")
     return redirect("batch_student_list", batch_id=batch_id)
 
+@login_required
+def edit_batch_student(request, batch_id, student_id):
+    batch = get_object_or_404(Batch, id=batch_id)
 
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
+
+    if request.user.role == "teacher":
+        if not batch.assigned_teacher or batch.assigned_teacher.user != request.user:
+            return render(request, "core/unauthorized.html", status=403)
+
+    student_profile = get_object_or_404(StudentProfile, id=student_id)
+
+    # Make sure student belongs to this batch
+    get_object_or_404(
+        BatchStudent,
+        batch=batch,
+        student=student_profile
+    )
+
+    edit_user = student_profile.user
+
+    if request.method == "POST":
+
+        edit_user.full_name = request.POST.get("full_name", "").strip()
+
+        student_profile.phone_number = request.POST.get("phone_number", "").strip()
+        student_profile.roll_number = request.POST.get("roll_number", "").strip()
+        student_profile.aadhar_no = request.POST.get("aadhar_no", "").strip()
+        student_profile.address = request.POST.get("address", "").strip()
+
+        edit_user.save()
+        student_profile.save()
+
+        messages.success(request, "Student profile updated successfully.")
+
+        return redirect(
+            "batch_student_list",
+            batch_id=batch.id
+        )
+
+    return render(request, "core/edit_student_profile.html", {
+        "student_profile": student_profile,
+        "edit_user": edit_user,
+        "is_admin_edit": True,
+    })
 @login_required
 def edit_batch(request, batch_id):
     if request.user.role != "admin":

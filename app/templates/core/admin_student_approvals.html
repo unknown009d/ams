@@ -10,17 +10,19 @@
         :root {
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
-            --bg: #f4f6f8;
+            --primary-soft: #eff6ff;
+            --bg: #f3f6fb;
             --card: #ffffff;
-            --text: #1f2937;
+            --text: #111827;
             --muted: #6b7280;
-            --border: #dfe3e8;
+            --border: #e5e7eb;
             --success-bg: #dcfce7;
             --success-text: #166534;
             --warning-bg: #fef3c7;
             --warning-text: #92400e;
             --danger: #dc2626;
-            --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+            --radius: 20px;
         }
 
         * {
@@ -31,7 +33,11 @@
         }
 
         body {
-            background: var(--bg);
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.14), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(79, 70, 229, 0.10), transparent 30%),
+                var(--bg);
             color: var(--text);
             padding: 24px;
         }
@@ -48,7 +54,7 @@
             color: var(--text);
             text-decoration: none;
             font-size: 15px;
-            font-weight: 700;
+            font-weight: 900;
             margin-bottom: 18px;
         }
 
@@ -56,23 +62,30 @@
             color: var(--primary);
         }
 
-        .header {
-            background: var(--card);
+        .header,
+        .filter-card,
+        .section {
+            background: rgba(255,255,255,0.96);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 22px 24px;
-            margin-bottom: 20px;
+            border-radius: var(--radius);
             box-shadow: var(--shadow);
         }
 
+        .header {
+            padding: 26px;
+            margin-bottom: 20px;
+        }
+
         .header h1 {
-            font-size: 28px;
-            margin-bottom: 6px;
+            font-size: 32px;
+            margin-bottom: 8px;
+            letter-spacing: -0.7px;
         }
 
         .header p {
             color: var(--muted);
             font-size: 14px;
+            line-height: 1.6;
         }
 
         .messages {
@@ -84,23 +97,19 @@
             color: #166534;
             border: 1px solid #bbf7d0;
             padding: 12px 14px;
-            border-radius: 8px;
+            border-radius: 12px;
             margin-bottom: 10px;
-            font-weight: 700;
+            font-weight: 800;
         }
 
         .filter-card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 18px;
+            padding: 20px;
             margin-bottom: 20px;
-            box-shadow: var(--shadow);
         }
 
         .filter-form {
             display: grid;
-            grid-template-columns: 1fr 260px auto;
+            grid-template-columns: 1fr 260px auto auto;
             gap: 12px;
             align-items: end;
         }
@@ -108,18 +117,26 @@
         label {
             display: block;
             font-size: 13px;
-            font-weight: 800;
-            margin-bottom: 6px;
+            font-weight: 900;
+            margin-bottom: 7px;
         }
 
         input,
         select {
             width: 100%;
-            padding: 10px;
+            padding: 12px;
             border: 1px solid var(--border);
-            border-radius: 8px;
+            border-radius: 12px;
             font-size: 14px;
+            background: #f9fafb;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
             background: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
         }
 
         .btn,
@@ -127,13 +144,17 @@
             border: none;
             background: var(--primary);
             color: white;
-            padding: 10px 13px;
-            border-radius: 8px;
-            font-weight: 800;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-weight: 900;
             cursor: pointer;
             text-decoration: none;
             font-size: 14px;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            white-space: nowrap;
         }
 
         .btn:hover,
@@ -142,8 +163,9 @@
         }
 
         .btn-soft {
-            background: #eef2ff;
+            background: var(--primary-soft);
             color: var(--primary);
+            border: 1px solid #bfdbfe;
         }
 
         .btn-soft:hover {
@@ -186,21 +208,17 @@
         }
 
         .section {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            box-shadow: var(--shadow);
             overflow: hidden;
         }
 
         .section-head {
-            padding: 18px 20px;
+            padding: 20px 22px;
             border-bottom: 1px solid var(--border);
         }
 
         .section-head h2 {
-            font-size: 20px;
-            margin-bottom: 4px;
+            font-size: 22px;
+            margin-bottom: 5px;
         }
 
         .section-head p {
@@ -220,14 +238,16 @@
         }
 
         th {
-            background: #f9fafb;
+            background: #f8fafc;
             color: #374151;
             text-align: left;
-            font-size: 13px;
-            font-weight: 800;
+            font-size: 12px;
+            font-weight: 900;
             padding: 13px;
             border-bottom: 1px solid var(--border);
             white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
         }
 
         td {
@@ -246,7 +266,7 @@
             padding: 6px 10px;
             border-radius: 999px;
             font-size: 12px;
-            font-weight: 800;
+            font-weight: 900;
             white-space: nowrap;
         }
 
@@ -289,7 +309,7 @@
             padding: 6px 9px;
             border-radius: 999px;
             font-size: 12px;
-            font-weight: 800;
+            font-weight: 900;
             width: fit-content;
         }
 
@@ -297,19 +317,20 @@
             text-align: center;
             color: var(--muted);
             padding: 30px;
+            font-weight: 700;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 900px) {
             body {
                 padding: 14px;
             }
 
             .header {
-                padding: 18px;
+                padding: 20px;
             }
 
             .header h1 {
-                font-size: 24px;
+                font-size: 25px;
             }
 
             .filter-form {
@@ -345,12 +366,13 @@
 <div class="page">
 
     <a href="{% url 'admin_dashboard' %}" class="back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg> Back to Admin Dashboard
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg> Back to Teachers
+ Back to Admin Dashboard
     </a>
 
     <section class="header">
         <h1>Student Approvals</h1>
-        <p>Approve student registration requests and manage student batch linking.</p>
+        <p>Approve student registration requests, search students, edit profiles and link students with approved batches.</p>
     </section>
 
     {% if messages %}
@@ -364,12 +386,12 @@
     <section class="filter-card">
         <form method="get" class="filter-form">
             <div>
-                <label>Search Student or Batch</label>
+                <label>Search Student</label>
                 <input
                     type="text"
                     name="search"
                     value="{{ search }}"
-                    placeholder="Search by student name, email, roll number or batch name"
+                    placeholder="Search by student name, email, roll number, phone or batch name"
                 >
             </div>
 
@@ -387,7 +409,11 @@
                 </select>
             </div>
 
-            <button type="submit">Filter</button>
+            <button type="submit">Search / Filter</button>
+
+            <a href="{% url 'admin_student_approvals' %}" class="btn btn-soft">
+                Reset
+            </a>
         </form>
     </section>
 
@@ -492,7 +518,7 @@
         <div class="section">
             <div class="section-head">
                 <h2>All Students</h2>
-                <p>View student details and link students with approved batches.</p>
+                <p>View student details, enrolled batches/courses and link students with approved batches.</p>
             </div>
 
             <div class="table-wrap">
@@ -503,8 +529,7 @@
                         <th>Email</th>
                         <th>Roll Number</th>
                         <th>Phone</th>
-                        <th>Linked Batches</th>
-                        <th>Link New Batch</th>
+                        <th>Enrolled Batches / Courses</th>
                         <th>Action</th>
                     </tr>
                     </thead>
@@ -520,7 +545,12 @@
                             <td>
                                 <div class="student-batches">
                                     {% for batch_student in student_batch_map|get_item:student.id %}
-                                        <span>{{ batch_student.batch.name }}</span>
+                                        <span>
+                                            {{ batch_student.batch.name }}
+                                            {% if batch_student.batch.course %}
+                                                — {{ batch_student.batch.course.name }}
+                                            {% endif %}
+                                        </span>
                                     {% empty %}
                                         <span>No Batch Linked</span>
                                     {% endfor %}
@@ -528,30 +558,10 @@
                             </td>
 
                             <td>
-                                <form
-                                    method="post"
-                                    action="{% url 'admin_link_student_batch' student.id %}"
-                                    class="link-form"
-                                >
-                                    {% csrf_token %}
-
-                                    <select name="batch_id" required>
-                                        <option value="">Select Batch</option>
-                                        {% for batch in approved_batches %}
-                                            <option value="{{ batch.id }}">
-                                                {{ batch.name }}
-                                            </option>
-                                        {% endfor %}
-                                    </select>
-
-                                    <button type="submit">Link</button>
-                                </form>
-                            </td>
-
-                            <td>
-                               <a href="{% url 'edit_student_profile_admin' student.id %}" class="btn btn-soft">
-                                    Edit
-                                </a>
+                           <a href="{% url 'edit_student_profile_admin' student.id %}?next={{ request.get_full_path|urlencode }}" class="btn btn-soft">
+                                Edit
+                            </a>
+                            </a>
                             </td>
                         </tr>
                     {% empty %}
