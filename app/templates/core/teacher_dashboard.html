@@ -669,6 +669,12 @@
                 height: 210px;
             }
         }
+        
+        .nf-disable {
+            @media only screen and (max-width: 900px) {
+                display: none;
+            }
+        }
     </style>
 </head>
 
@@ -742,7 +748,7 @@
                     <p>Welcome, {{ request.user.full_name }}</p>
                 </div>
 
-                <a href="#student-approvals" class="notification-link">
+                <a href="#student-approvals" class="notification-link nf-disable">
                     🔔
                     {% if pending_students|length > 0 %}
                         <span class="notification-count">{{ pending_students|length }}</span>
