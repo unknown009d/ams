@@ -29,9 +29,9 @@ DEBUG = os.getenv('DEBUG', '1') == '1'
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '*').split(',')
 
 CSRF_TRUSTED_ORIGINS = [
-    i.strip()
-    for i in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
-    if i.strip()
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
 ]
 
 # Application definition
@@ -136,16 +136,14 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
-    BASE_DIR / "static_build",
 ]
 
-# ======== CODE ADDED BY RONIT =========
-#   - TODO: Shift secrets to .env file
-# ======================================
+STATIC_ROOT = BASE_DIR / "static_build"
+
 AUTH_USER_MODEL = 'accounts.User'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -174,14 +172,14 @@ ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_ADAPTER = "accounts.adapter.MyAccountAdapter"
 ACCOUNT_SIGNUP_FORM_CLASS = "students.forms.StudentSignupExtraForm"
 
-LOGIN_URL = "account_login"
-LOGIN_REDIRECT_URL = "account_login"
-LOGOUT_REDIRECT_URL = "account_login"
+LOGIN_URL = "/signin/"
+LOGIN_REDIRECT_URL = "/signin/"
+LOGOUT_REDIRECT_URL = "/signin/"
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = "rknagaragt123@gmail.com"
-EMAIL_HOST_PASSWORD = "tqny tudf iivn rsai"
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER

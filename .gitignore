@@ -113,4 +113,5 @@ outputs/
 tmp/
 temp/
 *.bak
+static_build/
 *.bundle

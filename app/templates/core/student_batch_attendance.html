@@ -7,19 +7,20 @@
 
     <style>
         :root {
-            --bg: #f4f6f9;
-            --card: #ffffff;
-            --border: #e5e7eb;
-            --text: #111827;
-            --muted: #6b7280;
+            --bg: #eef3fb;
+            --card: rgba(255, 255, 255, 0.92);
+            --border: #dbe3ef;
+            --text: #0f172a;
+            --muted: #64748b;
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
-            --success-bg: #ecfdf5;
-            --success-text: #166534;
-            --danger-bg: #fef2f2;
-            --danger-text: #991b1b;
-            --warning-bg: #fffbeb;
-            --warning-text: #92400e;
+            --primary-soft: #eaf2ff;
+            --success-bg: #e9fbf1;
+            --success-text: #15803d;
+            --danger-bg: #fff1f2;
+            --danger-text: #be123c;
+            --shadow: 0 18px 38px rgba(15, 23, 42, 0.10);
+            --shadow-soft: 0 8px 20px rgba(15, 23, 42, 0.07);
         }
 
         * {
@@ -30,134 +31,325 @@
         }
 
         body {
-            background: var(--bg);
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(99, 102, 241, 0.14), transparent 28%),
+                var(--bg);
             color: var(--text);
-            padding: 24px;
+            padding: 16px;
         }
 
         .page {
-            max-width: 1000px;
+            max-width: 1050px;
             margin: 0 auto;
-        }
-
-        .topbar {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 18px;
-        }
-
-        .topbar h1 {
-            font-size: 28px;
-            margin-bottom: 10px;
-        }
-
-        .meta-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px 18px;
+            gap: 14px;
         }
 
-        .meta {
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .meta strong {
-            color: var(--text);
+        .card,
+        .percent-card {
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
         }
 
         .card {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 22px;
+            padding: 16px;
         }
 
-        .section-header {
+        .top-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 0.8fr;
+            gap: 14px;
+        }
+
+        .page-title {
             display: flex;
-            justify-content: space-between;
-            gap: 12px;
             align-items: center;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 8px;
         }
 
-        .section-header h2 {
-            font-size: 21px;
-            margin-bottom: 4px;
+        .icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-weight: 900;
+            font-size: 18px;
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.25);
+            flex-shrink: 0;
         }
 
-        .section-header p {
+        h1 {
+            font-size: 25px;
+            line-height: 1.2;
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            letter-spacing: -0.3px;
+        }
+
+        .small {
             color: var(--muted);
-            font-size: 14px;
-        }
-
-        .summary {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .summary-pill {
-            display: inline-flex;
-            padding: 8px 12px;
-            border-radius: 999px;
             font-size: 13px;
-            font-weight: 700;
-            background: #eff6ff;
-            color: var(--primary);
+            line-height: 1.5;
         }
 
-        .table-wrap {
-            overflow-x: auto;
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 9px;
+            margin-top: 12px;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px;
+        }
+
+        .info-box span,
+        .stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 5px;
+        }
+
+        .info-box strong {
+            font-size: 13px;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        .percent-card {
+            background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+            color: white;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .percent-card::after {
+            content: "";
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.13);
+            right: -60px;
+            top: -60px;
+        }
+
+        .percent-card span {
+            font-size: 12px;
+            font-weight: 900;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .percent-card strong {
+            display: block;
+            font-size: 40px;
+            margin: 8px 0 4px;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .percent-card p {
+            font-size: 13px;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress {
+            height: 9px;
+            background: rgba(255,255,255,0.28);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: white;
+            border-radius: 999px;
+            transition: width 0.5s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .stat {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .stat strong {
+            font-size: 24px;
+            letter-spacing: -0.5px;
+        }
+
+        .stat.present {
+            background: var(--success-bg);
+            color: var(--success-text);
+            border-color: #bbf7d0;
+        }
+
+        .stat.absent {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            border-color: #fecaca;
+        }
+
+        .stat.percent {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: #bfdbfe;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 10px;
+            align-items: center;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 900;
+        }
+
+        select {
+            width: 100%;
             border: 1px solid var(--border);
             border-radius: 12px;
+            padding: 10px;
+            background: white;
+            color: var(--text);
+            font-weight: 700;
+            outline: none;
         }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 620px;
+        select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
         }
 
-        th {
+        .btn {
+            border: 1px solid var(--primary);
+            background: var(--primary);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 900;
+            text-decoration: none;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-soft {
+            background: white;
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-soft:hover {
             background: #f8fafc;
-            text-align: left;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            color: #374151;
+        }
+
+        .attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .month-title {
+            grid-column: 1 / -1;
+            font-size: 15px;
+            background: linear-gradient(135deg, #ffffff, #f8fafc);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 12px;
+            color: var(--text);
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+
+        .attendance-item {
+            border: 1px solid var(--border);
+            border-radius: 16px;
             padding: 12px;
-            border-bottom: 1px solid var(--border);
+            background: white;
+            display: grid;
+            gap: 7px;
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+            transition: 0.2s ease;
         }
 
-        td {
-            padding: 13px 12px;
-            border-bottom: 1px solid var(--border);
+        .attendance-item:hover {
+            transform: translateY(-2px);
+            border-color: #bfdbfe;
+            box-shadow: 0 12px 24px rgba(37, 99, 235, 0.10);
+        }
+
+        .attendance-date {
+            font-weight: 900;
             font-size: 14px;
-            vertical-align: middle;
         }
 
-        tr:last-child td {
-            border-bottom: none;
+        .attendance-time {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
         }
 
         .status {
-            display: inline-flex;
+            width: fit-content;
             padding: 6px 10px;
             border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 12px;
+            font-weight: 900;
         }
 
-        .present {
+        .status.present {
             background: var(--success-bg);
             color: var(--success-text);
         }
 
-        .absent {
+        .status.absent {
             background: var(--danger-bg);
             color: var(--danger-text);
         }
@@ -165,71 +357,163 @@
         .empty {
             text-align: center;
             color: var(--muted);
-            padding: 24px;
+            padding: 20px;
+            font-weight: 800;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
         }
 
         .actions {
-            margin-top: 18px;
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(2, 120px);
             gap: 10px;
-            flex-wrap: wrap;
         }
 
-        .btn {
-            border: none;
-            background: var(--primary);
-            color: white;
-            padding: 10px 14px;
-            border-radius: 9px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 40px;
-        }
-
-        .btn:hover {
-            background: var(--primary-dark);
-        }
-
-        .btn-soft {
-            background: white;
-            color: var(--text);
-            border: 1px solid var(--border);
-        }
-
-        .btn-soft:hover {
-            background: #f8fafc;
-        }
-
-        @media (max-width: 768px) {
+        @media (max-width: 700px) {
             body {
-                padding: 12px;
+                padding: 8px;
             }
 
-            .topbar,
-            .card {
-                padding: 18px;
+            .page {
+                gap: 8px;
             }
 
-            .topbar h1 {
-                font-size: 24px;
+            .card,
+            .percent-card {
+                padding: 10px;
+                border-radius: 14px;
             }
 
-            .meta-grid {
+            .top-grid {
                 grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .page-title {
+                gap: 8px;
+                margin-bottom: 5px;
+            }
+
+            .icon-box {
+                width: 36px;
+                height: 36px;
+                border-radius: 12px;
+                font-size: 15px;
+            }
+
+            h1 {
+                font-size: 19px;
+            }
+
+            h2 {
+                font-size: 15px;
+                margin-bottom: 8px;
+            }
+
+            .small {
+                font-size: 12px;
+            }
+
+            .info-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+                margin-top: 8px;
+            }
+
+            .info-box {
+                padding: 7px;
+                border-radius: 10px;
+            }
+
+            .info-box span,
+            .stat span {
+                font-size: 9px;
+                margin-bottom: 3px;
+            }
+
+            .info-box strong {
+                font-size: 11px;
+            }
+
+            .percent-card strong {
+                font-size: 26px;
+                margin: 4px 0;
+            }
+
+            .percent-card p {
+                font-size: 12px;
+            }
+
+            .progress {
+                margin-top: 8px;
+                height: 7px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 6px;
+            }
+
+            .stat {
+                padding: 7px 5px;
+                text-align: center;
+                border-radius: 11px;
+            }
+
+            .stat strong {
+                font-size: 16px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr 1fr;
+                gap: 6px;
+            }
+
+            .filter-form label {
+                grid-column: 1 / -1;
+                font-size: 12px;
+            }
+
+            select,
+            .btn {
+                padding: 8px;
+                font-size: 12px;
+                border-radius: 10px;
+            }
+
+            .attendance-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 6px;
+            }
+
+            .month-title {
+                font-size: 13px;
+                padding: 8px;
+                border-radius: 10px;
+            }
+
+            .attendance-item {
+                padding: 8px;
+                border-radius: 12px;
+                gap: 4px;
+            }
+
+            .attendance-date {
+                font-size: 12px;
+            }
+
+            .attendance-time,
+            .status {
+                font-size: 10px;
+            }
+
+            .status {
+                padding: 5px 8px;
             }
 
             .actions {
-                display: grid;
-                grid-template-columns: 1fr;
-            }
-
-            .btn {
-                width: 100%;
+                grid-template-columns: repeat(2, 1fr);
             }
         }
     </style>
@@ -239,77 +523,156 @@
 
 <div class="page">
 
-    <section class="topbar">
-        <h1>{{ batch.name }} Attendance</h1>
+    <section class="top-grid">
+        <div class="card">
+            <div class="page-title">
+                <div class="icon-box">A</div>
+                <div>
+                    <h1>{{ batch.name }} Attendance</h1>
+                    <p class="small">Month-wise and date-wise attendance details.</p>
+                </div>
+            </div>
 
-        <div class="meta-grid">
-            {% if batch.course %}
-                <p class="meta"><strong>Course:</strong> {{ batch.course.name }}</p>
+            <div class="info-grid">
+                {% if batch.course %}
+                    <div class="info-box">
+                        <span>Course</span>
+                        <strong>{{ batch.course.name }}</strong>
+                    </div>
 
-                {% if batch.course.course_type %}
-                    <p class="meta"><strong>Course Type:</strong> {{ batch.course.course_type.name }}</p>
+                    {% if batch.course.course_type %}
+                        <div class="info-box">
+                            <span>Type</span>
+                            <strong>{{ batch.course.course_type.name }}</strong>
+                        </div>
+                    {% endif %}
                 {% endif %}
-            {% endif %}
 
-            {% if batch.assigned_teacher %}
-                <p class="meta"><strong>Teacher:</strong> {{ batch.assigned_teacher.user.full_name }}</p>
-            {% endif %}
+                {% if batch.assigned_teacher %}
+                    <div class="info-box">
+                        <span>Teacher</span>
+                        <strong>{{ batch.assigned_teacher.user.full_name }}</strong>
+                    </div>
+                {% endif %}
 
-            <p class="meta"><strong>Student:</strong> {{ request.user.full_name }}</p>
-            <p class="meta"><strong>Email:</strong> {{ request.user.email }}</p>
+                <div class="info-box">
+                    <span>Student</span>
+                    <strong>{{ student_profile.user.full_name }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="percent-card">
+            <span>Attendance</span>
+            <strong>{{ attendance_percentage|default:0 }}%</strong>
+            <p>{{ present_days|default:0 }} present / {{ total_classes|default:0 }} classes</p>
+
+            <div class="progress">
+                <div class="progress-bar" data-progress="{{ attendance_percentage|default:0 }}"></div>
+            </div>
         </div>
     </section>
 
     <section class="card">
-        <div class="section-header">
-            <div>
-                <h2>Date-wise Attendance</h2>
-                <p>Your attendance records for this batch are shown below.</p>
+        <div class="stats-grid">
+            <div class="stat">
+                <span>Total</span>
+                <strong>{{ total_classes|default:0 }}</strong>
             </div>
-        </div>
 
-        <div class="table-wrap">
-            <table>
-                <tr>
-                    <th>Date</th>
-                    <th>Status</th>
-                </tr>
+            <div class="stat present">
+                <span>Present</span>
+                <strong>{{ present_days|default:0 }}</strong>
+            </div>
 
-                {% for attendance in attendance_records %}
-                    <tr>
-                        <td>{{ attendance.session.date|date:"d-m-Y" }}</td>
-                        <td>
-                            {% if attendance.status == "present" %}
-                                <span class="status present">Present</span>
-                            {% else %}
-                                <span class="status absent">Absent</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="2" class="empty">
-                            No attendance has been marked for this batch yet.
-                        </td>
-                    </tr>
-                {% endfor %}
-            </table>
+            <div class="stat absent">
+                <span>Absent</span>
+                <strong>{{ absent_days|default:0 }}</strong>
+            </div>
+
+            <div class="stat percent">
+                <span>Percent</span>
+                <strong>{{ attendance_percentage|default:0 }}%</strong>
+            </div>
         </div>
     </section>
 
-    <div class="actions">
-        <a href="{% url 'student_dashboard' %}" class="btn btn-soft">Back to Batch List</a>
+    <section class="card">
+        <form method="get" action="{% url 'student_batch_attendance' batch.id %}" class="filter-form">
+            <label for="month">Filter by Month</label>
 
-        {% if request.user.role == "admin" %}
-            <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">Back to Admin Dashboard</a>
-        {% elif request.user.role == "teacher" %}
-            <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">Back to Teacher Dashboard</a>
+            <select name="month" id="month">
+                <option value="">All Months</option>
+
+                {% for month in available_months %}
+                    <option value="{{ month|date:'Y-m' }}" {% if selected_month == month|date:'Y-m' %}selected{% endif %}>
+                        {{ month|date:"F Y" }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="btn">Filter</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Date-wise Attendance</h2>
+
+        {% if grouped_by_month %}
+            <div class="attendance-grid">
+                {% for month, attendances in grouped_by_month.items %}
+                    <h3 class="month-title">{{ month|date:"F Y" }}</h3>
+
+                    {% for attendance in attendances %}
+                        <div class="attendance-item">
+                            <div class="attendance-date">
+                                {{ attendance.session.session_date|date:"d-m-Y" }}
+                            </div>
+
+                            <div class="attendance-time">
+                                {% if attendance.session.session_time %}
+                                    {{ attendance.session.session_time|time:"h:i A" }}
+                                {% else %}
+                                    Time not set
+                                {% endif %}
+                            </div>
+
+                            <span class="status {% if attendance.status == 'present' %}present{% else %}absent{% endif %}">
+                                {{ attendance.status|capfirst }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty">
+                No attendance records found.
+            </div>
         {% endif %}
+    </section>
 
+    <div class="actions">
+        <a href="javascript:history.back()" class="btn btn-soft">Back</a>
         <a href="/signout/" class="btn btn-soft">Sign Out</a>
     </div>
 
 </div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const bars = document.querySelectorAll("[data-progress]");
+
+        bars.forEach(function (bar) {
+            let value = parseFloat(bar.dataset.progress || "0");
+
+            if (isNaN(value)) value = 0;
+            if (value < 0) value = 0;
+            if (value > 100) value = 100;
+
+            bar.style.width = value + "%";
+        });
+    });
+</script>
 
 </body>
 </html>

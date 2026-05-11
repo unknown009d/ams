@@ -7,13 +7,16 @@
 
     <style>
         :root {
-            --bg: #f4f6f9;
+            --bg: #f3f6fb;
             --card: #ffffff;
             --border: #e5e7eb;
             --text: #111827;
             --muted: #6b7280;
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+            --radius: 20px;
         }
 
         * {
@@ -24,39 +27,46 @@
         }
 
         body {
-            background: var(--bg);
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.14), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(79, 70, 229, 0.10), transparent 30%),
+                var(--bg);
             color: var(--text);
             padding: 24px;
         }
 
         .page {
-            max-width: 1100px;
+            max-width: 1200px;
             margin: 0 auto;
         }
 
         .topbar {
-            background: var(--card);
+            background: rgba(255,255,255,0.96);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 24px;
+            border-radius: var(--radius);
+            padding: 26px;
             margin-bottom: 18px;
+            box-shadow: var(--shadow);
         }
 
         .topbar h1 {
-            font-size: 28px;
+            font-size: 32px;
             margin-bottom: 10px;
+            letter-spacing: -0.7px;
         }
 
         .meta-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 8px 18px;
-            margin-top: 12px;
+            gap: 10px 18px;
+            margin-top: 14px;
         }
 
         .meta-item {
             color: var(--muted);
             font-size: 14px;
+            line-height: 1.5;
         }
 
         .meta-item strong {
@@ -64,24 +74,25 @@
         }
 
         .card {
-            background: var(--card);
+            background: rgba(255,255,255,0.96);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 22px;
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: var(--shadow);
         }
 
         .section-header {
             display: flex;
             justify-content: space-between;
-            gap: 12px;
+            gap: 14px;
             align-items: center;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
             flex-wrap: wrap;
         }
 
         .section-header h2 {
-            font-size: 20px;
-            margin-bottom: 4px;
+            font-size: 22px;
+            margin-bottom: 5px;
         }
 
         .section-header p {
@@ -90,24 +101,27 @@
         }
 
         .count-badge {
-            background: #eff6ff;
+            background: var(--primary-soft);
             color: var(--primary);
-            padding: 8px 12px;
+            border: 1px solid #bfdbfe;
+            padding: 9px 14px;
             border-radius: 999px;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 900;
+            white-space: nowrap;
         }
 
         .table-wrap {
             overflow-x: auto;
             border: 1px solid var(--border);
-            border-radius: 12px;
+            border-radius: 16px;
+            background: white;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 850px;
+            min-width: 1000px;
         }
 
         th {
@@ -115,14 +129,15 @@
             text-align: left;
             font-size: 12px;
             text-transform: uppercase;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.4px;
             color: #374151;
-            padding: 12px;
+            padding: 13px;
             border-bottom: 1px solid var(--border);
+            white-space: nowrap;
         }
 
         td {
-            padding: 13px 12px;
+            padding: 14px 13px;
             border-bottom: 1px solid var(--border);
             font-size: 14px;
             vertical-align: middle;
@@ -132,8 +147,12 @@
             border-bottom: none;
         }
 
+        tr:hover td {
+            background: #f9fafb;
+        }
+
         .student-name {
-            font-weight: 700;
+            font-weight: 900;
             color: var(--text);
         }
 
@@ -150,17 +169,18 @@
             border-radius: 999px;
             font-size: 13px;
             color: #374151;
-            font-weight: 600;
+            font-weight: 800;
         }
 
         .empty {
             text-align: center;
             color: var(--muted);
-            padding: 24px;
+            padding: 28px;
+            font-weight: 700;
         }
 
         .actions {
-            margin-top: 18px;
+            margin-top: 20px;
             display: flex;
             justify-content: space-between;
             gap: 10px;
@@ -172,8 +192,8 @@
             background: var(--primary);
             color: white;
             padding: 10px 14px;
-            border-radius: 9px;
-            font-weight: 700;
+            border-radius: 10px;
+            font-weight: 900;
             font-size: 14px;
             cursor: pointer;
             text-decoration: none;
@@ -181,6 +201,7 @@
             align-items: center;
             justify-content: center;
             min-height: 40px;
+            white-space: nowrap;
         }
 
         .btn:hover {
@@ -197,6 +218,24 @@
             background: #f8fafc;
         }
 
+        .btn-edit {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 900;
+            text-decoration: none;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-edit:hover {
+            background: #dbeafe;
+        }
+
         @media (max-width: 768px) {
             body {
                 padding: 12px;
@@ -205,10 +244,11 @@
             .topbar,
             .card {
                 padding: 18px;
+                border-radius: 18px;
             }
 
             .topbar h1 {
-                font-size: 24px;
+                font-size: 25px;
             }
 
             .meta-grid {
@@ -222,6 +262,8 @@
             .count-badge {
                 display: inline-flex;
                 margin-top: 10px;
+                width: 100%;
+                justify-content: center;
             }
 
             .actions {
@@ -237,6 +279,9 @@
 </head>
 
 <body>
+    <a href="{% url 'download_batch_student_forms' batch.id %}" class="btn">
+    Print All Forms
+</a>
 
 <div class="page">
 
@@ -278,14 +323,18 @@
 
         <div class="table-wrap">
             <table>
+                <thead>
                 <tr>
                     <th>Student Name</th>
                     <th>Email</th>
                     <th>Roll Number</th>
                     <th>Aadhaar No</th>
                     <th>Registered At</th>
+                    <th>Action</th>
                 </tr>
+                </thead>
 
+                <tbody>
                 {% for item in batch_students %}
                     <tr>
                         <td>
@@ -293,45 +342,50 @@
                                 {{ item.student.user.full_name }}
                             </span>
                         </td>
+
                         <td class="email">
                             {{ item.student.user.email }}
                         </td>
+
                         <td>
                             <span class="pill">
                                 {{ item.student.roll_number }}
                             </span>
                         </td>
+
                         <td>
                             <span class="pill">
                                 {{ item.student.aadhar_no }}
                             </span>
                         </td>
+
                         <td>
                             {{ item.created_at|date:"d-m-Y h:i A" }}
+                        </td>
+
+                        <td>
+                             <a href="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}" class="btn-edit">
+                                    Edit
+                                </a>
                         </td>
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="5" class="empty">
+                        <td colspan="6" class="empty">
                             No students found in this batch.
                         </td>
                     </tr>
                 {% endfor %}
+                </tbody>
             </table>
         </div>
 
         <div class="actions">
             <div>
-                {% if request.user.role == "admin" %}
-                    <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">
-                        Back to Admin Dashboard
-                    </a>
-                {% elif request.user.role == "teacher" %}
-                    <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">
-                        Back to Teacher Dashboard
-                    </a>
-                {% endif %}
-            </div>
+            <a href="{{ back_url }}" class="btn btn-soft">
+                {{ back_text }}
+            </a>
+        </div>
         </div>
     </section>
 

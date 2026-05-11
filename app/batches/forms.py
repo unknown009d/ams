@@ -25,3 +25,15 @@ class BatchCreateForm(forms.ModelForm):
         self.fields["name"].widget.attrs.update({
             "placeholder": "Enter unique batch name"
         })
+class BatchEditForm(forms.ModelForm):
+    class Meta:
+        model = Batch
+        fields = ["name", "course", "assigned_teacher"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        for field in self.fields.values():
+            field.widget.attrs.update({
+                "class": "form-control"
+            })

@@ -1,22 +1,29 @@
+import base64
+from io import BytesIO
+
+import qrcode
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.hashers import check_password
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.utils import timezone
+
+from batches.models import Batch, BatchStudent, BatchRegistrationLink
+from batches.forms import BatchCreateForm
 
 from teachers.models import TeacherProfile
 from students.models import StudentProfile
-from batches.models import Batch, BatchStudent
-from batches.forms import BatchCreateForm
 
-from courses.models import Course
+from courses.models import Course,CourseType
 from courses.forms import CourseCreateForm
 
 from class_sessions.models import ClassSession
 from attendance.models import Attendance
-from django.contrib.auth.hashers import check_password
-
+from teachers.forms import TeacherProfileUpdateForm
 def index(request):
-    return render(request, "core/index.html")
+    return redirect('signin')
 
 def create_default_absent_attendance_for_session(session):
     approved_students = BatchStudent.objects.filter(
@@ -36,10 +43,9 @@ def mark_previous_sessions_absent(batch_student):
     join_date = timezone.now().date()
 
     previous_sessions = ClassSession.objects.filter(
-        batch=batch_student.batch,
-        date__lt=join_date
+    batch=batch_student.batch,
+    session_date__lt=join_date  # Corrected from 'date' to 'session_date'
     )
-
     for session in previous_sessions:
         Attendance.objects.get_or_create(
             session=session,
@@ -47,6 +53,31 @@ def mark_previous_sessions_absent(batch_student):
             defaults={"status": "absent"}
         )
 
+def attach_batch_link_and_qr(request, batches):
+    for batch in batches:
+        batch.registration_url = None
+        batch.qr_code = None
+
+        active_link = BatchRegistrationLink.objects.filter(
+            batch=batch,
+            is_active=True
+        ).first()
+
+        batch.active_link = active_link
+
+        if active_link:
+            registration_url = request.build_absolute_uri(
+                reverse("student_email_otp_entry", args=[active_link.token])
+            )
+
+            qr = qrcode.make(registration_url)
+            buffer = BytesIO()
+            qr.save(buffer, format="PNG")
+
+            batch.registration_url = registration_url
+            batch.qr_code = base64.b64encode(buffer.getvalue()).decode("utf-8")
+
+    return batches
 
 @login_required
 def admin_dashboard(request):
@@ -59,15 +90,29 @@ def admin_dashboard(request):
     if request.method == "POST":
         form_type = request.POST.get("form_type")
 
-        if form_type == "create_course":
+        if form_type == "create_course_type":
+            name = request.POST.get("name", "").strip()
+            is_active = request.POST.get("is_active") == "on"
+
+            if name:
+                CourseType.objects.create(
+                    name=name,
+                    is_active=is_active
+                )
+                messages.success(request, "Course type created successfully.")
+                return redirect("admin_dashboard")
+            else:
+                messages.error(request, "Course type name is required.")
+
+        elif form_type == "create_course":
             course_form = CourseCreateForm(request.POST)
 
             if course_form.is_valid():
                 course_form.save()
                 messages.success(request, "Course created successfully.")
                 return redirect("admin_dashboard")
-
-            messages.error(request, course_form.errors)
+            else:
+                messages.error(request, "Please correct the course form errors.")
 
         elif form_type == "create_batch":
             batch_form = BatchCreateForm(request.POST)
@@ -77,76 +122,325 @@ def admin_dashboard(request):
                 batch.is_approved = True
                 batch.save()
 
-                messages.success(request, "Batch created and approved successfully.")
+                messages.success(request, "Batch created successfully.")
                 return redirect("admin_dashboard")
-
-            messages.error(request, batch_form.errors)
-
-    teachers = TeacherProfile.objects.select_related("user").prefetch_related("batches").all()
-    students = StudentProfile.objects.select_related("user").all()
-    courses = Course.objects.select_related("course_type").all()
+            else:
+                messages.error(request, "Please correct the batch form errors.")
 
     batches = Batch.objects.filter(
+        is_approved=True,
+        ended_at__isnull=True
+    ).select_related(
+        "course",
+        "course__course_type",
+        "assigned_teacher",
+        "assigned_teacher__user",
+    ).order_by("-created_at")[:5]
+
+    for batch in batches:
+        batch.registration_url = None
+        batch.qr_code = None
+
+        active_link = BatchRegistrationLink.objects.filter(
+            batch=batch,
+            is_active=True
+        ).first()
+
+        batch.active_link = active_link
+
+        if active_link:
+            registration_url = request.build_absolute_uri(
+                reverse(
+                    "student_email_otp_entry",
+                    args=[active_link.token]
+                )
+            )
+
+            qr = qrcode.make(registration_url)
+            buffer = BytesIO()
+            qr.save(buffer, format="PNG")
+
+            batch.registration_url = registration_url
+            batch.qr_code = base64.b64encode(
+                buffer.getvalue()
+            ).decode("utf-8")
+
+    teachers = TeacherProfile.objects.select_related(
+        "user"
+    ).prefetch_related(
+        "batches",
+        "batches__course",
+        "batches__course__course_type",
+    ).order_by("-id")[:3]
+
+    summary = {
+        "total_courses": Course.objects.count(),
+        "total_batches": Batch.objects.filter(
+            ended_at__isnull=True
+        ).count(),
+        "total_archived_batches": Batch.objects.filter(
+            ended_at__isnull=False
+        ).count(),
+        "total_pending_batches": Batch.objects.filter(
+            is_approved=False
+        ).count(),
+        "total_pending_students": BatchStudent.objects.filter(
+            is_approved=False
+        ).count(),
+        "total_teachers": TeacherProfile.objects.count(),
+        "total_students": StudentProfile.objects.count(),
+    }
+
+    has_student_profile = StudentProfile.objects.filter(
+        user=request.user
+    ).exists()
+
+    context = {
+        "summary": summary,
+        "course_form": course_form,
+        "batch_form": batch_form,
+        "batches": batches,
+        "teachers": teachers,
+        "has_student_profile": has_student_profile,
+    }
+
+    return render(request, "core/admin_dashboard.html", context)
+
+@login_required
+def admin_batch_approvals(request):
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    pending_batches = Batch.objects.filter(is_approved=False).select_related(
+        "course",
+        "course__course_type",
+        "assigned_teacher",
+        "assigned_teacher__user",
+    )
+
+    return render(
+        request,
+        "core/admin_batch_approvals.html",
+        {
+            "pending_batches": pending_batches,
+            "has_student_profile": StudentProfile.objects.filter(user=request.user).exists(),
+        }
+    )
+@login_required
+def admin_approved_batches(request):
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
+
+    batches = Batch.objects.filter(
+        is_approved=True,
+        ended_at__isnull=True
+    ).select_related(
+        "course",
+        "course__course_type",
+        "assigned_teacher",
+        "assigned_teacher__user",
+    ).order_by("-created_at")
+
+    if request.user.role == "teacher":
+        teacher = get_object_or_404(TeacherProfile, user=request.user)
+        batches = batches.filter(assigned_teacher=teacher)
+
+    for batch in batches:
+        batch.registration_url = None
+        batch.qr_code = None
+
+        active_link = BatchRegistrationLink.objects.filter(
+            batch=batch,
+            is_active=True
+        ).first()
+
+        batch.active_link = active_link
+
+        if active_link:
+            registration_url = request.build_absolute_uri(
+                reverse("student_email_otp_entry", args=[active_link.token])
+            )
+
+            qr = qrcode.make(registration_url)
+            buffer = BytesIO()
+            qr.save(buffer, format="PNG")
+
+            batch.registration_url = registration_url
+            batch.qr_code = base64.b64encode(
+                buffer.getvalue()
+            ).decode("utf-8")
+
+    return render(request, "core/admin_approved_batches.html", {
+        "batches": batches,
+        "has_student_profile": StudentProfile.objects.filter(user=request.user).exists(),
+    })
+@login_required
+def admin_student_approvals(request):
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    search = request.GET.get("search", "").strip()
+    selected_batch_id = request.GET.get("batch", "").strip()
+
+    approved_batches = Batch.objects.filter(
         is_approved=True
     ).select_related(
         "course",
         "course__course_type",
-        "assigned_teacher",
         "assigned_teacher__user"
-    ).prefetch_related(
-        "registration_links"
-    ).order_by("name")
-
-    pending_batches = Batch.objects.filter(
-        is_approved=False
-    ).select_related(
-        "course",
-        "course__course_type",
-        "assigned_teacher",
-        "assigned_teacher__user"
-    ).order_by("-created_at")
+    )
 
     pending_students = BatchStudent.objects.filter(
         is_approved=False,
         batch__is_approved=True
     ).select_related(
-        "student",
         "student__user",
         "batch",
         "batch__course",
         "batch__course__course_type",
-        "batch__assigned_teacher",
         "batch__assigned_teacher__user"
-    ).order_by("-created_at")
+    )
 
-    for batch in batches:
-        batch.active_link = batch.registration_links.filter(is_active=True).first()
+    all_students = StudentProfile.objects.select_related("user").all()
 
-    has_student_profile = StudentProfile.objects.filter(user=request.user).exists()
+    if search:
+        pending_students = pending_students.filter(
+            Q(student__user__full_name__icontains=search) |
+            Q(student__user__email__icontains=search) |
+            Q(student__roll_number__icontains=search) |
+            Q(student__phone_number__icontains=search) |
+            Q(batch__name__icontains=search) |
+            Q(batch__course__name__icontains=search)
+        )
 
-    summary = {
-        "total_courses": courses.count(),
-        "total_batches": batches.count(),
-        "total_pending_batches": pending_batches.count(),
-        "total_pending_students": pending_students.count(),
-        "total_teachers": teachers.count(),
-        "total_students": students.count(),
-    }
+        all_students = all_students.filter(
+            Q(user__full_name__icontains=search) |
+            Q(user__email__icontains=search) |
+            Q(roll_number__icontains=search) |
+            Q(phone_number__icontains=search) |
+            Q(batch_links__batch__name__icontains=search) |
+            Q(batch_links__batch__course__name__icontains=search)
+        ).distinct()
 
-    return render(request, "core/admin_dashboard.html", {
-        "batch_form": batch_form,
-        "course_form": course_form,
-        "teachers": teachers,
-        "students": students,
-        "courses": courses,
-        "batches": batches,
-        "pending_batches": pending_batches,
+    if selected_batch_id:
+        pending_students = pending_students.filter(batch_id=selected_batch_id)
+
+        all_students = all_students.filter(
+            batch_links__batch_id=selected_batch_id
+        ).distinct()
+
+    student_batch_rows = BatchStudent.objects.filter(
+        batch__is_approved=True
+    ).select_related(
+        "batch",
+        "batch__course",
+        "batch__course__course_type",
+        "student"
+    )
+
+    student_batch_map = {}
+
+    for row in student_batch_rows:
+        student_batch_map.setdefault(row.student_id, []).append(row)
+
+    return render(request, "core/admin_student_approvals.html", {
         "pending_students": pending_students,
-        "has_student_profile": has_student_profile,
-        "summary": summary,
+        "all_students": all_students,
+        "approved_batches": approved_batches,
+        "student_batch_map": student_batch_map,
+        "search": search,
+        "selected_batch_id": selected_batch_id,
+})
+
+@login_required
+def archive_batch(request, batch_id):
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
+
+    if request.user.role == "admin":
+        batch = get_object_or_404(
+            Batch,
+            id=batch_id,
+            is_approved=True
+        )
+
+    else:
+        teacher = get_object_or_404(TeacherProfile, user=request.user)
+
+        batch = get_object_or_404(
+            Batch,
+            id=batch_id,
+            assigned_teacher=teacher,
+            is_approved=True
+        )
+
+    if request.method == "POST":
+        batch.is_closed = True
+        batch.ended_at = timezone.now()
+        batch.save()
+
+        messages.success(request, "Batch archived successfully.")
+        return redirect("admin_approved_batches")
+
+    return redirect("admin_approved_batches")
+
+@login_required
+def archived_batches(request):
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
+
+    batches = Batch.objects.filter(
+        is_approved=True,
+        ended_at__isnull=False
+    ).select_related(
+        "course",
+        "course__course_type",
+        "assigned_teacher",
+        "assigned_teacher__user",
+    )
+
+    if request.user.role == "teacher":
+        teacher = get_object_or_404(TeacherProfile, user=request.user)
+        batches = batches.filter(assigned_teacher=teacher)
+
+    batches = batches.order_by("-ended_at")
+
+    return render(request, "core/archived_batches.html", {
+        "batches": batches,
+        "has_student_profile": StudentProfile.objects.filter(user=request.user).exists(),
     })
+@login_required
+def admin_link_student_batch(request, student_id):
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
 
+    student = get_object_or_404(StudentProfile, id=student_id)
 
+    if request.method == "POST":
+        batch_id = request.POST.get("batch_id")
+
+        batch = get_object_or_404(
+            Batch,
+            id=batch_id,
+            is_approved=True
+        )
+
+        batch_student, created = BatchStudent.objects.get_or_create(
+            student=student,
+            batch=batch,
+            defaults={
+                "is_approved": True
+            }
+        )
+
+        if not created:
+            batch_student.is_approved = True
+            batch_student.save()
+            messages.info(request, "Student is already linked with this batch.")
+        else:
+            messages.success(request, "Student linked with batch successfully.")
+
+    return redirect("admin_student_approvals")
 @login_required
 def approve_batch(request, batch_id):
     if request.user.role != "admin":
@@ -245,7 +539,6 @@ def reject_student_registration(request, batch_student_id):
     messages.success(request, "Student registration rejected successfully.")
     return redirect("teacher_dashboard")
 
-
 @login_required
 def teacher_dashboard(request):
     if request.user.role != "teacher":
@@ -271,9 +564,10 @@ def teacher_dashboard(request):
 
             messages.error(request, batch_form.errors)
 
-    batches = Batch.objects.filter(
+    approved_batches_qs = Batch.objects.filter(
         assigned_teacher=teacher,
-        is_approved=True
+        is_approved=True,
+        ended_at__isnull=True
     ).select_related(
         "course",
         "course__course_type",
@@ -281,7 +575,12 @@ def teacher_dashboard(request):
         "assigned_teacher__user"
     ).prefetch_related(
         "registration_links"
-    ).order_by("name")
+    ).order_by("-created_at")
+
+    approved_batches_count = approved_batches_qs.count()
+
+    batches = list(approved_batches_qs[:3])
+    attach_batch_link_and_qr(request, batches)
 
     pending_batches = Batch.objects.filter(
         assigned_teacher=teacher,
@@ -305,30 +604,61 @@ def teacher_dashboard(request):
         "batch__course__course_type"
     ).order_by("-created_at")
 
-    for batch in batches:
-        batch.active_link = batch.registration_links.filter(is_active=True).first()
-
     has_student_profile = StudentProfile.objects.filter(user=request.user).exists()
 
     return render(request, "core/teacher_dashboard.html", {
         "teacher": teacher,
         "batches": batches,
+        "approved_batches_count": approved_batches_count,
         "pending_batches": pending_batches,
         "pending_students": pending_students,
         "batch_form": batch_form,
         "has_student_profile": has_student_profile,
     })
+
+@login_required
+def teacher_approved_batches(request):
+    if request.user.role != "teacher":
+        return render(request, "core/unauthorized.html", status=403)
+
+    teacher = get_object_or_404(TeacherProfile, user=request.user)
+
+    batches = list(
+        Batch.objects.filter(
+            assigned_teacher=teacher,
+            is_approved=True,
+            ended_at__isnull=True
+        ).select_related(
+            "course",
+            "course__course_type",
+            "assigned_teacher",
+            "assigned_teacher__user"
+        ).prefetch_related(
+            "registration_links"
+        ).order_by("-created_at")
+    )
+
+    attach_batch_link_and_qr(request, batches)
+
+    return render(request, "core/teacher_approved_batches.html", {
+        "teacher": teacher,
+        "batches": batches,
+        "has_student_profile": StudentProfile.objects.filter(user=request.user).exists(),
+    })
+
 @login_required
 def student_dashboard(request):
-    student_profile = StudentProfile.objects.filter(user=request.user).first()
-
-    if not student_profile:
+    if request.user.role not in ["student", "admin", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
+
+    student_profile = get_object_or_404(
+        StudentProfile.objects.select_related("user"),
+        user=request.user
+    )
 
     batch_students = BatchStudent.objects.filter(
         student=student_profile,
-        is_approved=True,
-        batch__is_approved=True
+        is_approved=True
     ).select_related(
         "batch",
         "batch__course",
@@ -338,49 +668,128 @@ def student_dashboard(request):
         "registration_link"
     ).order_by("-created_at")
 
+    for item in batch_students:
+        total_classes = ClassSession.objects.filter(
+            batch=item.batch
+        ).count()
+
+        present_days = Attendance.objects.filter(
+            session__batch=item.batch,
+            student=student_profile,
+            status="present"
+        ).count()
+
+        absent_days = Attendance.objects.filter(
+            session__batch=item.batch,
+            student=student_profile,
+            status="absent"
+        ).count()
+
+        item.total_classes = total_classes
+        item.present_days = present_days
+        item.absent_days = absent_days
+
+        if total_classes > 0:
+            item.attendance_percentage = round((present_days / total_classes) * 100, 2)
+        else:
+            item.attendance_percentage = 0
+
     return render(request, "core/student_dashboard.html", {
         "student_profile": student_profile,
         "batch_students": batch_students,
     })
-
-
 @login_required
 def student_batch_attendance(request, batch_id):
-    student_profile = StudentProfile.objects.filter(user=request.user).first()
-
-    if not student_profile:
+    if request.user.role != "student":
         return render(request, "core/unauthorized.html", status=403)
 
-    batch_student = get_object_or_404(
-        BatchStudent.objects.select_related(
-            "batch",
-            "batch__course",
-            "batch__course__course_type",
-            "batch__assigned_teacher",
-            "batch__assigned_teacher__user",
-            "registration_link"
-        ),
-        student=student_profile,
-        batch_id=batch_id,
-        is_approved=True,
-        batch__is_approved=True
+    student_profile = get_object_or_404(
+        StudentProfile.objects.select_related("user"),
+        user=request.user
     )
 
-    attendance_records = Attendance.objects.filter(
+    batch = get_object_or_404(
+        Batch.objects.select_related(
+            "course",
+            "course__course_type",
+            "assigned_teacher",
+            "assigned_teacher__user"
+        ),
+        id=batch_id
+    )
+
+    get_object_or_404(
+        BatchStudent,
+        batch=batch,
         student=student_profile,
-        session__batch=batch_student.batch
+        is_approved=True
+    )
+
+    selected_month = request.GET.get("month")
+
+    attendance_qs = Attendance.objects.filter(
+        student=student_profile,
+        session__batch=batch
     ).select_related(
         "session"
-    ).order_by("-session__date")
+    ).order_by(
+        "-session__session_date"
+    )
+    total_classes = attendance_qs.count()
+
+    present_days = attendance_qs.filter(
+        status="present"
+    ).count()
+    
+    absent_days = attendance_qs.filter(
+        status="absent"
+    ).count()
+    
+    attendance_percentage = 0
+    
+    if total_classes > 0:
+        attendance_percentage = round(
+            (present_days / total_classes) * 100,
+            2
+        )
+    available_months = []
+
+    for attendance in attendance_qs:
+        month_value = attendance.session.session_date.replace(day=1)
+
+        if month_value not in available_months:
+            available_months.append(month_value)
+
+    if selected_month:
+        year, month = selected_month.split("-")
+
+        attendance_qs = attendance_qs.filter(
+            session__session_date__year=year,
+            session__session_date__month=month
+        )
+
+    grouped_by_month = {}
+
+    for attendance in attendance_qs:
+        month_key = attendance.session.session_date.replace(day=1)
+
+        if month_key not in grouped_by_month:
+            grouped_by_month[month_key] = []
+
+        grouped_by_month[month_key].append(attendance)
 
     return render(request, "core/student_batch_attendance.html", {
+        "batch": batch,
         "student_profile": student_profile,
-        "batch_student": batch_student,
-        "batch": batch_student.batch,
-        "attendance_records": attendance_records,
+        "available_months": available_months,
+        "selected_month": selected_month,
+        "grouped_by_month": grouped_by_month,
+
+        "total_classes": total_classes,
+        "present_days": present_days,
+        "absent_days": absent_days,
+        "attendance_percentage": attendance_percentage,
     })
-
-
 @login_required
 def create_class_session(request, batch_id):
     if request.user.role not in ["admin", "teacher"]:
@@ -395,17 +804,21 @@ def create_class_session(request, batch_id):
             return render(request, "core/unauthorized.html", status=403)
 
     if request.method == "POST":
+        # Get session date from the form (should be passed in the POST data)
         date = request.POST.get("date")
 
         if not date:
             messages.error(request, "Please select session date.")
             return redirect("create_class_session", batch_id=batch.id)
 
+        # Create session, store the current timestamp for creation
         session, created = ClassSession.objects.get_or_create(
             batch=batch,
-            date=date
+            session_date=date,  # Use session_date from the form
+            defaults={"started_at": timezone.now(), "teacher": teacher}  # Set timestamp for session creation
         )
 
+        # Ensure that attendance for approved students is created automatically for the session
         create_default_absent_attendance_for_session(session)
 
         if created:
@@ -419,7 +832,42 @@ def create_class_session(request, batch_id):
         "batch": batch,
         "today": timezone.now().date(),
     })
+@login_required
+def take_attendance_for_today(request, batch_id):
+    # Check if the user is admin or teacher
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
 
+    # Get the batch
+    batch = get_object_or_404(Batch, id=batch_id, is_approved=True)
+
+    # If the user is a teacher, ensure they are assigned to the batch
+    if request.user.role == "teacher":
+        teacher = get_object_or_404(TeacherProfile, user=request.user)  # Get the TeacherProfile associated with the User
+
+        if batch.assigned_teacher != teacher:
+            return render(request, "core/unauthorized.html", status=403)
+
+    # Create a new session for today's date
+    session_date = timezone.now().date()
+    session_time = timezone.localtime().time()  # Get current time for the session
+
+    session, created = ClassSession.objects.get_or_create(
+        batch=batch,
+        session_date=session_date,  # Use today's date for the session
+        session_time=session_time,  # Store the current time as session time
+        defaults={"started_at": timezone.now(), "teacher": teacher.user}  # Use teacher.user instead of teacher (teacher is the TeacherProfile)
+    )
+
+    # If the session is newly created, create attendance for all approved students
+    if created:
+        create_default_absent_attendance_for_session(session)
+        messages.success(request, "Class session created and attendance marked as absent by default.")
+    else:
+        messages.info(request, "Class session already exists. Attendance list is ready.")
+
+    # Redirect to the attendance page for the created or existing session
+    return redirect("take_attendance_session", session_id=session.id)
 
 @login_required
 def edit_student_profile(request):
@@ -487,8 +935,117 @@ def edit_student_profile(request):
 
     return render(request, "core/edit_student_profile.html", {
         "student_profile": student_profile,
+        "edit_user": request.user,
+        "is_admin_edit": False,
     })
 
+@login_required
+def edit_student_profile_admin(request, student_id):
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
+
+    student_profile = get_object_or_404(
+        StudentProfile.objects.select_related("user"),
+        id=student_id
+    )
+
+    edit_user = student_profile.user
+
+    next_url = (
+        request.GET.get("next")
+        or request.POST.get("next")
+        or reverse("admin_student_approvals")
+    )
+
+    source_batch_id = (
+        request.GET.get("source_batch_id")
+        or request.POST.get("source_batch_id")
+    )
+
+
+    back_text = "Back"
+
+    if request.user.role == "teacher":
+        if not source_batch_id:
+            return render(request, "core/unauthorized.html", status=403)
+
+        teacher = get_object_or_404(TeacherProfile, user=request.user)
+
+        get_object_or_404(
+            BatchStudent,
+            batch_id=source_batch_id,
+            student=student_profile,
+            batch__assigned_teacher=teacher,
+            batch__is_approved=True
+        )
+
+    enrolled_batches = BatchStudent.objects.filter(
+        student=student_profile
+    ).select_related(
+        "batch",
+        "batch__course",
+        "batch__course__course_type",
+        "batch__assigned_teacher",
+        "batch__assigned_teacher__user",
+    )
+
+    if source_batch_id:
+        enrolled_batches = enrolled_batches.filter(batch_id=source_batch_id)
+
+    if request.method == "POST":
+        full_name = request.POST.get("full_name", "").strip()
+        phone_number = request.POST.get("phone_number", "").strip()
+        aadhar_no = request.POST.get("aadhar_no", "").strip()
+        roll_number = request.POST.get("roll_number", "").strip()
+        address = request.POST.get("address", "").strip()
+
+        if not full_name or not phone_number or not aadhar_no or not roll_number or not address:
+            messages.error(request, "All profile fields are required.")
+            return redirect(
+                f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
+            )
+
+        edit_user.full_name = full_name
+        edit_user.save()
+
+        student_profile.phone_number = phone_number
+        student_profile.aadhar_no = aadhar_no
+        student_profile.roll_number = roll_number
+        student_profile.address = address
+        student_profile.save()
+
+        messages.success(request, "Student profile updated successfully.")
+        return redirect(next_url)
+
+    return render(request, "core/edit_student_profile.html", {
+        "student_profile": student_profile,
+        "edit_user": edit_user,
+        "is_admin_edit": True,
+        "batch_id": source_batch_id,
+        "source_batch_id": source_batch_id,
+        "enrolled_batches": enrolled_batches,
+        "next_url": next_url,
+        "back_text": back_text,
+    })
+@login_required
+def remove_student_from_batch_admin(request, student_id, batch_student_id):
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    next_url = request.POST.get("next") or reverse("admin_student_approvals")
+
+    batch_student = get_object_or_404(
+        BatchStudent,
+        id=batch_student_id,
+        student_id=student_id
+    )
+
+    if request.method == "POST":
+        batch_student.delete()
+        messages.success(request, "Student removed from batch successfully.")
+
+    return redirect(next_url)
+       
 @login_required
 def batch_sessions(request, batch_id):
     if request.user.role not in ["admin", "teacher"]:
@@ -502,7 +1059,7 @@ def batch_sessions(request, batch_id):
         if batch.assigned_teacher != teacher:
             return render(request, "core/unauthorized.html", status=403)
 
-    sessions = ClassSession.objects.filter(batch=batch).order_by("-date")
+    sessions = ClassSession.objects.filter(batch=batch).order_by("-session_date")  
 
     return render(request, "core/batch_sessions.html", {
         "batch": batch,
@@ -592,6 +1149,134 @@ def take_attendance_session(request, session_id):
         "batch": batch,
         "attendance_rows": attendance_rows,
     })
+@login_required
+def delete_class_session(request, session_id):
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
 
+    session = get_object_or_404(
+        ClassSession.objects.select_related(
+            "batch",
+            "batch__assigned_teacher"
+        ),
+        id=session_id
+    )
+
+    if request.user.role == "teacher":
+        teacher = get_object_or_404(
+            TeacherProfile,
+            user=request.user
+        )
+
+        if session.batch.assigned_teacher != teacher:
+            return render(request, "core/unauthorized.html", status=403)
+
+    batch_id = session.batch.id
+
+    session.delete()
+
+    messages.success(request, "Class session deleted successfully.")
+
+    return redirect("batch_sessions", batch_id=batch_id)
+
+@login_required
+def admin_teachers(request):
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    teachers = TeacherProfile.objects.select_related(
+        "user"
+    ).prefetch_related(
+        "batches",
+        "batches__course",
+        "batches__course__course_type"
+    ).order_by("user__full_name")
+
+    return render(request, "core/admin_teachers.html", {
+        "teachers": teachers,
+    })
+
+@login_required
+def admin_teacher_detail(request, teacher_id):
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    teacher = get_object_or_404(TeacherProfile, id=teacher_id)
+
+    assigned_batches = Batch.objects.filter(assigned_teacher=teacher)
+
+    pending_batches = Batch.objects.filter(
+        assigned_teacher=teacher,
+        is_approved=False
+    ) if hasattr(Batch, "is_approved") else Batch.objects.none()
+
+    if request.method == "POST":
+        form = TeacherProfileUpdateForm(request.POST, instance=teacher)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Teacher profile updated successfully.")
+            return redirect("admin_teacher_detail", teacher_id=teacher.id)
+        else:
+            messages.error(request, "Please correct the errors below.")
+    else:
+        form = TeacherProfileUpdateForm(instance=teacher)
+
+    return render(request, "core/admin_teacher_detail.html", {
+        "teacher": teacher,
+        "form": form,
+        "assigned_batches": assigned_batches,
+        "pending_batches": pending_batches,
+    })
+
+@login_required
+def download_batch_student_forms(request, batch_id):
+    batch = get_object_or_404(Batch, id=batch_id)
+
+    if not can_manage_batch(request.user, batch):
+        return HttpResponseForbidden("You are not allowed to download forms for this batch.")
+
+    batch_students = BatchStudent.objects.filter(
+        batch=batch,
+        is_approved=True
+    ).select_related(
+        "student",
+        "student__user",
+        "batch",
+        "batch__course",
+        "batch__course__course_type",
+        "batch__assigned_teacher",
+        "batch__assigned_teacher__user",
+        "registration_link"
+    ).order_by("student__user__full_name")
+
+    zip_buffer = io.BytesIO()
+
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        for item in batch_students:
+            html = render_to_string("core/print_student_admission_form_pdf.html", {
+                "batch": batch,
+                "batch_student": item,
+                "student_profile": item.student,
+                "edit_user": item.student.user,
+            })
+
+            pdf_buffer = io.BytesIO()
+            pisa.CreatePDF(html, dest=pdf_buffer)
+
+            student_name = item.student.user.full_name.replace(" ", "_")
+            roll_number = item.student.roll_number or item.student.id
+
+            file_name = f"{roll_number}_{student_name}_admission_form.pdf"
+
+            zip_file.writestr(file_name, pdf_buffer.getvalue())
+
+    zip_buffer.seek(0)
+
+    response = HttpResponse(zip_buffer, content_type="application/zip")
+    response["Content-Disposition"] = f'attachment; filename="{batch.name}_student_forms.zip"'
+
+    return response
+     
 def unauthorized(request):
     return render(request, "core/unauthorized.html", status=403)

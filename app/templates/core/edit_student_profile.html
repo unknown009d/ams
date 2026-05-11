@@ -7,17 +7,21 @@
 
     <style>
         :root {
-            --bg: #f4f6f9;
+            --bg: #f3f6fb;
             --card: #ffffff;
             --border: #e5e7eb;
             --text: #111827;
             --muted: #6b7280;
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
+            --primary-soft: #eff6ff;
             --success-bg: #ecfdf5;
             --success-text: #166534;
-            --danger-bg: #fef2f2;
-            --danger-text: #991b1b;
+            --danger: #dc2626;
+            --danger-dark: #b91c1c;
+            --danger-soft: #fef2f2;
+            --shadow: 0 20px 45px rgba(15, 23, 42, 0.10);
+            --radius: 22px;
         }
 
         * {
@@ -28,50 +32,89 @@
         }
 
         body {
-            background: var(--bg);
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.16), transparent 34%),
+                radial-gradient(circle at bottom right, rgba(79, 70, 229, 0.12), transparent 32%),
+                var(--bg);
             color: var(--text);
             padding: 24px;
         }
 
         .page {
-            max-width: 760px;
+            max-width: 980px;
             margin: 0 auto;
         }
 
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 24px;
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 900;
+            margin-bottom: 18px;
         }
 
-        h1 {
-            font-size: 28px;
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .main-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 28px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(135deg, #ffffff, #f8fbff);
+        }
+
+        .card-header h1 {
+            font-size: 31px;
             margin-bottom: 8px;
+            letter-spacing: -0.7px;
         }
 
         .subtitle {
             color: var(--muted);
             font-size: 14px;
-            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .card-body {
+            padding: 28px;
         }
 
         .message {
-            padding: 11px 13px;
-            border-radius: 10px;
+            padding: 12px 14px;
+            border-radius: 13px;
             margin-bottom: 12px;
-            font-weight: 600;
+            font-weight: 800;
             font-size: 14px;
         }
 
         .success {
             background: var(--success-bg);
             color: var(--success-text);
+            border: 1px solid #bbf7d0;
         }
 
         .error {
-            background: var(--danger-bg);
-            color: var(--danger-text);
+            background: var(--danger-soft);
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .section-title {
+            font-size: 19px;
+            font-weight: 900;
+            margin-bottom: 16px;
         }
 
         .form-grid {
@@ -92,47 +135,49 @@
 
         label {
             font-size: 14px;
-            font-weight: 700;
+            font-weight: 900;
         }
 
         input,
         textarea {
             width: 100%;
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 11px 12px;
+            border-radius: 13px;
+            padding: 12px;
             font-size: 14px;
-            background: white;
+            background: #f9fafb;
         }
 
         textarea {
-            min-height: 90px;
+            min-height: 95px;
             resize: vertical;
         }
 
         input:focus,
         textarea:focus {
             outline: none;
+            background: white;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
         }
 
         input[readonly] {
-            background: #f9fafb;
+            background: #f1f5f9;
             color: var(--muted);
+            cursor: not-allowed;
         }
 
-        hr {
-            margin: 22px 0;
+        .divider {
+            margin: 28px 0;
             border: none;
             border-top: 1px solid var(--border);
         }
 
         .actions {
-            margin-top: 22px;
+            margin-top: 24px;
             display: flex;
-            justify-content: space-between;
-            gap: 10px;
+            justify-content: flex-end;
+            gap: 12px;
             flex-wrap: wrap;
         }
 
@@ -141,16 +186,16 @@
             border: none;
             background: var(--primary);
             color: white;
-            padding: 10px 14px;
-            border-radius: 9px;
-            font-weight: 700;
+            padding: 11px 17px;
+            border-radius: 13px;
+            font-weight: 900;
             font-size: 14px;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 40px;
+            min-height: 42px;
         }
 
         .btn:hover,
@@ -158,33 +203,189 @@
             background: var(--primary-dark);
         }
 
-        .btn-soft {
-            background: white;
-            color: var(--text);
-            border: 1px solid var(--border);
+        .btn-danger {
+            background: var(--danger);
+            color: white;
         }
 
-        .btn-soft:hover {
-            background: #f8fafc;
+        .btn-danger:hover {
+            background: var(--danger-dark);
         }
 
         .note {
             font-size: 13px;
             color: var(--muted);
-            margin-top: 6px;
+            margin-top: 8px;
         }
 
-        @media (max-width: 700px) {
+        .batch-section {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #ffffff, #f8fbff);
+            border: 1px solid #dbeafe;
+            border-radius: 20px;
+            padding: 22px;
+        }
+
+        .batch-section-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: flex-start;
+            margin-bottom: 18px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .batch-section-head h2 {
+            font-size: 21px;
+            margin-bottom: 5px;
+        }
+
+        .batch-section-head p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .count-badge {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .batch-list {
+            display: grid;
+            gap: 13px;
+        }
+
+        .batch-item {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .batch-item:hover {
+            border-color: #bfdbfe;
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.08);
+        }
+
+        .batch-name {
+            font-size: 17px;
+            font-weight: 900;
+            margin-bottom: 9px;
+        }
+
+        .batch-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            width: fit-content;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .pill-primary {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+        }
+
+        .pill-success {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .pill-danger {
+            background: var(--danger-soft);
+            color: #991b1b;
+        }
+
+        .batch-side {
+            min-width: 235px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 12px;
+        }
+
+        .teacher-label {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 4px;
+        }
+
+        .teacher-name {
+            display: block;
+            font-size: 13px;
+            font-weight: 900;
+            margin-bottom: 10px;
+        }
+
+        .remove-form button {
+            width: 100%;
+        }
+
+        .empty-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 16px;
+            padding: 18px;
+            color: var(--muted);
+            font-weight: 800;
+            text-align: center;
+        }
+
+        @media (max-width: 750px) {
             body {
                 padding: 12px;
             }
 
-            .card {
-                padding: 18px;
+            .card-header,
+            .card-body {
+                padding: 20px;
+            }
+
+            .card-header h1 {
+                font-size: 25px;
             }
 
             .form-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .batch-section-head {
+                flex-direction: column;
+            }
+
+            .batch-item {
+                grid-template-columns: 1fr;
+            }
+
+            .batch-side {
+                min-width: 100%;
             }
 
             .actions {
@@ -203,86 +404,233 @@
 <body>
 
 <div class="page">
-    <section class="card">
-        <h1>Edit Student Profile</h1>
-        <p class="subtitle">Update your personal details and password.</p>
 
-        {% if messages %}
-            {% for message in messages %}
-                <div class="message {% if message.tags == 'success' %}success{% else %}error{% endif %}">
-                    {{ message }}
+<a href="javascript:history.back()" class="back-link">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+    </svg>
+    Back
+</a>
+    <section class="main-card">
+
+        <div class="card-header">
+            <h1>Edit Student Profile</h1>
+
+            {% if source_batch_id %}
+                <p class="subtitle">
+                    Update student profile details from the selected batch student list.
+                </p>
+            {% elif is_admin_edit %}
+                <p class="subtitle">
+                    Update student profile details from admin panel.
+                </p>
+            {% else %}
+                <p class="subtitle">
+                    Update your personal details and password.
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="card-body">
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message {% if message.tags == 'success' %}success{% else %}error{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <input type="hidden" name="source_batch_id" value="{{ source_batch_id }}">
+
+                <h2 class="section-title">Student Details</h2>
+
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label>Email</label>
+                        <input type="email" value="{{ edit_user.email }}" readonly>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="full_name" value="{{ edit_user.full_name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" name="phone_number" value="{{ student_profile.phone_number }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Aadhaar Number</label>
+                        <input
+                            type="text"
+                            name="aadhar_no"
+                            value="{{ student_profile.aadhar_no }}"
+                            maxlength="12"
+                            pattern="[0-9]{12}"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label>Roll Number</label>
+                        <input type="text" name="roll_number" value="{{ student_profile.roll_number }}" required>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Address</label>
+                        <textarea name="address" required>{{ student_profile.address }}</textarea>
+                    </div>
                 </div>
-            {% endfor %}
-        {% endif %}
 
-        <form method="post">
-            {% csrf_token %}
+                {% if not is_admin_edit %}
+                    <hr class="divider">
 
-            <!-- PROFILE SECTION -->
-            <div class="form-grid">
-                <div class="form-group full">
-                    <label>Email</label>
-                    <input type="email" value="{{ request.user.email }}" readonly>
+                    <h2 class="section-title">Change Password</h2>
+
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Current Password</label>
+                            <input type="password" name="current_password">
+                        </div>
+
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" name="new_password">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Confirm New Password</label>
+                            <input type="password" name="confirm_password">
+                        </div>
+                    </div>
+
+                    <p class="note">
+                        Leave password fields empty if you do not want to change password.
+                    </p>
+                {% endif %}
+
+                <div class="actions">
+                    <button type="submit">
+                        Update Profile
+                    </button>
                 </div>
+            </form>
 
-                <div class="form-group">
-                    <label>Full Name</label>
-                    <input type="text" name="full_name" value="{{ request.user.full_name }}" required>
+            {% if is_admin_edit %}
+                <div class="batch-section">
+                    <div class="batch-section-head">
+                        <div>
+                            <h2>
+                                {% if source_batch_id %}
+                                    Selected Batch / Course
+                                {% else %}
+                                    Assigned Batches / Courses
+                                {% endif %}
+                            </h2>
+
+                            <p>
+                                {% if source_batch_id %}
+                                    This is the batch from where this student edit page was opened.
+                                {% else %}
+                                    These are all batches currently linked with this student.
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        {% if enrolled_batches %}
+                            <span class="count-badge">
+                                {{ enrolled_batches|length }} Batch{% if enrolled_batches|length > 1 %}es{% endif %}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    {% if enrolled_batches %}
+                        <div class="batch-list">
+                            {% for item in enrolled_batches %}
+                                <div class="batch-item">
+                                    <div>
+                                        <div class="batch-name">
+                                            {{ item.batch.name }}
+                                        </div>
+
+                                        <div class="batch-meta">
+                                            {% if item.batch.course %}
+                                                <span class="pill pill-primary">
+                                                    {{ item.batch.course.course_type.name }}
+                                                </span>
+
+                                                <span class="pill">
+                                                    {{ item.batch.course.name }}
+                                                </span>
+                                            {% else %}
+                                                <span class="pill">
+                                                    No course assigned
+                                                </span>
+                                            {% endif %}
+
+                                            {% if item.is_approved %}
+                                                <span class="pill pill-success">
+                                                    Approved
+                                                </span>
+                                            {% else %}
+                                                <span class="pill pill-danger">
+                                                    Pending
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+
+                                    <div class="batch-side">
+                                        <span class="teacher-label">
+                                            Assigned Teacher
+                                        </span>
+
+                                        {% if item.batch.assigned_teacher %}
+                                            <span class="teacher-name">
+                                                {{ item.batch.assigned_teacher.user.full_name }}
+                                            </span>
+                                        {% else %}
+                                            <span class="teacher-name">
+                                                Not assigned
+                                            </span>
+                                        {% endif %}
+
+                                       <form
+                                            method="post"
+                                            action="{% url 'remove_student_from_batch_admin' student_profile.id item.id %}"
+                                            class="remove-form"
+                                            onsubmit="return confirm('Are you sure you want to remove this student from this batch?');"
+                                        >
+                                            {% csrf_token %}
+
+                                            <input type="hidden" name="next" value="{{ next_url }}">
+
+                                            <button type="submit" class="btn-danger">
+                                                Remove from Batch
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="empty-box">
+                            This student is not linked with any batch.
+                        </div>
+                    {% endif %}
                 </div>
+            {% endif %}
 
-                <div class="form-group">
-                    <label>Phone Number</label>
-                    <input type="text" name="phone_number" value="{{ student_profile.phone_number }}" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Aadhaar Number</label>
-                    <input type="text" name="aadhar_no" value="{{ student_profile.aadhar_no }}" maxlength="12" pattern="\d{12}" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Roll Number</label>
-                    <input type="text" name="roll_number" value="{{ student_profile.roll_number }}" required>
-                </div>
-
-                <div class="form-group full">
-                    <label>Address</label>
-                    <textarea name="address" required>{{ student_profile.address }}</textarea>
-                </div>
-            </div>
-
-            <!-- PASSWORD SECTION -->
-            <hr>
-
-            <h3>Change Password</h3>
-
-            <div class="form-grid">
-                <div class="form-group">
-                    <label>Current Password</label>
-                    <input type="password" name="current_password">
-                </div>
-
-                <div class="form-group">
-                    <label>New Password</label>
-                    <input type="password" name="new_password">
-                </div>
-
-                <div class="form-group">
-                    <label>Confirm New Password</label>
-                    <input type="password" name="confirm_password">
-                </div>
-            </div>
-
-            <p class="note">
-                Leave password fields empty if you do not want to change password.
-            </p>
-
-            <div class="actions">
-                <a href="{% url 'student_dashboard' %}" class="btn btn-soft">Back to Dashboard</a>
-                <button type="submit">Update Profile</button>
-            </div>
-        </form>
+        </div>
     </section>
+
 </div>
 
 </body>

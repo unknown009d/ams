@@ -7,15 +7,19 @@
 
     <style>
         :root {
-            --bg: #f4f6f9;
-            --card: #ffffff;
-            --border: #e5e7eb;
-            --text: #111827;
-            --muted: #6b7280;
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
+            --bg: #f4f6f8;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #dfe3e8;
+            --danger: #dc2626;
+            --danger-dark: #b91c1c;
             --success-bg: #ecfdf5;
             --success-text: #166534;
+            --soft-blue: #eff6ff;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
         }
 
         * {
@@ -28,67 +32,118 @@
         body {
             background: var(--bg);
             color: var(--text);
-            padding: 24px;
+        }
+
+        a {
+            text-decoration: none;
         }
 
         .page {
-            max-width: 1000px;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1150px;
             margin: 0 auto;
         }
 
         .topbar {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 14px;
             padding: 24px;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .topbar-row {
             display: flex;
             justify-content: space-between;
+            align-items: flex-start;
             gap: 16px;
-            align-items: center;
+            flex-wrap: wrap;
         }
 
         .topbar h1 {
             font-size: 28px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
         }
 
         .topbar p {
             color: var(--muted);
             font-size: 14px;
-            margin-bottom: 4px;
+            margin-bottom: 6px;
+        }
+
+        .topbar strong {
+            color: var(--text);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .message {
             background: var(--success-bg);
             color: var(--success-text);
             border: 1px solid #bbf7d0;
-            padding: 11px 13px;
+            padding: 12px 14px;
             border-radius: 10px;
             margin-bottom: 10px;
-            font-weight: 600;
+            font-weight: 700;
             font-size: 14px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .summary-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .summary-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .summary-card h2 {
+            font-size: 28px;
         }
 
         .card {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 16px;
+            border-radius: 14px;
             padding: 22px;
+            box-shadow: var(--shadow);
         }
 
         .section-header {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 18px;
             flex-wrap: wrap;
         }
 
         .section-header h2 {
-            font-size: 20px;
-            margin-bottom: 4px;
+            font-size: 22px;
+            margin-bottom: 6px;
         }
 
         .section-header p {
@@ -97,30 +152,31 @@
         }
 
         .table-wrap {
+            width: 100%;
             overflow-x: auto;
             border: 1px solid var(--border);
             border-radius: 12px;
+            background: white;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 620px;
+            min-width: 850px;
         }
 
         th {
-            background: #f8fafc;
-            text-align: left;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
+            background: #f9fafb;
             color: #374151;
-            padding: 12px;
+            text-align: left;
+            font-size: 13px;
+            padding: 13px;
             border-bottom: 1px solid var(--border);
+            white-space: nowrap;
         }
 
         td {
-            padding: 13px 12px;
+            padding: 13px;
             border-bottom: 1px solid var(--border);
             font-size: 14px;
             vertical-align: middle;
@@ -130,29 +186,25 @@
             border-bottom: none;
         }
 
-        .date-pill {
+        tr:hover td {
+            background: #f9fafb;
+        }
+
+        .pill {
             display: inline-flex;
-            background: #eff6ff;
+            align-items: center;
+            background: var(--soft-blue);
             color: var(--primary);
             padding: 7px 11px;
             border-radius: 999px;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
+            white-space: nowrap;
         }
 
-        .actions {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            margin-top: 18px;
-            flex-wrap: wrap;
-        }
-
-        .left-actions,
-        .right-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
+        .pill-muted {
+            background: #f1f5f9;
+            color: #475569;
         }
 
         .btn {
@@ -161,7 +213,7 @@
             color: white;
             padding: 10px 14px;
             border-radius: 9px;
-            font-weight: 700;
+            font-weight: 800;
             font-size: 14px;
             cursor: pointer;
             text-decoration: none;
@@ -169,6 +221,7 @@
             align-items: center;
             justify-content: center;
             min-height: 40px;
+            white-space: nowrap;
         }
 
         .btn:hover {
@@ -176,19 +229,40 @@
         }
 
         .btn-soft {
-            background: white;
-            color: var(--text);
-            border: 1px solid var(--border);
+            background: #eef2ff;
+            color: var(--primary);
         }
 
         .btn-soft:hover {
-            background: #f8fafc;
+            background: #dbeafe;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: var(--danger-dark);
         }
 
         .btn-small {
-            padding: 8px 12px;
+            padding: 8px 11px;
             font-size: 13px;
             min-height: 36px;
+        }
+
+        .row-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .bottom-actions {
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
         }
 
         .empty {
@@ -197,47 +271,128 @@
             padding: 22px;
         }
 
-        @media (max-width: 768px) {
-            body {
-                padding: 12px;
-            }
+        .mobile-session-list {
+            display: none;
+        }
 
-            .topbar {
-                display: block;
-                padding: 18px;
-            }
+        .session-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+        }
 
-            .topbar h1 {
-                font-size: 24px;
-            }
+        .session-card h3 {
+            font-size: 17px;
+            margin-bottom: 12px;
+        }
 
-            .card {
+        .session-row {
+            display: grid;
+            grid-template-columns: 135px 1fr;
+            gap: 10px;
+            padding: 9px 0;
+            border-top: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+
+        .session-row:first-of-type {
+            border-top: none;
+        }
+
+        .session-label {
+            color: var(--muted);
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .session-value {
+            font-weight: 700;
+        }
+
+        .session-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .page {
                 padding: 16px;
             }
 
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .topbar h1 {
+                font-size: 25px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page {
+                padding: 12px;
+            }
+
+            .topbar,
+            .card,
+            .summary-card {
+                padding: 16px;
+                border-radius: 12px;
+            }
+
+            .topbar-row,
             .section-header {
                 display: block;
             }
 
-            .section-header .btn {
-                margin-top: 12px;
-                width: 100%;
+            .top-actions {
+                margin-top: 14px;
+                display: grid;
+                grid-template-columns: 1fr;
             }
 
-            .actions {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-wrap {
+                display: none;
+            }
+
+            .mobile-session-list {
                 display: block;
             }
 
-            .left-actions,
-            .right-actions {
+            .bottom-actions {
                 display: grid;
                 grid-template-columns: 1fr;
-                gap: 8px;
-                margin-bottom: 8px;
             }
 
             .btn {
                 width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar h1 {
+                font-size: 22px;
+            }
+
+            .section-header h2 {
+                font-size: 20px;
+            }
+
+            .session-row {
+                display: block;
+            }
+
+            .session-label {
+                margin-bottom: 4px;
             }
         }
     </style>
@@ -246,82 +401,202 @@
 <body>
 
 <div class="page">
+    <div class="container">
+        <section class="topbar">
+            <div class="topbar-row">
+                <div>
+                    <h1>Batch Sessions</h1>
+                    <p><strong>Batch:</strong> {{ batch.name }}</p>
 
-    <section class="topbar">
-        <div>
-            <h1>Batch Sessions</h1>
+                    {% if batch.course %}
+                        <p><strong>Course:</strong> {{ batch.course.name }}</p>
+                    {% endif %}
+                </div>
 
-            <p><strong>Batch:</strong> {{ batch.name }}</p>
+                <div class="top-actions">
 
-            {% if batch.course %}
-                <p><strong>Course:</strong> {{ batch.course.name }}</p>
-            {% endif %}
-        </div>
-    </section>
+                    {% if request.user.role == "admin" %}
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">
+                            Back to Dashboard
+                        </a>
+                    {% elif request.user.role == "teacher" %}
+                        <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">
+                            Back to Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="message">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
 
-    <section class="card">
-        <div class="section-header">
-            <div>
-                <h2>Attendance Sessions</h2>
-                <p>Create sessions and manage attendance for this batch.</p>
+        <section class="summary-grid">
+            <div class="summary-card">
+                <span>Total Sessions</span>
+                <h2>{{ sessions|length }}</h2>
             </div>
 
-            <a href="{% url 'create_class_session' batch.id %}" class="btn">
-                Create New Session
-            </a>
-        </div>
+            <div class="summary-card">
+                <span>Batch Name</span>
+                <h2 style="font-size: 20px;">{{ batch.name }}</h2>
+            </div>
 
-        <div class="table-wrap">
-            <table>
-                <tr>
-                    <th>Date</th>
-                    <th>Action</th>
-                </tr>
+            <div class="summary-card">
+                <span>Course</span>
+                <h2 style="font-size: 20px;">
+                    {% if batch.course %}
+                        {{ batch.course.name }}
+                    {% else %}
+                        No Course
+                    {% endif %}
+                </h2>
+            </div>
+        </section>
 
+        <section class="card">
+            <div class="section-header">
+                <div>
+                    <h2>Attendance Sessions</h2>
+                    <p>Create sessions and manage attendance for this batch.</p>
+                </div>
+
+                <a href="{% url 'take_attendance_for_today' batch.id %}" class="btn">
+                    Take Attendance
+                </a>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Session Time</th>
+                        <th>Attendance Saved At</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for session in sessions %}
+                        <tr>
+                            <td>
+                                <span class="pill">
+                                    {{ session.session_date|date:"d-m-Y" }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {% if session.session_time %}
+                                    <span class="pill">
+                                        {{ session.session_time|time:"h:i A" }}
+                                    </span>
+                                {% else %}
+                                    <span class="pill pill-muted">No time</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if session.attendance_saved_at %}
+                                    <span class="pill">
+                                        {{ session.attendance_saved_at|date:"d-m-Y h:i A" }}
+                                    </span>
+                                {% else %}
+                                    <span class="pill pill-muted">
+                                        Not saved yet
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <div class="row-actions">
+                                    <a href="{% url 'take_attendance_session' session.id %}" class="btn btn-small">
+                                        Take / Edit
+                                    </a>
+
+                                    <a
+                                        href="{% url 'delete_class_session' session.id %}"
+                                        class="btn btn-danger btn-small"
+                                        onclick="return confirm('Delete this session? Attendance data will also be removed.')"
+                                    >
+                                        Delete
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="empty">
+                                No session created yet.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mobile-session-list">
                 {% for session in sessions %}
-                    <tr>
-                        <td>
-                            <span class="date-pill">
-                                {{ session.date|date:"d-m-Y" }}
-                            </span>
-                        </td>
-                        <td>
-                            <a href="{% url 'take_attendance_session' session.id %}" class="btn btn-small">
-                                Take / Edit Attendance
+                    <div class="session-card">
+                        <h3>Session - {{ session.session_date|date:"d-m-Y" }}</h3>
+
+                        <div class="session-row">
+                            <div class="session-label">Date</div>
+                            <div class="session-value">
+                                <span class="pill">{{ session.session_date|date:"d-m-Y" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="session-row">
+                            <div class="session-label">Session Time</div>
+                            <div class="session-value">
+                                {% if session.session_time %}
+                                    <span class="pill">{{ session.session_time|time:"h:i A" }}</span>
+                                {% else %}
+                                    <span class="pill pill-muted">No time</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="session-row">
+                            <div class="session-label">Saved At</div>
+                            <div class="session-value">
+                                {% if session.attendance_saved_at %}
+                                    <span class="pill">
+                                        {{ session.attendance_saved_at|date:"d-m-Y h:i A" }}
+                                    </span>
+                                {% else %}
+                                    <span class="pill pill-muted">Not saved yet</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="session-actions">
+                            <a href="{% url 'take_attendance_session' session.id %}" class="btn">
+                                 Edit Attendance
                             </a>
-                        </td>
-                    </tr>
+
+                            <a
+                                href="{% url 'delete_class_session' session.id %}"
+                                class="btn btn-danger"
+                                onclick="return confirm('Delete this session? Attendance data will also be removed.')"
+                            >
+                                Delete Session
+                            </a>
+                        </div>
+                    </div>
                 {% empty %}
-                    <tr>
-                        <td colspan="2" class="empty">
-                            No session created yet.
-                        </td>
-                    </tr>
+                    <div class="empty">
+                        No session created yet.
+                    </div>
                 {% endfor %}
-            </table>
-        </div>
-
-        <div class="actions">
-            <div class="left-actions">
-                {% if request.user.role == "admin" %}
-                    <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">
-                        Back to Dashboard
-                    </a>
-                {% elif request.user.role == "teacher" %}
-                    <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">
-                        Back to Dashboard
-                    </a>
-                {% endif %}
             </div>
-        </div>
-    </section>
+        </section>
 
+    </div>
 </div>
 
 </body>

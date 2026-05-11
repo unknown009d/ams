@@ -3,7 +3,6 @@ from django.conf import settings
 from django.utils import timezone
 from batches.models import Batch
 
-
 class ClassSession(models.Model):
     batch = models.ForeignKey(
         Batch,
@@ -20,6 +19,7 @@ class ClassSession(models.Model):
     )
 
     session_date = models.DateField(default=timezone.localdate)
+    session_time = models.TimeField(default=timezone.localtime)  # Time field for attendance session time
     started_at = models.DateTimeField(default=timezone.now)
     ended_at = models.DateTimeField(null=True, blank=True)
 
@@ -32,4 +32,4 @@ class ClassSession(models.Model):
         ordering = ["-started_at"]
 
     def __str__(self):
-        return f"{self.batch} | {self.session_date} | {self.started_at}"
+        return f"{self.batch} | {self.session_date} | {self.session_time}"
