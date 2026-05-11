@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y \
 
 RUN groupadd -g ${GID} appuser \
     && useradd -m -u ${UID} -g ${GID} -s /bin/sh appuser
-    
+
 # Python deps
 COPY docker/django/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
