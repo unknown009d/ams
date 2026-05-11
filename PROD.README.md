@@ -145,7 +145,8 @@ npm run dev
 To run production:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up --build -d --scale django=4
 docker compose -f docker-compose.yml -f docker-compose.prod.yml exec django python manage.py migrate
 docker compose -f docker-compose.yml -f docker-compose.prod.yml exec django python manage.py collectstatic --noinput
 ```
+>Replace docker with podman (if in oracle system)
