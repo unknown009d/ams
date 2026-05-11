@@ -279,6 +279,9 @@
 </head>
 
 <body>
+    <a href="{% url 'download_batch_student_forms' batch.id %}" class="btn">
+    Print All Forms
+</a>
 
 <div class="page">
 
@@ -361,9 +364,9 @@
                         </td>
 
                         <td>
-                            <a href="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}" class="btn-edit">
-                                Edit
-                            </a>
+                             <a href="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}" class="btn-edit">
+                                    Edit
+                                </a>
                         </td>
                     </tr>
                 {% empty %}
@@ -379,16 +382,10 @@
 
         <div class="actions">
             <div>
-                {% if request.user.role == "admin" %}
-                    <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">
-                        Back to Admin Dashboard
-                    </a>
-                {% elif request.user.role == "teacher" %}
-                    <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">
-                        Back to Teacher Dashboard
-                    </a>
-                {% endif %}
-            </div>
+            <a href="{{ back_url }}" class="btn btn-soft">
+                {{ back_text }}
+            </a>
+        </div>
         </div>
     </section>
 

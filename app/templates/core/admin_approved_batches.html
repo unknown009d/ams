@@ -576,9 +576,15 @@
 
 <div class="page">
 
-    <a href="{% url 'admin_dashboard' %}" class="back-link">
-        ← Back to Admin Dashboard
-    </a>
+    {% if request.user.role == "admin" %}
+        <a href="{% url 'admin_dashboard' %}" class="back-link">
+            ← Back to Admin Dashboard
+        </a>
+    {% elif request.user.role == "teacher" %}
+        <a href="{% url 'teacher_dashboard' %}" class="back-link">
+            ← Back to Teacher Dashboard
+        </a>
+    {% endif %}
 
     <section class="hero">
         <div class="hero-row">
@@ -714,7 +720,7 @@
 
                         <div id="menu-{{ batch.id }}" class="dropdown-menu">
 
-                            <a href="{% url 'edit_batch' batch.id %}" class="primary-link">
+                           <a href="{% url 'edit_batch' batch.id %}" class="primary-link">
                                 Edit Batch
                             </a>
 

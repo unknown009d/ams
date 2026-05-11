@@ -7,15 +7,20 @@
 
     <style>
         :root {
-            --bg: #f4f6f9;
+            --bg: #f5f7fb;
             --card: #ffffff;
             --border: #e5e7eb;
             --text: #111827;
             --muted: #6b7280;
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
-            --warning-bg: #fffbeb;
+            --primary-soft: #eff6ff;
+            --success-soft: #ecfdf5;
+            --success-text: #166534;
+            --warning-soft: #fffbeb;
             --warning-text: #92400e;
+            --shadow: 0 16px 35px rgba(15, 23, 42, 0.08);
+            --radius: 20px;
         }
 
         * {
@@ -26,58 +31,310 @@
         }
 
         body {
-            background: var(--bg);
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.10), transparent 28%),
+                radial-gradient(circle at bottom right, rgba(99, 102, 241, 0.10), transparent 28%),
+                var(--bg);
             color: var(--text);
             padding: 24px;
         }
 
         .page {
-            max-width: 1100px;
+            max-width: 1180px;
             margin: 0 auto;
+            display: grid;
+            gap: 20px;
         }
 
-        .topbar {
-            background: var(--card);
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .profile-card,
+        .main-card,
+        .stat-card,
+        .batch-card {
+            background: rgba(255, 255, 255, 0.96);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 18px;
-            display: flex;
-            justify-content: space-between;
-            gap: 16px;
-            align-items: center;
-            flex-wrap: wrap;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
         }
 
-        .topbar h1 {
-            font-size: 28px;
+        .profile-card {
+            padding: 24px;
+            position: sticky;
+            top: 24px;
+        }
+
+        .avatar {
+            width: 76px;
+            height: 76px;
+            border-radius: 22px;
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+
+        .profile-card h1 {
+            font-size: 24px;
+            line-height: 1.25;
             margin-bottom: 8px;
         }
 
-        .topbar p {
+        .profile-card p {
             color: var(--muted);
             font-size: 14px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .profile-meta {
+            margin-top: 18px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .meta-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+        }
+
+        .meta-box span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
             margin-bottom: 4px;
+        }
+
+        .meta-box strong {
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .side-actions {
+            margin-top: 20px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .content-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+        }
+
+        .stat-card {
+            padding: 18px;
+        }
+
+        .stat-card span {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .stat-card h2 {
+            font-size: 30px;
+            margin-top: 8px;
+        }
+
+        .main-card {
+            padding: 24px;
+        }
+
+        .section-head {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-head h2 {
+            font-size: 25px;
+            margin-bottom: 5px;
+            letter-spacing: -0.4px;
+        }
+
+        .section-head p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .count-pill {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            padding: 9px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .batch-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .batch-card {
+            padding: 18px;
+            text-decoration: none;
+            color: var(--text);
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 14px;
+            transition: 0.2s ease;
+            min-height: 230px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .batch-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-top: 4px solid var(--primary);
+            opacity: 0;
+            transition: 0.2s ease;
+        }
+
+        .batch-card:hover {
+            transform: translateY(-3px);
+            border-color: #bfdbfe;
+            box-shadow: 0 20px 38px rgba(37, 99, 235, 0.12);
+        }
+
+        .batch-card:hover::after {
+            opacity: 1;
+        }
+
+        .batch-top {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: start;
+        }
+
+        .batch-title h3 {
+            font-size: 20px;
+            line-height: 1.3;
+            margin-bottom: 6px;
+        }
+
+        .mini-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .arrow {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            z-index: 1;
+        }
+
+        .batch-details {
+            display: grid;
+            gap: 9px;
+        }
+
+        .detail-row {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 10px;
+        }
+
+        .detail-row span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .detail-row strong {
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .badge-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .badge {
+            display: inline-flex;
+            padding: 7px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+        }
+
+        .badge-manual {
+            background: var(--warning-soft);
+            color: var(--warning-text);
+            border-color: #fde68a;
+        }
+
+        .badge-view {
+            background: var(--success-soft);
+            color: var(--success-text);
+            border-color: #bbf7d0;
         }
 
         .btn {
             border: none;
             background: var(--primary);
             color: white;
-            padding: 10px 14px;
-            border-radius: 9px;
-            font-weight: 700;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-weight: 900;
             font-size: 14px;
             cursor: pointer;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 40px;
+            min-height: 42px;
+            transition: 0.2s ease;
         }
 
         .btn:hover {
             background: var(--primary-dark);
+            transform: translateY(-1px);
         }
 
         .btn-soft {
@@ -90,123 +347,89 @@
             background: #f8fafc;
         }
 
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 22px;
-        }
-
-        .section-header {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            align-items: center;
-            margin-bottom: 16px;
-            flex-wrap: wrap;
-        }
-
-        .section-header h2 {
-            font-size: 21px;
-            margin-bottom: 4px;
-        }
-
-        .section-header p {
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .batch-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 14px;
-        }
-
-        .batch-card {
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px;
-            background: #ffffff;
-            text-decoration: none;
-            color: var(--text);
-            transition: 0.2s ease;
-            display: block;
-        }
-
-        .batch-card:hover {
-            border-color: var(--primary);
-            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
-            transform: translateY(-2px);
-        }
-
-        .batch-card h3 {
-            font-size: 19px;
-            margin-bottom: 8px;
-        }
-
-        .meta {
-            color: var(--muted);
-            font-size: 14px;
-            margin-bottom: 5px;
-        }
-
-        .badge-row {
-            margin-top: 12px;
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .badge {
-            display: inline-flex;
-            padding: 7px 10px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 700;
-            background: #eff6ff;
-            color: var(--primary);
-        }
-
-        .badge-manual {
-            background: var(--warning-bg);
-            color: var(--warning-text);
-        }
-
         .empty {
             text-align: center;
             color: var(--muted);
-            padding: 24px;
-            border: 1px dashed var(--border);
-            border-radius: 14px;
-            background: #ffffff;
+            padding: 34px 20px;
+            border: 1px dashed #cbd5e1;
+            border-radius: 18px;
+            background: #f8fafc;
+            font-weight: 800;
         }
 
-        .actions {
-            margin-top: 18px;
+        .bottom-actions {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
         }
 
-        @media (max-width: 768px) {
+        @media (max-width: 980px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-card {
+                position: static;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 780px) {
             body {
                 padding: 12px;
             }
 
-            .topbar,
-            .card {
-                padding: 18px;
-            }
-
-            .topbar h1 {
-                font-size: 24px;
-            }
-
-            .batch-grid {
+            .batch-grid,
+            .stats-grid {
                 grid-template-columns: 1fr;
             }
 
-            .actions {
+            .section-head {
+                grid-template-columns: 1fr;
+            }
+
+            .count-pill {
+                width: fit-content;
+            }
+
+            .profile-card,
+            .main-card,
+            .stat-card,
+            .batch-card {
+                border-radius: 16px;
+            }
+
+            .main-card,
+            .profile-card {
+                padding: 18px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .avatar {
+                width: 64px;
+                height: 64px;
+                border-radius: 18px;
+                font-size: 24px;
+            }
+
+            .profile-card h1 {
+                font-size: 22px;
+            }
+
+            .batch-top {
+                grid-template-columns: 1fr;
+            }
+
+            .arrow {
+                display: none;
+            }
+
+            .side-actions,
+            .bottom-actions {
                 display: grid;
                 grid-template-columns: 1fr;
             }
@@ -222,82 +445,165 @@
 
 <div class="page">
 
-    <section class="topbar">
-        <div>
+    <div class="dashboard-grid">
+
+        <aside class="profile-card">
+            <div class="avatar">
+                {{ request.user.full_name|first|upper }}
+            </div>
+
             <h1>Student Dashboard</h1>
-            <p>Welcome, {{ request.user.full_name }}</p>
-            <p><strong>Email:</strong> {{ request.user.email }}</p>
-        </div>
-    
-        <div class="top-actions">
-            <a href="{% url 'edit_student_profile' %}" class="btn">Edit Profile</a>
-            <a href="/signout/" class="btn btn-soft">Sign Out</a>
-        </div>
-    </section>
 
-    <section class="card">
-        <div class="section-header">
-            <div>
-                <h2>My Registered Batches</h2>
-                <p>Click a batch to view your date-wise attendance.</p>
+            <p>
+                Welcome, {{ request.user.full_name }}. View your registered batches and attendance records.
+            </p>
+
+            <div class="profile-meta">
+                <div class="meta-box">
+                    <span>Student Name</span>
+                    <strong>{{ request.user.full_name }}</strong>
+                </div>
+
+                <div class="meta-box">
+                    <span>Email Address</span>
+                    <strong>{{ request.user.email }}</strong>
+                </div>
             </div>
-        </div>
 
-        {% if batch_students %}
-            <div class="batch-grid">
-                {% for item in batch_students %}
-                    <a href="{% url 'student_batch_attendance' item.batch.id %}" class="batch-card">
-                        <h3>{{ item.batch.name }}</h3>
+            <div class="side-actions">
+                <a href="{% url 'edit_student_profile' %}" class="btn">
+                    Edit Profile
+                </a>
 
-                        {% if item.batch.course %}
-                            <p class="meta"><strong>Course:</strong> {{ item.batch.course.name }}</p>
+                <a href="/signout/" class="btn btn-soft">
+                    Sign Out
+                </a>
+            </div>
+        </aside>
 
-                            {% if item.batch.course.course_type %}
-                                <p class="meta"><strong>Course Type:</strong> {{ item.batch.course.course_type.name }}</p>
-                            {% endif %}
-                        {% endif %}
+        <main class="content-grid">
 
-                        {% if item.batch.assigned_teacher %}
-                            <p class="meta">
-                                <strong>Teacher:</strong> {{ item.batch.assigned_teacher.user.full_name }}
-                            </p>
-                        {% endif %}
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <span>Registered Batches</span>
+                    <h2>{{ batch_students|length }}</h2>
+                </div>
 
-                        <p class="meta">
-                            <strong>Registered At:</strong> {{ item.created_at|date:"d-m-Y h:i A" }}
-                        </p>
+                <div class="stat-card">
+                    <span>Attendance</span>
+                    <h2>View</h2>
+                </div>
 
-                        <div class="badge-row">
-                            {% if item.registration_link %}
-                                <span class="badge">Public Link Registration</span>
-                            {% else %}
-                                <span class="badge badge-manual">Manual Registration</span>
-                            {% endif %}
+                <div class="stat-card">
+                    <span>Status</span>
+                    <h2>Active</h2>
+                </div>
+            </section>
 
-                            <span class="badge">View Attendance</span>
-                        </div>
+            <section class="main-card">
+                <div class="section-head">
+                    <div>
+                        <h2>My Registered Batches</h2>
+                        <p>Choose a batch to view your month-wise and date-wise attendance.</p>
+                    </div>
 
-                        {% for attendance in item.attendance_set.all %}
-                            <p class="meta">
-                                <strong>Attendance Taken At:</strong> {{ attendance.created_at|date:"d-m-Y h:i A" }}
-                            </p>
+                    <span class="count-pill">
+                        {{ batch_students|length }} Batch{% if batch_students|length > 1 %}es{% endif %}
+                    </span>
+                </div>
+
+                {% if batch_students %}
+                    <div class="batch-grid">
+                        {% for item in batch_students %}
+                            <a href="{% url 'student_batch_attendance' item.batch.id %}" class="batch-card">
+
+                                <div class="batch-top">
+                                    <div class="batch-title">
+                                        <h3>{{ item.batch.name }}</h3>
+                                        <span class="mini-label">Click to view attendance</span>
+                                    </div>
+
+                                    <span class="arrow">→</span>
+                                </div>
+
+                                <div class="batch-details">
+                                    {% if item.batch.course %}
+                                        <div class="detail-row">
+                                            <span>Course</span>
+                                            <strong>{{ item.batch.course.name }}</strong>
+                                        </div>
+
+                                        {% if item.batch.course.course_type %}
+                                            <div class="detail-row">
+                                                <span>Course Type</span>
+                                                <strong>{{ item.batch.course.course_type.name }}</strong>
+                                            </div>
+                                        {% endif %}
+                                    {% else %}
+                                        <div class="detail-row">
+                                            <span>Course</span>
+                                            <strong>Not assigned</strong>
+                                        </div>
+                                    {% endif %}
+
+                                    {% if item.batch.assigned_teacher %}
+                                        <div class="detail-row">
+                                            <span>Assigned Teacher</span>
+                                            <strong>{{ item.batch.assigned_teacher.user.full_name }}</strong>
+                                        </div>
+                                    {% else %}
+                                        <div class="detail-row">
+                                            <span>Assigned Teacher</span>
+                                            <strong>Not assigned</strong>
+                                        </div>
+                                    {% endif %}
+
+                                    <div class="detail-row">
+                                        <span>Registered At</span>
+                                        <strong>{{ item.created_at|date:"d-m-Y h:i A" }}</strong>
+                                    </div>
+                                </div>
+
+                                <div class="badge-row">
+                                    {% if item.registration_link %}
+                                        <span class="badge">
+                                            Public Link
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-manual">
+                                            Manual Entry
+                                        </span>
+                                    {% endif %}
+
+                                    <span class="badge badge-view">
+                                        View Attendance
+                                    </span>
+                                </div>
+
+                            </a>
                         {% endfor %}
-                    </a>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="empty">
-                You are not registered in any approved batch.
-            </div>
-        {% endif %}
-    </section>
+                    </div>
+                {% else %}
+                    <div class="empty">
+                        You are not registered in any approved batch.
+                    </div>
+                {% endif %}
+            </section>
 
-    <div class="actions">
-        {% if request.user.role == "admin" %}
-            <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">Back to Admin Dashboard</a>
-        {% elif request.user.role == "teacher" %}
-            <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">Back to Teacher Dashboard</a>
-        {% endif %}
+            <div class="bottom-actions">
+                {% if request.user.role == "admin" %}
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">
+                        Back
+                    </a>
+                {% elif request.user.role == "teacher" %}
+                    <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">
+                        Back
+                    </a>
+                {% endif %}
+            </div>
+
+        </main>
+
     </div>
 
 </div>
