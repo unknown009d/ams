@@ -202,6 +202,12 @@
             flex-shrink: 0;
         }
 
+        .nf-disable {
+            @media only screen and (max-width: 900px) {
+                display: none;
+            }
+        }
+
         .notification-count {
             position: absolute;
             top: -6px;
@@ -729,7 +735,7 @@
                     <p>Welcome, {{ request.user.full_name }}</p>
                 </div>
 
-                <a href="{% url 'admin_batch_approvals' %}" class="notification-link">
+                <a href="{% url 'admin_batch_approvals' %}" class="notification-link nf-disable">
                     🔔
                     {% if summary.total_pending_batches > 0 %}
                         <span class="notification-count">{{ summary.total_pending_batches }}</span>
