@@ -150,3 +150,10 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml exec django pyth
 docker compose -f docker-compose.yml -f docker-compose.prod.yml exec django python manage.py collectstatic --noinput
 ```
 >Replace docker with podman (if in oracle system)
+
+You can also attach this to ~/.bashrc
+```bash
+deploy() {
+    ENGINE=podman SCALE="${1:-4}" ./deploy.sh
+}
+```
