@@ -8,30 +8,34 @@ from courses.models import Course
 
 
 class Batch(models.Model):
-    course = models.ForeignKey(
-        Course,
-        on_delete=models.PROTECT,
-        related_name="batches"
-    )
-
     name = models.CharField(max_length=150, unique=True)
 
+    course = models.ForeignKey(
+        "courses.Course",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+
     assigned_teacher = models.ForeignKey(
-        TeacherProfile,
+        "teachers.TeacherProfile",
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="batches"
     )
 
+    is_approved = models.BooleanField(default=False)
+
+    is_closed = models.BooleanField(default=False)
+    ended_at = models.DateTimeField(null=True, blank=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    class Meta:
-        ordering = ["-created_at"]
-
     def __str__(self):
         return self.name
+
 
 class BatchRegistrationLink(models.Model):
     batch = models.ForeignKey(
@@ -39,16 +43,23 @@ class BatchRegistrationLink(models.Model):
         on_delete=models.CASCADE,
         related_name="registration_links"
     )
+
     token = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,
         blank=True
     )
+
     is_active = models.BooleanField(default=True)
+
     created_at = models.DateTimeField(auto_now_add=True)
     deactivated_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
 
     def __str__(self):
         return f"{self.batch.name} - {self.token}"
@@ -74,7 +85,9 @@ class BatchStudent(models.Model):
         blank=True
     )
 
-    created_at = models.DateTimeField(auto_now_add=True, null=True, blank=True)
+    is_approved = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         unique_together = ("batch", "student")

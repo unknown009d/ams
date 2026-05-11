@@ -5,7 +5,7 @@
 @plugin "daisyui";
 
 @plugin "daisyui" {
-    themes: light --default, dark --prefersdark, nord, cupcake;
+  themes: light --default, dark --prefersdark, nord, cupcake;
 }
 
 @plugin "daisyui/theme" {

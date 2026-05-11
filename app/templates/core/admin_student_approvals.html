@@ -1,0 +1,601 @@
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Approvals</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --bg: #f3f6fb;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --warning-bg: #fef3c7;
+            --warning-text: #92400e;
+            --danger: #dc2626;
+            --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+            --radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at top left, rgba(37, 99, 235, 0.14), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(79, 70, 229, 0.10), transparent 30%),
+                var(--bg);
+            color: var(--text);
+            padding: 24px;
+        }
+
+        .page {
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 900;
+            margin-bottom: 18px;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .header,
+        .filter-card,
+        .section {
+            background: rgba(255,255,255,0.96);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .header {
+            padding: 26px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+            letter-spacing: -0.7px;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .messages {
+            margin-bottom: 18px;
+        }
+
+        .message {
+            background: #ecfdf5;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .filter-card {
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 1fr 260px auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 900;
+            margin-bottom: 7px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+            background: #f9fafb;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            background: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .btn,
+        button {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 11px 14px;
+            border-radius: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            white-space: nowrap;
+        }
+
+        .btn:hover,
+        button:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-soft {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+        }
+
+        .btn-soft:hover {
+            background: #dbeafe;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .section {
+            overflow: hidden;
+        }
+
+        .section-head {
+            padding: 20px 22px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-head h2 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .section-head p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1250px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #374151;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 900;
+            padding: 13px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        tbody tr:hover td {
+            background: #f9fafb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .badge-warning {
+            background: var(--warning-bg);
+            color: var(--warning-text);
+        }
+
+        .badge-success {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .link-form {
+            display: flex;
+            gap: 8px;
+            min-width: 360px;
+        }
+
+        .link-form select {
+            min-width: 230px;
+        }
+
+        .student-batches {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            min-width: 220px;
+        }
+
+        .student-batches span {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 6px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+            width: fit-content;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 30px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+            body {
+                padding: 14px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+
+            .tabs {
+                display: grid;
+                grid-template-columns: 1fr;
+            }
+
+            .tab-btn,
+            .btn,
+            button {
+                width: 100%;
+                text-align: center;
+            }
+
+            .link-form {
+                flex-direction: column;
+                min-width: 260px;
+            }
+
+            .link-form select {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <a href="{% url 'admin_dashboard' %}" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg> Back to Teachers
+ Back to Admin Dashboard
+    </a>
+
+    <section class="header">
+        <h1>Student Approvals</h1>
+        <p>Approve student registration requests, search students, edit profiles and link students with approved batches.</p>
+    </section>
+
+    {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <section class="filter-card">
+        <form method="get" class="filter-form">
+            <div>
+                <label>Search Student</label>
+                <input
+                    type="text"
+                    name="search"
+                    value="{{ search }}"
+                    placeholder="Search by student name, email, roll number, phone or batch name"
+                >
+            </div>
+
+            <div>
+                <label>Filter by Batch</label>
+                <select name="batch">
+                    <option value="">All Approved Batches</option>
+                    {% for batch in approved_batches %}
+                        <option value="{{ batch.id }}"
+                            {% if selected_batch_id == batch.id|stringformat:"s" %}selected{% endif %}
+                        >
+                            {{ batch.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button type="submit">Search / Filter</button>
+
+            <a href="{% url 'admin_student_approvals' %}" class="btn btn-soft">
+                Reset
+            </a>
+        </form>
+    </section>
+
+    <div class="tabs">
+        <button type="button" class="tab-btn active" onclick="openTab('pending-tab', this)">
+            Pending Student Requests
+        </button>
+
+        <button type="button" class="tab-btn" onclick="openTab('all-students-tab', this)">
+            All Students
+        </button>
+    </div>
+
+    <section id="pending-tab" class="tab-panel active">
+        <div class="section">
+            <div class="section-head">
+                <h2>Pending Student Requests</h2>
+                <p>Only pending requests against approved batches are shown here.</p>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Batch</th>
+                        <th>Course Type</th>
+                        <th>Course Name</th>
+                        <th>Assigned Teacher</th>
+                        <th>Requested At</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for approval in pending_students %}
+                        <tr>
+                            <td>{{ approval.student.user.full_name }}</td>
+                            <td>{{ approval.student.user.email }}</td>
+                            <td>{{ approval.batch.name }}</td>
+
+                            <td>
+                                {% if approval.batch.course %}
+                                    {{ approval.batch.course.course_type.name }}
+                                {% else %}
+                                    No Course
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if approval.batch.course %}
+                                    {{ approval.batch.course.name }}
+                                {% else %}
+                                    No Course
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if approval.batch.assigned_teacher %}
+                                    {{ approval.batch.assigned_teacher.user.full_name }}
+                                {% else %}
+                                    Not Assigned
+                                {% endif %}
+                            </td>
+
+                            <td>{{ approval.created_at|date:"d-m-Y h:i A" }}</td>
+
+                            <td>
+                                <span class="badge badge-warning">Pending</span>
+                            </td>
+
+                            <td>
+                                <div class="actions">
+                                    <form method="post" action="{% url 'approve_student_registration' approval.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit">Approve</button>
+                                    </form>
+
+                                    <form method="post" action="{% url 'reject_student_registration' approval.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-danger">Reject</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="9" class="empty">
+                                No pending student registration requests found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="all-students-tab" class="tab-panel">
+        <div class="section">
+            <div class="section-head">
+                <h2>All Students</h2>
+                <p>View student details, enrolled batches/courses and link students with approved batches.</p>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Email</th>
+                        <th>Roll Number</th>
+                        <th>Phone</th>
+                        <th>Enrolled Batches / Courses</th>
+                        <th>Action</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for student in all_students %}
+                        <tr>
+                            <td>{{ student.user.full_name }}</td>
+                            <td>{{ student.user.email }}</td>
+                            <td>{{ student.roll_number }}</td>
+                            <td>{{ student.phone_number }}</td>
+
+                            <td>
+                                <div class="student-batches">
+                                    {% for batch_student in student_batch_map|get_item:student.id %}
+                                        <span>
+                                            {{ batch_student.batch.name }}
+                                            {% if batch_student.batch.course %}
+                                                — {{ batch_student.batch.course.name }}
+                                            {% endif %}
+                                        </span>
+                                    {% empty %}
+                                        <span>No Batch Linked</span>
+                                    {% endfor %}
+                                </div>
+                            </td>
+
+                            <td>
+                           <a href="{% url 'edit_student_profile_admin' student.id %}?next={{ request.get_full_path|urlencode }}" class="btn btn-soft">
+                                Edit
+                            </a>
+                            </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="empty">
+                                No students found.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    function openTab(tabId, button) {
+        const panels = document.querySelectorAll(".tab-panel");
+        const buttons = document.querySelectorAll(".tab-btn");
+
+        panels.forEach(function(panel) {
+            panel.classList.remove("active");
+        });
+
+        buttons.forEach(function(btn) {
+            btn.classList.remove("active");
+        });
+
+        document.getElementById(tabId).classList.add("active");
+        button.classList.add("active");
+    }
+</script>
+
+</body>
+</html>

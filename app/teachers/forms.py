@@ -1,4 +1,5 @@
 from django import forms
+from .models import TeacherProfile
 
 
 class TeacherCreateForm(forms.Form):
@@ -18,3 +19,33 @@ class TeacherCreateForm(forms.Form):
             raise forms.ValidationError("Passwords do not match.")
 
         return cleaned_data
+
+
+class TeacherProfileUpdateForm(forms.ModelForm):
+    full_name = forms.CharField(max_length=150, required=True)
+
+    class Meta:
+        model = TeacherProfile
+        exclude = ["user", "created_at", "updated_at"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.instance and self.instance.user:
+            self.fields["full_name"].initial = self.instance.user.full_name
+
+        for field in self.fields.values():
+            field.widget.attrs.update({
+                "class": "form-control",
+            })
+
+    def save(self, commit=True):
+        teacher = super().save(commit=False)
+
+        teacher.user.full_name = self.cleaned_data["full_name"]
+
+        if commit:
+            teacher.user.save()
+            teacher.save()
+
+        return teacher

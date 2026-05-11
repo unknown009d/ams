@@ -14,4 +14,20 @@ urlpatterns = [
     path("manual-add/<int:batch_id>/", views.manual_add_student_to_batch, name="manual_add_student_to_batch"),
 
     path("batch/<int:batch_id>/students/", views.batch_student_list, name="batch_student_list"),
+        path(
+        "batch/<int:batch_id>/edit/",
+        views.edit_batch,
+        name="edit_batch"
+    ),
+    path(
+        "batch/<int:batch_id>/student/<int:student_id>/edit/",
+        views.edit_batch_student,
+        name="edit_batch_student"
+    ),
+
+    path(
+        "batch/<int:batch_id>/end/",
+        views.end_batch,
+        name="end_batch"
+    ),
 ]

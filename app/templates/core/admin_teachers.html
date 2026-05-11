@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teachers</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+            --soft-primary: #eff6ff;
+            --success-bg: #dcfce7;
+            --success-text: #166534;
+            --warning-bg: #fff7ed;
+            --warning-text: #9a3412;
+            --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background:
+                radial-gradient(circle at top left, #dbeafe 0, transparent 32%),
+                radial-gradient(circle at bottom right, #e0e7ff 0, transparent 28%),
+                var(--bg);
+            color: var(--text);
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        .page {
+            max-width: 1250px;
+            margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(12px);
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .count-badge {
+            background: var(--soft-primary);
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            border-radius: 999px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .search-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-icon {
+            position: absolute;
+            top: 50%;
+            left: 15px;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .search-box {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px 14px 42px;
+            font-size: 15px;
+            outline: none;
+            color: var(--text);
+            background: #f9fafb;
+        }
+
+        .search-box:focus {
+            border-color: var(--primary);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+        }
+
+        .teacher-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .teacher-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow);
+            display: grid;
+            grid-template-columns: 1.25fr 1.7fr auto;
+            gap: 18px;
+            align-items: center;
+            transition: 0.2s ease;
+        }
+
+        .teacher-card:hover {
+            transform: translateY(-2px);
+            border-color: #bfdbfe;
+        }
+
+        .teacher-profile {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 22px;
+            flex-shrink: 0;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+        }
+
+        .teacher-name {
+            min-width: 0;
+        }
+
+        .teacher-name h2 {
+            font-size: 19px;
+            line-height: 1.3;
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .teacher-name p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .teacher-details {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .detail-box {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            min-width: 0;
+        }
+
+        .detail-label {
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .detail-value {
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 800;
+            word-break: break-word;
+        }
+
+        .batch-badge {
+            display: inline-flex;
+            width: fit-content;
+            background: var(--success-bg);
+            color: var(--success-text);
+            padding: 7px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .missing {
+            color: var(--warning-text);
+            background: var(--warning-bg);
+            padding: 5px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+            display: inline-flex;
+            width: fit-content;
+        }
+
+        .action-area {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            text-decoration: none;
+            background: var(--primary);
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-weight: 900;
+            font-size: 14px;
+            white-space: nowrap;
+            border: none;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .empty {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 34px;
+            color: var(--muted);
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 1080px) {
+            .teacher-card {
+                grid-template-columns: 1fr;
+                align-items: stretch;
+            }
+
+            .teacher-details {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .action-area {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 14px;
+            }
+
+            .header {
+                padding: 18px;
+                border-radius: 16px;
+            }
+
+            .header-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
+
+            .count-badge {
+                width: 100%;
+                text-align: center;
+            }
+
+            .teacher-card {
+                padding: 16px;
+                gap: 14px;
+                border-radius: 16px;
+            }
+
+            .teacher-details {
+                grid-template-columns: 1fr;
+            }
+
+            .teacher-profile {
+                align-items: flex-start;
+            }
+
+            .avatar {
+                width: 50px;
+                height: 50px;
+                border-radius: 15px;
+                font-size: 20px;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 430px) {
+            body {
+                padding: 10px;
+            }
+
+            .teacher-profile {
+                flex-direction: column;
+            }
+
+            .avatar {
+                width: 48px;
+                height: 48px;
+            }
+
+            .teacher-name h2 {
+                font-size: 18px;
+            }
+
+            .search-box {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+
+    <a href="{% url 'admin_dashboard' %}" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg> Back to Admin Dashboard
+    </a>
+
+    <section class="header">
+        <div class="header-row">
+            <div>
+                <h1>Teachers</h1>
+                <p>Search and manage teacher profiles by name, email, employee code, department, or assigned batch count.</p>
+            </div>
+
+            <div class="count-badge" id="teacherCount">
+                {{ teachers|length }} Teacher{{ teachers|length|pluralize }}
+            </div>
+        </div>
+
+        <div class="search-wrap">
+            
+            <input
+                type="text"
+                id="teacherSearch"
+                class="search-box"
+                placeholder="Search by name, email, employee code, department..."
+                autocomplete="off"
+            >
+        </div>
+    </section>
+
+    <section class="teacher-list" id="teacherList">
+        {% for teacher in teachers %}
+            <div
+                class="teacher-card"
+                data-search="
+                    {{ teacher.user.full_name|default:'' }}
+                    {{ teacher.user.email|default:'' }}
+                    {{ teacher.employee_id|default:'' }}
+                    {{ teacher.department|default:'' }}
+                    {{ teacher.batches.all|length }}
+                "
+            >
+
+                <div class="teacher-profile">
+                    <div class="avatar">
+                        {% if teacher.user.full_name %}
+                            {{ teacher.user.full_name|slice:":1"|upper }}
+                        {% else %}
+                            T
+                        {% endif %}
+                    </div>
+
+                    <div class="teacher-name">
+                        <h2>
+                            {% if teacher.user.full_name %}
+                                {{ teacher.user.full_name }}
+                            {% else %}
+                                Name not added
+                            {% endif %}
+                        </h2>
+                        <p>{{ teacher.user.email }}</p>
+                    </div>
+                </div>
+
+                <div class="teacher-details">
+                    <div class="detail-box">
+                        <div class="detail-label">Employee Code</div>
+                        <div class="detail-value">
+                            {% if teacher.employee_id %}
+                                {{ teacher.employee_id }}
+                            {% else %}
+                                <span class="missing">Not added</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="detail-box">
+                        <div class="detail-label">Department</div>
+                        <div class="detail-value">
+                            {% if teacher.department %}
+                                {{ teacher.department }}
+                            {% else %}
+                                <span class="missing">Not added</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="detail-box">
+                        <div class="detail-label">Assigned Batches</div>
+                        <div class="detail-value">
+                            <span class="batch-badge">
+                                {{ teacher.batches.all|length }} Batch{{ teacher.batches.all|length|pluralize:"es" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-area">
+                    <a href="{% url 'admin_teacher_detail' teacher.id %}" class="btn">
+                        Edit Details
+                    </a>
+                </div>
+
+            </div>
+        {% empty %}
+            <div class="empty">
+                No teachers found.
+            </div>
+        {% endfor %}
+
+        <div class="empty hidden" id="noSearchResult">
+            No matching teacher found.
+        </div>
+    </section>
+
+</div>
+
+<script>
+    const searchInput = document.getElementById("teacherSearch");
+    const teacherCards = document.querySelectorAll(".teacher-card");
+    const noSearchResult = document.getElementById("noSearchResult");
+    const teacherCount = document.getElementById("teacherCount");
+
+    searchInput.addEventListener("input", function () {
+        const searchValue = this.value.toLowerCase().trim();
+        let visibleCount = 0;
+
+        teacherCards.forEach(function (card) {
+            const searchableText = card.dataset.search.toLowerCase();
+
+            if (searchableText.includes(searchValue)) {
+                card.classList.remove("hidden");
+                visibleCount++;
+            } else {
+                card.classList.add("hidden");
+            }
+        });
+
+        if (visibleCount === 0 && teacherCards.length > 0) {
+            noSearchResult.classList.remove("hidden");
+        } else {
+            noSearchResult.classList.add("hidden");
+        }
+
+        teacherCount.textContent = visibleCount + " Teacher" + (visibleCount === 1 ? "" : "s");
+    });
+</script>
+
+</body>
+</html>

@@ -1,8 +1,198 @@
 from django.urls import path
-from .views import admin_dashboard, teacher_dashboard, student_dashboard
+from . import views
 
 urlpatterns = [
-    path("admin-dashboard/", admin_dashboard, name="admin_dashboard"),
-    path("teacher-dashboard/", teacher_dashboard, name="teacher_dashboard"),
-    path("student-dashboard/", student_dashboard, name="student_dashboard"),
+
+    # Landing page
+    path(
+        "",
+        views.index,
+        name="index"
+    ),
+
+    # =========================
+    # DASHBOARDS
+    # =========================
+    path(
+        "admin-dashboard/",
+        views.admin_dashboard,
+        name="admin_dashboard"
+    ),
+
+    path(
+        "teacher-dashboard/",
+        views.teacher_dashboard,
+        name="teacher_dashboard"
+    ),
+
+    path(
+        "student-dashboard/",
+        views.student_dashboard,
+        name="student_dashboard"
+    ),
+
+    # =========================
+    # STUDENT MANAGEMENT BY ADMIN
+    # =========================
+    path(
+        "student-management/student/<int:student_id>/edit/",
+        views.edit_student_profile_admin,
+        name="edit_student_profile_admin"
+    ),
+
+    path(
+        "student-management/student/<int:student_id>/batch/<int:batch_student_id>/remove/",
+        views.remove_student_from_batch_admin,
+        name="remove_student_from_batch_admin"
+    ),
+
+    path(
+        "student/<int:student_id>/link-batch/",
+        views.admin_link_student_batch,
+        name="admin_link_student_batch"
+    ),
+
+    # =========================
+    # STUDENT PROFILE
+    # =========================
+    path(
+        "student-dashboard/profile/edit/",
+        views.edit_student_profile,
+        name="edit_student_profile"
+    ),
+
+    # =========================
+    # STUDENT APPROVALS
+    # =========================
+    path(
+        "student-approvals/",
+        views.admin_student_approvals,
+        name="admin_student_approvals"
+    ),
+
+    # =========================
+    # STUDENT ATTENDANCE
+    # =========================
+    path(
+        "student-dashboard/batch/<int:batch_id>/attendance/",
+        views.student_batch_attendance,
+        name="student_batch_attendance"
+    ),
+
+    # =========================
+    # APPROVED BATCHES
+    # =========================
+    path(
+        "approved-batches/",
+        views.admin_approved_batches,
+        name="admin_approved_batches"
+    ),
+
+    # =========================
+    # BATCH APPROVALS
+    # =========================
+    path(
+        "batch-approvals/",
+        views.admin_batch_approvals,
+        name="admin_batch_approvals"
+    ),
+
+    path(
+        "batch/<int:batch_id>/approve/",
+        views.approve_batch,
+        name="approve_batch"
+    ),
+
+    path(
+        "batch/<int:batch_id>/reject/",
+        views.reject_batch,
+        name="reject_batch"
+    ),
+
+    # =========================
+    # STUDENT REGISTRATION APPROVALS
+    # =========================
+    path(
+        "student-registration/<int:batch_student_id>/approve/",
+        views.approve_student_registration,
+        name="approve_student_registration"
+    ),
+
+    path(
+        "student-registration/<int:batch_student_id>/reject/",
+        views.reject_student_registration,
+        name="reject_student_registration"
+    ),
+
+    # =========================
+    # ATTENDANCE
+    # =========================
+    path(
+        "batch/<int:batch_id>/take-attendance/",
+        views.take_attendance_for_today,
+        name="take_attendance_for_today"
+    ),
+
+    # =========================
+    # CLASS SESSIONS
+    # =========================
+    path(
+        "batch/<int:batch_id>/sessions/",
+        views.batch_sessions,
+        name="batch_sessions"
+    ),
+
+    path(
+        "batch/<int:batch_id>/sessions/create/",
+        views.create_class_session,
+        name="create_class_session"
+    ),
+
+    path(
+        "session/<int:session_id>/attendance/",
+        views.take_attendance_session,
+        name="take_attendance_session"
+    ),
+
+    path(
+        "session/<int:session_id>/delete/",
+        views.delete_class_session,
+        name="delete_class_session"
+    ),
+
+    # =========================
+    # TEACHERS
+    # =========================
+    path(
+        "admin-teachers/",
+        views.admin_teachers,
+        name="admin_teachers"
+    ),
+
+    path(
+        "admin-teachers/<int:teacher_id>/",
+        views.admin_teacher_detail,
+        name="admin_teacher_detail"
+    ),
+    path(
+    "batch/<int:batch_id>/archive/",
+        views.archive_batch,
+        name="archive_batch"
+    ),
+    
+    path(
+        "archived-batches/",
+        views.archived_batches,
+        name="archived_batches"
+    ),
+    path(
+        "teacher/approved-batches/",
+        views.teacher_approved_batches,
+        name="teacher_approved_batches"
+    ),
+    path(
+        "batch/<int:batch_id>/students/forms/download/",
+        views.download_batch_student_forms,
+        name="download_batch_student_forms"
+    ),
 ]

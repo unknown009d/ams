@@ -1,0 +1,45 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'output.css' %}">
+    <title>{% block title %}AMS{% endblock %}| NILEIT Agartala</title>
+</head>
+
+<body>
+    <header>{% block header %}{% endblock %}</header>
+    <main>{% block content %}{% endblock %}</main>
+    <footer>{% block footer %}{% endblock %}</footer>
+    <script>
+        const shareCurrentPage = () => {
+            const url = window.location.href;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: document.title,
+                    url: url
+                }).catch(console.error);
+            } else {
+                // fallback: copy to clipboard
+                navigator.clipboard.writeText(url)
+                    .then(() => alert('Link copied!'))
+                    .catch(() => alert('Copy failed'));
+            }
+        }
+        const scrollCarousel = (direction) => {
+            const carousel = document.querySelector('.carousel');
+            const scrollAmount = carousel.offsetWidth; // one screen
+
+            carousel.scrollBy({
+                left: direction * scrollAmount,
+                behavior: 'smooth'
+            });
+        }
+    </script>
+</body>
+
+</html>
