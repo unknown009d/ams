@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td, th {
+            border: 1px solid #000;
+            padding: 5px;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<table>
+    <tr>
+        <td colspan="4" class="center">
+            <div class="title">ADMISSION FORM</div>
+            <strong>NIELIT Agartala</strong>
+        </td>
+    </tr>
+
+    <tr>
+        <td><strong>Batch</strong></td>
+        <td>{{ batch.name }}</td>
+        <td><strong>Course</strong></td>
+        <td>{{ batch.course.name }}</td>
+    </tr>
+
+    <tr>
+        <td><strong>Full Name</strong></td>
+        <td colspan="3">{{ edit_user.full_name }}</td>
+    </tr>
+
+    <tr>
+        <td><strong>Email</strong></td>
+        <td colspan="3">{{ edit_user.email }}</td>
+    </tr>
+
+    <tr>
+        <td><strong>Phone</strong></td>
+        <td>{{ student_profile.phone_number }}</td>
+        <td><strong>Roll Number</strong></td>
+        <td>{{ student_profile.roll_number }}</td>
+    </tr>
+
+    <tr>
+        <td><strong>Aadhaar No.</strong></td>
+        <td>{{ student_profile.aadhar_no }}</td>
+        <td><strong>Registration Type</strong></td>
+        <td>
+            {% if batch_student.registration_link %}
+                Public Link
+            {% else %}
+                Manual
+            {% endif %}
+        </td>
+    </tr>
+
+    <tr>
+        <td><strong>Address</strong></td>
+        <td colspan="3">{{ student_profile.address }}</td>
+    </tr>
+</table>
+
+</body>
+</html>
