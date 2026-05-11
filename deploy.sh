@@ -1,7 +1,14 @@
 #!/bin/bash
 set -e
 
-APP_DIR="/home/druba/projects/ams"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
+
+if [ ! -d ".git" ]; then
+    echo "Error: $SCRIPT_DIR is not a git repository"
+    exit 1
+fi
+
 SCALE="${SCALE:-4}"
 
 # Default = docker compose
@@ -13,8 +20,6 @@ if [ "$ENGINE" = "podman" ]; then
 else
     COMPOSE="docker compose"
 fi
-
-cd "$APP_DIR"
 
 echo "Using container engine: $ENGINE"
 
