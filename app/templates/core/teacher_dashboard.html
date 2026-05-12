@@ -466,7 +466,8 @@
             background: #1f2937;
         }
 
-        .qr-modal {
+        .qr-modal,
+        .action-modal {
             display: none;
             position: fixed;
             inset: 0;
@@ -477,19 +478,42 @@
             padding: 20px;
         }
 
-        .qr-modal.show {
+        .action-modal {
+            z-index: 4000;
+        }
+
+        .qr-modal.show,
+        .action-modal.show {
             display: flex;
         }
 
-        .qr-modal-box {
+        .qr-modal-box,
+        .action-modal-box {
             position: relative;
             width: 100%;
-            max-width: 360px;
+            max-width: 380px;
             background: white;
             border-radius: 14px;
-            padding: 24px;
             text-align: center;
             box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+            overflow: hidden;
+            animation: modalPop 0.18s ease;
+        }
+
+        .qr-modal-box {
+            padding: 24px;
+        }
+
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
         .qr-modal-box h3 {
@@ -511,7 +535,8 @@
             background: white;
         }
 
-        .qr-close {
+        .qr-close,
+        .action-close {
             position: absolute;
             top: 10px;
             right: 12px;
@@ -524,10 +549,10 @@
             font-size: 22px;
             cursor: pointer;
             padding: 0;
+            line-height: 1;
         }
 
         .action-menu-wrapper {
-            position: relative;
             display: inline-block;
         }
 
@@ -549,49 +574,52 @@
             background: #f3f4f6;
         }
 
-        .action-dropdown {
-            display: none;
-            position: absolute;
-            right: 0;
-            top: 42px;
-            min-width: 230px;
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
-            z-index: 2500;
-            overflow: hidden;
+        .action-modal-header {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
         }
 
-        .action-dropdown.show {
-            display: block;
+        .action-modal-header h3 {
+            font-size: 18px;
+            margin: 0;
+            word-break: break-word;
         }
 
-        .action-dropdown a,
-        .action-dropdown button {
+        .action-modal-links a,
+        .action-modal-links button {
             display: block;
             width: 100%;
-            padding: 11px 14px;
+            padding: 14px 18px;
             color: var(--text);
             background: white;
             text-decoration: none;
-            font-size: 14px;
-            font-weight: 700;
+            font-size: 15px;
+            font-weight: 800;
             border: none;
             border-bottom: 1px solid #f1f5f9;
-            white-space: nowrap;
             text-align: left;
             border-radius: 0;
+            cursor: pointer;
         }
 
-        .action-dropdown a:hover,
-        .action-dropdown button:hover {
+        .action-modal-links a:hover,
+        .action-modal-links button:hover {
             background: #f9fafb;
             color: var(--primary);
         }
 
-        .action-dropdown .danger-link {
+        .action-modal-links .danger-link {
             color: var(--danger);
+        }
+
+        .action-modal-links .danger-link:hover {
+            background: #fef2f2;
+            color: #b91c1c;
         }
 
         .inline-form {
@@ -654,6 +682,12 @@
                 text-align: center;
             }
 
+            .three-dot-btn,
+            .qr-close,
+            .action-close {
+                width: 36px;
+            }
+
             .link-copy-box {
                 flex-direction: column;
                 min-width: 240px;
@@ -668,8 +702,12 @@
                 width: 210px;
                 height: 210px;
             }
+
+            .action-modal-box {
+                max-width: 94vw;
+            }
         }
-        
+
         .nf-disable {
             @media only screen and (max-width: 900px) {
                 display: none;
@@ -927,16 +965,32 @@
                                         ⋮
                                     </button>
 
-                                    <div id="action-menu-student-{{ approval.id }}" class="action-dropdown">
-                                        <form method="post" action="{% url 'approve_student_registration' approval.id %}" class="inline-form">
-                                            {% csrf_token %}
-                                            <button type="submit">Approve Student</button>
-                                        </form>
+                                    <div id="action-menu-student-{{ approval.id }}" class="action-modal">
+                                        <div class="action-modal-box">
+                                            <div class="action-modal-header">
+                                                <h3>{{ approval.student.user.full_name }}</h3>
 
-                                        <form method="post" action="{% url 'reject_student_registration' approval.id %}" class="inline-form">
-                                            {% csrf_token %}
-                                            <button type="submit" class="danger-link">Reject Student</button>
-                                        </form>
+                                                <button
+                                                    type="button"
+                                                    class="action-close"
+                                                    onclick="closeActionMenu('student-{{ approval.id }}')"
+                                                >
+                                                    ×
+                                                </button>
+                                            </div>
+
+                                            <div class="action-modal-links">
+                                                <form method="post" action="{% url 'approve_student_registration' approval.id %}" class="inline-form">
+                                                    {% csrf_token %}
+                                                    <button type="submit">Approve Student</button>
+                                                </form>
+
+                                                <form method="post" action="{% url 'reject_student_registration' approval.id %}" class="inline-form">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="danger-link">Reject Student</button>
+                                                </form>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </td>
@@ -951,10 +1005,10 @@
             </div>
         </section>
 
-      <section id="batches" class="section">
+        <section id="batches" class="section">
             <div class="section-title-row">
                 <h2>Assigned Approved Batches</h2>
-            
+
                 <a href="{% url 'admin_approved_batches' %}" class="btn btn-soft">
                     View All Approved Batches
                 </a>
@@ -1068,28 +1122,44 @@
                                         ⋮
                                     </button>
 
-                                    <div id="action-menu-batch-{{ batch.id }}" class="action-dropdown">
-                                        {% if not batch.active_link %}
-                                            <a href="{% url 'activate_batch' batch.id %}#batches">
-                                                Activate Public Link
-                                            </a>
-                                        {% else %}
-                                            <a href="{% url 'deactivate_batch' batch.id %}#batches" class="danger-link">
-                                                Deactivate Public Link
-                                            </a>
-                                        {% endif %}
+                                    <div id="action-menu-batch-{{ batch.id }}" class="action-modal">
+                                        <div class="action-modal-box">
+                                            <div class="action-modal-header">
+                                                <h3>{{ batch.name }}</h3>
 
-                                        <a href="{% url 'manual_register_student' batch.id %}">
-                                            Manual Registration
-                                        </a>
+                                                <button
+                                                    type="button"
+                                                    class="action-close"
+                                                    onclick="closeActionMenu('batch-{{ batch.id }}')"
+                                                >
+                                                    ×
+                                                </button>
+                                            </div>
 
-                                        <a href="{% url 'batch_student_list' batch.id %}">
-                                            View Students
-                                        </a>
+                                            <div class="action-modal-links">
+                                                {% if not batch.active_link %}
+                                                    <a href="{% url 'activate_batch' batch.id %}#batches">
+                                                        Activate Public Link
+                                                    </a>
+                                                {% else %}
+                                                    <a href="{% url 'deactivate_batch' batch.id %}#batches" class="danger-link">
+                                                        Deactivate Public Link
+                                                    </a>
+                                                {% endif %}
 
-                                        <a href="{% url 'batch_sessions' batch.id %}">
-                                            Sessions / Attendance
-                                        </a>
+                                                <a href="{% url 'manual_register_student' batch.id %}">
+                                                    Manual Registration
+                                                </a>
+
+                                                <a href="{% url 'batch_student_list' batch.id %}">
+                                                    View Students
+                                                </a>
+
+                                                <a href="{% url 'batch_sessions' batch.id %}">
+                                                    Sessions / Attendance
+                                                </a>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                                 <a title="Start Attendance" class="btn-attendance" href="{% url 'batch_sessions' batch.id %}">
@@ -1147,26 +1217,40 @@
     function toggleActionMenu(event, menuId) {
         event.stopPropagation();
 
-        document.querySelectorAll(".action-dropdown").forEach(function(menu) {
-            if (menu.id !== "action-menu-" + menuId) {
-                menu.classList.remove("show");
-            }
+        document.querySelectorAll(".action-modal").forEach(function(menu) {
+            menu.classList.remove("show");
         });
 
         const menu = document.getElementById("action-menu-" + menuId);
 
         if (menu) {
-            menu.classList.toggle("show");
+            menu.classList.add("show");
+        }
+    }
+
+    function closeActionMenu(menuId) {
+        const menu = document.getElementById("action-menu-" + menuId);
+
+        if (menu) {
+            menu.classList.remove("show");
         }
     }
 
     document.addEventListener("click", function(event) {
-        document.querySelectorAll(".action-dropdown").forEach(function(menu) {
-            menu.classList.remove("show");
-        });
-
         if (event.target.classList.contains("qr-modal")) {
             event.target.classList.remove("show");
+        }
+
+        if (event.target.classList.contains("action-modal")) {
+            event.target.classList.remove("show");
+        }
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            document.querySelectorAll(".qr-modal, .action-modal").forEach(function(modal) {
+                modal.classList.remove("show");
+            });
         }
     });
 </script>
