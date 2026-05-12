@@ -8,7 +8,7 @@
     <title>{% if page_mode == "signin" %}Sign In{% else %}Student Registration{% endif %}</title>
 
     <style>
-         :root {
+        :root {
             --primary: #4f46e5;
             --primary-dark: #4338ca;
             --success: #16a34a;
@@ -26,14 +26,14 @@
             --border: #e5e7eb;
             --white: #ffffff;
         }
-        
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: Inter, Arial, sans-serif;
         }
-        
+
         body {
             min-height: 100vh;
             background: linear-gradient(135deg, #eef2ff, #f8fafc);
@@ -43,12 +43,12 @@
             justify-content: center;
             padding: 24px;
         }
-        
+
         .page {
             width: 100%;
             max-width: 520px;
         }
-        
+
         .card {
             background: var(--white);
             border: 1px solid var(--border);
@@ -56,18 +56,18 @@
             padding: 32px;
             box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
         }
-        
+
         .header {
             text-align: center;
             margin-bottom: 26px;
         }
-        
+
         .header h1 {
             color: var(--dark);
             font-size: 30px;
             margin-bottom: 10px;
         }
-        
+
         .batch-name {
             display: inline-block;
             background: #eef2ff;
@@ -77,37 +77,38 @@
             font-size: 14px;
             font-weight: 700;
         }
-        
+
         .alert {
             padding: 13px 15px;
             border-radius: 12px;
             margin-bottom: 14px;
             font-size: 14px;
             line-height: 1.5;
+            font-weight: 700;
         }
-        
+
         .alert-error {
             background: var(--danger-bg);
             color: var(--danger);
             border: 1px solid var(--danger-border);
         }
-        
+
         .alert-success {
             background: var(--success-bg);
             color: var(--success);
             border: 1px solid var(--success-border);
         }
-        
+
         .alert-warning {
             background: var(--warning-bg);
             color: var(--warning-text);
             border: 1px solid var(--warning-border);
         }
-        
+
         .form-group {
             margin-bottom: 18px;
         }
-        
+
         label {
             display: block;
             font-size: 14px;
@@ -115,7 +116,7 @@
             color: var(--dark);
             margin-bottom: 8px;
         }
-        
+
         input {
             width: 100%;
             padding: 13px 14px;
@@ -127,23 +128,23 @@
             outline: none;
             transition: 0.2s;
         }
-        
+
         input:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
         }
-        
+
         input:disabled {
             background: #f1f5f9;
             cursor: not-allowed;
         }
-        
+
         .otp-input {
             letter-spacing: 4px;
             font-weight: 700;
             text-align: center;
         }
-        
+
         .btn {
             width: 100%;
             border: none;
@@ -155,206 +156,292 @@
             transition: 0.2s;
             text-align: center;
             margin-top: 8px;
+            text-decoration: none;
+            display: block;
         }
-        
+
         .btn-primary {
             background: var(--primary);
             color: white;
         }
-        
+
         .btn-primary:hover {
             background: var(--primary-dark);
         }
-        
+
+        .btn-link {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-link:hover {
+            background: #eef2ff;
+        }
+
         .btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
-        
-        .footer-text {
-            text-align: center;
-            color: var(--muted);
-            font-size: 13px;
-            margin-top: 18px;
-            line-height: 1.5;
-        }
-        
-        .footer-text a {
-            color: var(--primary);
-            font-weight: 700;
-            text-decoration: none;
-        }
-        
-        .footer-text a:hover {
-            text-decoration: underline;
+
+        @media (max-width: 520px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 24px 18px;
+                border-radius: 18px;
+            }
+
+            .header h1 {
+                font-size: 25px;
+            }
         }
     </style>
 </head>
 
 <body>
-    <div class="page">
-        <div class="card">
 
-            <div class="header">
-                {% if page_mode == "signin" %}
+<div class="page">
+    <div class="card">
+
+        <div class="header">
+            {% if page_mode == "signin" %}
                 <h1>Sign In</h1>
-                <div class="batch-name">Login to your account</div>
-                {% else %}
+                <div class="batch-name">Login</div>
+            {% else %}
                 <h1>Student Registration</h1>
                 <div class="batch-name">Batch: {{ batch.name }}</div>
+            {% endif %}
+        </div>
+
+        {% if manual_mode %}
+            <div class="alert alert-warning">
+                Manual registration mode is active.
+            </div>
+        {% endif %}
+
+        {% if error %}
+            <div class="alert alert-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        {% if message %}
+            <div class="alert alert-success">
+                {{ message }}
+            </div>
+        {% endif %}
+
+        {% if block_remaining_seconds %}
+            <div class="alert alert-warning">
+                This login method is temporarily blocked.
+            </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="{{ email|default:'' }}"
+                    placeholder="Enter email address"
+                    required
+                    {% if block_remaining_seconds %}disabled{% endif %}
+                >
+
+                {% if block_remaining_seconds %}
+                    <input type="hidden" name="email" value="{{ email|default:'' }}">
                 {% endif %}
             </div>
 
-            {% if manual_mode %}
-            <div class="alert alert-warning">
-                <strong>Manual registration mode:</strong> OTP is disabled for admin/assigned teacher.
-            </div>
-            {% endif %} {% if error %}
-            <div class="alert alert-error">{{ error }}</div>
-            {% endif %} {% if message %}
-            <div class="alert alert-success">{{ message }}</div>
-            {% endif %} {% if block_remaining_seconds %}
-            <div class="alert alert-warning">
-                This login method is temporarily blocked. Try again in <strong id="blockCountdown"></strong>.
-            </div>
-            {% endif %}
+            {% if page_mode == "signin" %}
 
-            <form method="post">
-                {% csrf_token %}
+                {% if login_method == "password" %}
 
-                <div class="form-group">
-                    <label for="email">Email Address</label>
-                    <input type="email" id="email" name="email" value="{{ email|default:'' }}" placeholder="Enter email address" required {% if block_remaining_seconds %}disabled{% endif %}> {% if block_remaining_seconds %}
-                    <input type="hidden" name="email" value="{{ email|default:'' }}"> {% endif %}
-                </div>
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter password"
+                            required
+                            {% if block_remaining_seconds %}disabled{% endif %}
+                        >
+                    </div>
 
-                {% if page_mode == "signin" %} {% if login_method == "password" %}
-
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Enter password" required {% if block_remaining_seconds %}disabled{% endif %}>
-                </div>
-
-                <button type="submit" name="action" value="password_login" class="btn btn-primary" {% if block_remaining_seconds %}disabled{% endif %}>
+                    <button
+                        type="submit"
+                        name="action"
+                        value="password_login"
+                        class="btn btn-primary"
+                        {% if block_remaining_seconds %}disabled{% endif %}
+                    >
                         Sign In
                     </button>
 
-                <p class="footer-text">
-                    <a href="{% url 'signin' %}">Sign in with OTP</a>
-                </p>
-
-                {% else %} {% if show_otp %}
-
-                <div class="form-group">
-                    <label for="otp">Enter OTP</label>
-                    <input type="text" id="otp" name="otp" class="otp-input" placeholder="••••••" required {% if otp_input_blocked %}disabled{% endif %}>
-                </div>
-
-                <p class="footer-text">
-                    OTP expires in <strong id="otpCountdown">02:00</strong>
-                </p>
-
-                <button type="submit" name="action" value="verify_login_otp" class="btn btn-primary" {% if otp_input_blocked %}disabled{% endif %}>
-                            Verify OTP
-                        </button>
-
-                <button type="submit" name="action" value="send_login_otp" id="resendBtn" class="btn btn-primary" disabled>
-                            Resend OTP
-                        </button>
-
-                <p class="footer-text">
-                    OTP sent {{ otp_send_count|default:1 }} / {{ max_otp_sends|default:3 }} times
-                    <br> OTP attempts {{ otp_attempt_count|default:0 }} / {{ max_otp_attempts|default:3 }}
-                </p>
+                    <a href="{% url 'signin' %}" class="btn btn-link">
+                        Sign in with OTP
+                    </a>
 
                 {% else %}
 
-                <button type="submit" name="action" value="send_login_otp" class="btn btn-primary" {% if block_remaining_seconds %}disabled{% endif %}>
-                            Send OTP
-                        </button> {% endif %}
+                    {% if show_otp %}
 
-                <p class="footer-text">
-                    <a href="{% url 'signin' %}?method=password">Sign in with password</a>
-                </p>
+                        <div class="form-group">
+                            <label for="otp">Enter OTP</label>
+                            <input
+                                type="text"
+                                id="otp"
+                                name="otp"
+                                class="otp-input"
+                                placeholder="••••••"
+                                required
+                                {% if otp_input_blocked %}disabled{% endif %}
+                            >
+                        </div>
 
-                {% endif %} {% else %} {% if manual_mode %}
-
-                <button type="submit" class="btn btn-primary">
-                        Continue
-                    </button> {% else %} {% if show_otp %}
-
-                <div class="form-group">
-                    <label for="otp">Enter OTP</label>
-                    <input type="text" id="otp" name="otp" class="otp-input" placeholder="••••••" required>
-                </div>
-
-                <button type="submit" name="action" value="verify_otp" class="btn btn-primary">
+                        <button
+                            type="submit"
+                            name="action"
+                            value="verify_login_otp"
+                            class="btn btn-primary"
+                            {% if otp_input_blocked %}disabled{% endif %}
+                        >
                             Verify OTP
-                        </button> {% else %}
+                        </button>
 
-                <button type="submit" name="action" value="send_otp" class="btn btn-primary">
+                        <button
+                            type="submit"
+                            name="action"
+                            value="send_login_otp"
+                            id="resendBtn"
+                            class="btn btn-link"
+                            disabled
+                        >
+                            Resend OTP
+                        </button>
+
+                    {% else %}
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="send_login_otp"
+                            class="btn btn-primary"
+                            {% if block_remaining_seconds %}disabled{% endif %}
+                        >
                             Send OTP
-                        </button> {% endif %} {% endif %} {% endif %}
-            </form>
+                        </button>
 
-            <p class="footer-text">
-                {% if page_mode == "signin" %} {% if login_method == "password" %} Password login allows maximum 5 failed attempts. {% else %} OTP is valid for 2 minutes. Each OTP allows 3 attempts. Maximum resend limit is 3. {% endif %} {% else %} Use a valid email
-                address to continue student registration. {% endif %}
-            </p>
+                    {% endif %}
 
-        </div>
+                    <a href="{% url 'signin' %}?method=password" class="btn btn-link">
+                        Sign in with Password
+                    </a>
+
+                {% endif %}
+
+            {% else %}
+
+                {% if manual_mode %}
+
+                    <button type="submit" class="btn btn-primary">
+                        Continue
+                    </button>
+
+                {% else %}
+
+                    {% if show_otp %}
+
+                        <div class="form-group">
+                            <label for="otp">Enter OTP</label>
+                            <input
+                                type="text"
+                                id="otp"
+                                name="otp"
+                                class="otp-input"
+                                placeholder="••••••"
+                                required
+                            >
+                        </div>
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="verify_otp"
+                            class="btn btn-primary"
+                        >
+                            Verify OTP
+                        </button>
+
+                    {% else %}
+
+                        <button
+                            type="submit"
+                            name="action"
+                            value="send_otp"
+                            class="btn btn-primary"
+                        >
+                            Send OTP
+                        </button>
+
+                    {% endif %}
+
+                {% endif %}
+
+            {% endif %}
+        </form>
+
     </div>
+</div>
 
-    {% if page_mode == "signin" and login_method == "otp" and show_otp %}
-    <script>
-        let otpTimeLeft = Number("{{ otp_remaining_seconds|default:120 }}");
-        const otpCountdown = document.getElementById("otpCountdown");
-        const resendBtn = document.getElementById("resendBtn");
+{% if page_mode == "signin" and login_method == "otp" and show_otp %}
+<script>
+    let otpTimeLeft = Number("{{ otp_remaining_seconds|default:120 }}");
+    const resendBtn = document.getElementById("resendBtn");
 
-        function updateOtpCountdown() {
-            const minutes = Math.floor(otpTimeLeft / 60);
-            const seconds = otpTimeLeft % 60;
-
-            otpCountdown.innerText =
-                String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
-
-            if (otpTimeLeft <= 0) {
-                resendBtn.disabled = false;
-                otpCountdown.innerText = "00:00";
-                return;
-            }
-
-            otpTimeLeft--;
-            setTimeout(updateOtpCountdown, 1000);
+    function updateOtpCountdown() {
+        if (!resendBtn) {
+            return;
         }
 
-        updateOtpCountdown();
-    </script>
-    {% endif %} {% if block_remaining_seconds %}
-    <script>
-        let blockTimeLeft = Number("{{ block_remaining_seconds|default:0 }}");
-        const blockCountdown = document.getElementById("blockCountdown");
-
-        function updateBlockCountdown() {
-            const minutes = Math.floor(blockTimeLeft / 60);
-            const seconds = blockTimeLeft % 60;
-
-            blockCountdown.innerText =
-                String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
-
-            if (blockTimeLeft <= 0) {
-                window.location.href = window.location.href.split("?")[0];
-                return;
-            }
-
-            blockTimeLeft--;
-            setTimeout(updateBlockCountdown, 1000);
+        if (otpTimeLeft <= 0) {
+            resendBtn.disabled = false;
+            return;
         }
 
-        updateBlockCountdown();
-    </script>
-    {% endif %}
+        otpTimeLeft--;
+        setTimeout(updateOtpCountdown, 1000);
+    }
+
+    updateOtpCountdown();
+</script>
+{% endif %}
+
+{% if block_remaining_seconds %}
+<script>
+    let blockTimeLeft = Number("{{ block_remaining_seconds|default:0 }}");
+
+    function updateBlockCountdown() {
+        if (blockTimeLeft <= 0) {
+            window.location.href = window.location.href.split("?")[0];
+            return;
+        }
+
+        blockTimeLeft--;
+        setTimeout(updateBlockCountdown, 1000);
+    }
+
+    updateBlockCountdown();
+</script>
+{% endif %}
 
 </body>
-
 </html>

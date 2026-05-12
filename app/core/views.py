@@ -1,29 +1,51 @@
 import base64
 from io import BytesIO
+import io
+import zipfile
 
 import qrcode
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import check_password
+
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
+
 from django.utils import timezone
+
+from django.http import HttpResponse, HttpResponseForbidden
+
+from django.template.loader import render_to_string
+
 
 from batches.models import Batch, BatchStudent, BatchRegistrationLink
 from batches.forms import BatchCreateForm
 
 from teachers.models import TeacherProfile
+from teachers.forms import TeacherProfileUpdateForm
+
 from students.models import StudentProfile
 
-from courses.models import Course,CourseType
+from courses.models import Course, CourseType
 from courses.forms import CourseCreateForm
 
 from class_sessions.models import ClassSession
 from attendance.models import Attendance
-from teachers.forms import TeacherProfileUpdateForm
+
 def index(request):
     return redirect('signin')
+def can_manage_batch(user, batch):
+    if not user.is_authenticated:
+        return False
+
+    if user.role == "admin":
+        return True
+
+    if user.role == "teacher" and batch.assigned_teacher and batch.assigned_teacher.user == user:
+        return True
+
+    return False
 
 def create_default_absent_attendance_for_session(session):
     approved_students = BatchStudent.objects.filter(
@@ -962,7 +984,6 @@ def edit_student_profile_admin(request, student_id):
         or request.POST.get("source_batch_id")
     )
 
-
     back_text = "Back"
 
     if request.user.role == "teacher":
@@ -995,23 +1016,60 @@ def edit_student_profile_admin(request, student_id):
     if request.method == "POST":
         full_name = request.POST.get("full_name", "").strip()
         phone_number = request.POST.get("phone_number", "").strip()
-        aadhar_no = request.POST.get("aadhar_no", "").strip()
         roll_number = request.POST.get("roll_number", "").strip()
-        address = request.POST.get("address", "").strip()
 
-        if not full_name or not phone_number or not aadhar_no or not roll_number or not address:
-            messages.error(request, "All profile fields are required.")
+        aadhar_no = request.POST.get("aadhar_no", "").strip() or None
+        pin_code = request.POST.get("pin_code", "").strip() or None
+        year_of_passing = request.POST.get("year_of_passing") or None
+
+        if not full_name or not phone_number or not roll_number:
+            messages.error(request, "Full name, phone number, and roll number are required.")
+            return redirect(
+                f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
+            )
+
+        if aadhar_no and (not aadhar_no.isdigit() or len(aadhar_no) != 12):
+            messages.error(request, "Aadhaar number must be 12 digits.")
+            return redirect(
+                f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
+            )
+
+        if pin_code and (not pin_code.isdigit() or len(pin_code) != 6):
+            messages.error(request, "PIN code must be 6 digits.")
             return redirect(
                 f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
             )
 
         edit_user.full_name = full_name
+
+        if edit_user.role not in ["admin", "teacher"]:
+            edit_user.role = "student"
+
         edit_user.save()
 
+        student_profile.full_name = full_name
+        student_profile.father_name = request.POST.get("father_name", "").strip() or None
+        student_profile.mother_name = request.POST.get("mother_name", "").strip() or None
+        student_profile.dob = request.POST.get("dob") or None
+        student_profile.gender = request.POST.get("gender") or None
+        student_profile.marital_status = request.POST.get("marital_status") or None
+        student_profile.category = request.POST.get("category") or None
+        student_profile.religion = request.POST.get("religion") or None
+
         student_profile.phone_number = phone_number
-        student_profile.aadhar_no = aadhar_no
         student_profile.roll_number = roll_number
-        student_profile.address = address
+        student_profile.aadhar_no = aadhar_no
+        student_profile.apaar_id = request.POST.get("apaar_id", "").strip() or None
+        student_profile.year_of_passing = year_of_passing
+
+        student_profile.village = request.POST.get("village", "").strip() or None
+        student_profile.post_office = request.POST.get("post_office", "").strip() or None
+        student_profile.city = request.POST.get("city", "").strip() or None
+        student_profile.district = request.POST.get("district", "").strip() or None
+        student_profile.state = request.POST.get("state", "").strip() or None
+        student_profile.pin_code = pin_code
+        student_profile.address = request.POST.get("address", "").strip() or None
+
         student_profile.save()
 
         messages.success(request, "Student profile updated successfully.")
@@ -1230,53 +1288,35 @@ def admin_teacher_detail(request, teacher_id):
     })
 
 @login_required
-def download_batch_student_forms(request, batch_id):
-    batch = get_object_or_404(Batch, id=batch_id)
+def print_batch_student_forms(request, batch_id):
+    batch = get_object_or_404(
+        Batch.objects.select_related(
+            "course",
+            "course__course_type",
+            "assigned_teacher",
+            "assigned_teacher__user"
+        ),
+        id=batch_id
+    )
 
     if not can_manage_batch(request.user, batch):
-        return HttpResponseForbidden("You are not allowed to download forms for this batch.")
+        return HttpResponseForbidden("You are not allowed to print these forms.")
 
     batch_students = BatchStudent.objects.filter(
-        batch=batch,
-        is_approved=True
+        batch=batch
     ).select_related(
         "student",
         "student__user",
-        "batch",
-        "batch__course",
-        "batch__course__course_type",
-        "batch__assigned_teacher",
-        "batch__assigned_teacher__user",
         "registration_link"
     ).order_by("student__user__full_name")
 
-    zip_buffer = io.BytesIO()
+    back_url = request.GET.get("next") or reverse("batch_student_list", args=[batch.id])
 
-    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
-        for item in batch_students:
-            html = render_to_string("core/print_student_admission_form_pdf.html", {
-                "batch": batch,
-                "batch_student": item,
-                "student_profile": item.student,
-                "edit_user": item.student.user,
-            })
-
-            pdf_buffer = io.BytesIO()
-            pisa.CreatePDF(html, dest=pdf_buffer)
-
-            student_name = item.student.user.full_name.replace(" ", "_")
-            roll_number = item.student.roll_number or item.student.id
-
-            file_name = f"{roll_number}_{student_name}_admission_form.pdf"
-
-            zip_file.writestr(file_name, pdf_buffer.getvalue())
-
-    zip_buffer.seek(0)
-
-    response = HttpResponse(zip_buffer, content_type="application/zip")
-    response["Content-Disposition"] = f'attachment; filename="{batch.name}_student_forms.zip"'
-
-    return response
+    return render(request, "core/print_admission_form_pdf.html", {
+        "batch": batch,
+        "batch_students": batch_students,
+        "back_url": back_url,
+    })
      
 def unauthorized(request):
     return render(request, "core/unauthorized.html", status=403)
