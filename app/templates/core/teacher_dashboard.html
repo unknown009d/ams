@@ -675,6 +675,24 @@
                 display: none;
             }
         }
+
+        .btn-attendance{
+            border: 1px solid var(--border);
+            width: 36px;
+            height: 36px;
+            color: var(--primary);
+            border-radius: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            &:hover{
+                background-color: #f3f4f6;
+            }
+        }
+        .d-flex{
+            display: flex;
+            gap: 0.5rem;
+        }
     </style>
 </head>
 
@@ -1040,7 +1058,7 @@
                                 {% endif %}
                             </td>
 
-                            <td>
+                            <td class="d-flex">
                                 <div class="action-menu-wrapper">
                                     <button
                                         type="button"
@@ -1074,6 +1092,9 @@
                                         </a>
                                     </div>
                                 </div>
+                                <a title="Start Attendance" class="btn-attendance" href="{% url 'batch_sessions' batch.id %}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-plus-icon lucide-calendar-plus"><path d="M16 19h6"/><path d="M16 2v4"/><path d="M19 16v6"/><path d="M21 12.598V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.5"/><path d="M3 10h18"/><path d="M8 2v4"/></svg>
+                                </a>
                             </td>
                         </tr>
                     {% empty %}
