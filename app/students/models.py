@@ -3,6 +3,7 @@ from django.conf import settings
 
 
 class StudentProfile(models.Model):
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -22,7 +23,7 @@ class StudentProfile(models.Model):
     phone_number = models.CharField(max_length=15, blank=True, null=True)
     aadhar_no = models.CharField(max_length=12, unique=True, blank=True, null=True)
     apaar_id = models.CharField(max_length=50, blank=True, null=True)
-    roll_number = models.CharField(max_length=50, unique=True, blank=True, null=True)
+
     year_of_passing = models.PositiveIntegerField(blank=True, null=True)
 
     village = models.CharField(max_length=100, blank=True, null=True)
@@ -35,3 +36,6 @@ class StudentProfile(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.full_name} ({self.id})"

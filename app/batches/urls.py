@@ -55,7 +55,7 @@ urlpatterns = [
         name="batch_student_list"
     ),
 
-    # Single student admission form preview
+    # Admission form preview
     path(
         "batch/<int:batch_id>/student/<int:student_id>/admission-form/",
         views.student_admission_form,
@@ -76,7 +76,7 @@ urlpatterns = [
         name="edit_batch"
     ),
 
-    # Student edit inside batch
+    # Edit student inside batch
     path(
         "batch/<int:batch_id>/student/<int:student_id>/edit/",
         views.edit_batch_student,
@@ -89,4 +89,19 @@ urlpatterns = [
         views.end_batch,
         name="end_batch"
     ),
+
+    # Attendance report
+    path(
+        "batch/<int:batch_id>/attendance-report/",
+        views.batch_attendance_report,
+        name="batch_attendance_report"
+    ),
+
+    # Attendance export (CSV/Excel/PDF)
+    path(
+        "batch/<int:batch_id>/attendance-export/",
+        views.export_attendance_report,
+        name="export_attendance_report"
+    ),
+
 ]

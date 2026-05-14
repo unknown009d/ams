@@ -823,16 +823,41 @@
         <div class="grid">
             <section id="create-batch" class="card">
                 <h2>Create Batch Request</h2>
-
+            
                 <form method="post" action="{% url 'teacher_dashboard' %}">
                     {% csrf_token %}
                     <input type="hidden" name="form_type" value="create_batch">
-                    {{ batch_form.as_p }}
-                    <button type="submit">Submit for Admin Approval</button>
+                
+                    {% for field in batch_form %}
+                        {% if field.name != "teacher" and field.name != "assigned_teacher" %}
+                            <p>
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+                            
+                                {{ field }}
+                            
+                                {% if field.help_text %}
+                                    <small style="color:#6b7280;">
+                                        {{ field.help_text }}
+                                    </small>
+                                {% endif %}
+                                
+                                {% if field.errors %}
+                                    <small style="color:red; display:block; margin-top:4px;">
+                                        {{ field.errors }}
+                                    </small>
+                                {% endif %}
+                            </p>
+                        {% endif %}
+                    {% endfor %}
+                        
+                    <button type="submit">
+                        Submit for Admin Approval
+                    </button>
                 </form>
             </section>
         </div>
-
         <section id="pending-batches" class="section">
             <div class="section-title-row">
                 <h2>Pending Batch Requests</h2>

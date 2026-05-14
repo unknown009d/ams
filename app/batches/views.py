@@ -13,12 +13,17 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction, IntegrityError
 
 import random
-
+from attendance.models import ClassSession,Attendance
 from .models import Batch, BatchRegistrationLink, BatchStudent
 from .forms import BatchEditForm
 
 from students.models import StudentProfile
 from students.forms import StudentProfileEditForm
+from .forms import (
+    BatchCreateForm,
+    BatchCreateForm,
+    BatchEditForm
+)
 
 
 User = get_user_model()
@@ -318,7 +323,6 @@ def student_registration_form(request, token):
     if request.method == "POST":
         full_name = request.POST.get("full_name", "").strip()
         phone_number = request.POST.get("phone_number", "").strip()
-        roll_number = request.POST.get("roll_number", "").strip()
 
         password = request.POST.get("password", "")
         confirm_password = request.POST.get("confirm_password", "")
@@ -327,7 +331,7 @@ def student_registration_form(request, token):
         pin_code = request.POST.get("pin_code", "").strip() or None
         year_of_passing = request.POST.get("year_of_passing") or None
 
-        if not full_name or not phone_number or not roll_number:
+        if not full_name or not phone_number:
             messages.error(request, "Full name, phone number, and roll number are required.")
             return redirect(request.path)
 
@@ -379,7 +383,6 @@ def student_registration_form(request, token):
             student_profile.religion = request.POST.get("religion") or None
 
             student_profile.phone_number = phone_number
-            student_profile.roll_number = roll_number
             student_profile.aadhar_no = aadhar_no
             student_profile.apaar_id = request.POST.get("apaar_id", "").strip() or None
             student_profile.year_of_passing = year_of_passing
@@ -541,11 +544,10 @@ def manual_register_student_form(request, batch_id):
     if request.method == "POST":
         full_name = request.POST.get("full_name", "").strip()
         phone_number = request.POST.get("phone_number", "").strip()
-        roll_number = request.POST.get("roll_number", "").strip()
         aadhar_no = request.POST.get("aadhar_no", "").strip()
         address = request.POST.get("address", "").strip()
 
-        if not full_name or not phone_number or not roll_number or not aadhar_no:
+        if not full_name or not phone_number or not aadhar_no:
             messages.error(request, "Full name, phone number, roll number and Aadhaar number are required.")
             return redirect("manual_register_student_form", batch_id=batch.id)
 
@@ -596,7 +598,6 @@ def manual_register_student_form(request, batch_id):
             defaults={
                 "address": address,
                 "phone_number": phone_number,
-                "roll_number": roll_number,
                 "aadhar_no": aadhar_no,
             }
         )
@@ -604,7 +605,6 @@ def manual_register_student_form(request, batch_id):
         if not profile_created:
             student_profile.address = address
             student_profile.phone_number = phone_number
-            student_profile.roll_number = roll_number
             student_profile.aadhar_no = aadhar_no
             student_profile.save()
 
@@ -784,13 +784,12 @@ def edit_batch_student(request, batch_id, student_id):
     if request.method == "POST":
         full_name = request.POST.get("full_name", "").strip()
         phone_number = request.POST.get("phone_number", "").strip()
-        roll_number = request.POST.get("roll_number", "").strip()
 
         aadhar_no = request.POST.get("aadhar_no", "").strip() or None
         pin_code = request.POST.get("pin_code", "").strip() or None
         year_of_passing = request.POST.get("year_of_passing") or None
 
-        if not full_name or not phone_number or not roll_number:
+        if not full_name or not phone_number:
             messages.error(request, "Full name, phone number, and roll number are required.")
             return redirect(
                 "edit_batch_student",
@@ -832,7 +831,6 @@ def edit_batch_student(request, batch_id, student_id):
         student_profile.religion = request.POST.get("religion") or None
 
         student_profile.phone_number = phone_number
-        student_profile.roll_number = roll_number
         student_profile.aadhar_no = aadhar_no
         student_profile.apaar_id = request.POST.get("apaar_id", "").strip() or None
         student_profile.year_of_passing = year_of_passing
@@ -859,6 +857,49 @@ def edit_batch_student(request, batch_id, student_id):
         "source_batch_id": batch.id,
         "batch_student": batch_student,
         "next_url": next_url,
+    })
+
+def batch_attendance_report(request, batch_id):
+
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    batch = get_object_or_404(Batch, id=batch_id)
+
+    # total sessions in this batch
+    total_sessions = ClassSession.objects.filter(batch=batch).count()
+
+    # students in batch
+    students = batch.batch_students.select_related("student", "student__user")
+
+    report = []
+
+    for bs in students:
+        student = bs.student
+
+        attendance_qs = Attendance.objects.filter(
+            session__batch=batch,
+            student=student
+        )
+
+        present_count = attendance_qs.filter(status="present").count()
+        absent_count = attendance_qs.filter(status="absent").count()
+
+        percentage = 0
+        if total_sessions > 0:
+            percentage = round((present_count / total_sessions) * 100, 2)
+
+        report.append({
+            "student": student,
+            "present": present_count,
+            "absent": absent_count,
+            "percentage": percentage
+        })
+
+    return render(request, "batches/batch_attendance_report.html", {
+        "batch": batch,
+        "total_sessions": total_sessions,
+        "report": report
     })
 @login_required
 def edit_batch(request, batch_id):
@@ -1029,3 +1070,27 @@ def print_batch_student_forms(request, batch_id):
         "batch": batch,
         "batch_students": batch_students,
     })
+def export_attendance_report(request, batch_id):
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Attendance Report"
+
+    ws.append(["Student", "Present", "Absent", "Percentage"])
+
+    records = Attendance.objects.filter(batch_id=batch_id)
+
+    for r in records:
+        ws.append([
+            r.student.user.full_name,
+            r.present,
+            r.absent,
+            r.percentage
+        ])
+
+    response = HttpResponse(
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    )
+    response["Content-Disposition"] = f'attachment; filename="attendance_batch_{batch_id}.xlsx"'
+
+    wb.save(response)
+    return response

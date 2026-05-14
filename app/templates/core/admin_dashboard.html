@@ -891,7 +891,7 @@
                 <form method="post" action="{% url 'admin_dashboard' %}">
                     {% csrf_token %}
                     <input type="hidden" name="form_type" value="create_batch">
-                    {{ batch_form.as_p }}
+                    {{ admin_batch_form.as_p }}
                     <button type="submit">Create Batch</button>
                 </form>
             </section>
