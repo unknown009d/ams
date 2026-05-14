@@ -95,8 +95,8 @@ wsl --install Ubuntu
 ### 1. Clone the repository
 
 ```bash
-git clone http://192.168.50.100:3000/druba/AMS
-cd AMS
+git clone https://git.nielitagt.in/nielitagt/ams.git
+cd ams
 ```
 
 ### 2. Create environment file
@@ -106,6 +106,7 @@ Typical values may include:
 
 ```bash
 cp .env.example .env
+mkdir static_build
 ```
 > Make sure to change the credentails from the example.
 
@@ -121,6 +122,12 @@ To run in detached mode:
 
 ```bash
 docker compose up --build -d
+```
+
+### 4. Run migrations before doing anything else
+
+```bash
+docker compose exec django python manage.py migrate
 ```
 
 ---
