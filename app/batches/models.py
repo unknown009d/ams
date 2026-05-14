@@ -54,13 +54,12 @@ class Batch(models.Model):
     )
 
     assigned_teacher = models.ForeignKey(
-        "teachers.TeacherProfile",
+        TeacherProfile,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="batches"
     )
-
     is_approved = models.BooleanField(default=False)
 
     is_closed = models.BooleanField(default=False)

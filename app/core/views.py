@@ -8,7 +8,8 @@ from batches.models import Centre
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import check_password
-
+from teachers.models import TeacherProfile
+from batches.forms import TeacherBatchCreateForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 
@@ -714,40 +715,44 @@ def reject_student_registration(request, batch_student_id):
 
     messages.success(request, "Student registration rejected successfully.")
     return redirect("teacher_dashboard")
-
+    
 @login_required
 def teacher_dashboard(request):
 
     if request.user.role != "teacher":
-        return render(request, "core/unauthorized.html", status=403)
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
 
     teacher = get_object_or_404(
         TeacherProfile,
         user=request.user
     )
 
-    # INITIAL EMPTY FORM
+    # INITIAL FORM
     batch_form = TeacherBatchCreateForm()
 
-    # CREATE BATCH
+    # CREATE BATCH REQUEST
     if request.method == "POST":
 
         form_type = request.POST.get("form_type")
 
         if form_type == "create_batch":
 
-            batch_form = TeacherBatchCreateForm()
-            # REMOVE TEACHER FIELD VALIDATION
-            if "assigned_teacher" in batch_form.fields:
-                batch_form.fields.pop("assigned_teacher")
+            batch_form = TeacherBatchCreateForm(request.POST)
 
             if batch_form.is_valid():
 
                 batch = batch_form.save(commit=False)
 
+                # AUTO ASSIGN LOGGED-IN TEACHER
+                batch.assigned_teacher = teacher
+
+                # SEND FOR ADMIN APPROVAL
                 batch.is_approved = False
-                batch.assigned_teacher = teacher_profile
-                
+
                 batch.save()
 
                 messages.success(
@@ -757,7 +762,12 @@ def teacher_dashboard(request):
 
                 return redirect("teacher_dashboard")
 
-            messages.error(request, batch_form.errors)
+            else:
+
+                messages.error(
+                    request,
+                    batch_form.errors
+                )
 
     # APPROVED BATCHES
     approved_batches_qs = Batch.objects.filter(
@@ -771,13 +781,18 @@ def teacher_dashboard(request):
         "assigned_teacher__user"
     ).prefetch_related(
         "registration_links"
-    ).order_by("-created_at")
+    ).order_by(
+        "-created_at"
+    )
 
     approved_batches_count = approved_batches_qs.count()
 
     batches = list(approved_batches_qs[:3])
 
-    attach_batch_link_and_qr(request, batches)
+    attach_batch_link_and_qr(
+        request,
+        batches
+    )
 
     # PENDING BATCHES
     pending_batches = Batch.objects.filter(
@@ -788,7 +803,9 @@ def teacher_dashboard(request):
         "course__course_type",
         "assigned_teacher",
         "assigned_teacher__user"
-    ).order_by("-created_at")
+    ).order_by(
+        "-created_at"
+    )
 
     # PENDING STUDENTS
     pending_students = BatchStudent.objects.filter(
@@ -801,7 +818,9 @@ def teacher_dashboard(request):
         "batch",
         "batch__course",
         "batch__course__course_type"
-    ).order_by("-created_at")
+    ).order_by(
+        "-created_at"
+    )
 
     # STUDENT VIEW
     has_student_profile = StudentProfile.objects.filter(
@@ -823,6 +842,7 @@ def teacher_dashboard(request):
         "batch_form": batch_form,
 
         "has_student_profile": has_student_profile,
+
     })
 @login_required
 def teacher_approved_batches(request):
