@@ -1,33 +1,36 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Print Admission Forms</title>
 
     <style>
-        @page {
-            size: A4;
-            margin: 10mm;
+        @page{
+            size:A4;
+            margin-top:1.5mm;
+            margin-right:2mm;
+            margin-bottom:2mm;
+            margin-left:2mm;
         }
 
         * {
-            box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: "Times New Roman", Times, serif;
+            box-sizing: border-box;
+            font-family: "Times New Roman", serif;
         }
 
         body {
-            background: #f1f1f1;
-            color: #000;
+            background: #d9d9d9;
             padding: 20px;
-            font-size: 12px;
         }
 
         .print-actions {
-            max-width: 210mm;
-            margin: 0 auto 14px auto;
+            width: 210mm;
+            margin: 0 auto 15px auto;
             display: flex;
             justify-content: flex-end;
             gap: 10px;
@@ -35,215 +38,234 @@
 
         .btn {
             border: none;
-            background: #111827;
+            background: #000;
             color: #fff;
-            padding: 9px 14px;
-            border-radius: 4px;
-            font-weight: bold;
+            padding: 10px 16px;
             cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
             text-decoration: none;
-            font-family: Arial, sans-serif;
-            font-size: 13px;
         }
 
         .btn-secondary {
-            background: #4b5563;
+            background: #555;
         }
 
         .form-page {
             width: 210mm;
             min-height: 297mm;
-            margin: 0 auto 20px auto;
+            margin: auto;
             background: #fff;
-            padding: 10mm;
-            border: 1px solid #999;
+            padding: 8mm;
+            border: 2px solid #000;
+            overflow: hidden;
             page-break-after: always;
         }
 
+        /* REMOVE EXTRA BLANK PAGE */
         .form-page:last-child {
             page-break-after: auto;
         }
 
-        .outer-border {
-            border: 2px solid #000;
+        .inner {
+            border: 1px solid #000;
+            height: 100%;
             padding: 8px;
-            min-height: 277mm;
         }
 
-        .inner-border {
-            border: 1px solid #000;
-            padding: 10px;
-            min-height: 270mm;
-        }
+        /* HEADER */
 
         .header {
-            display: grid;
-            grid-template-columns: 32mm 1fr 35mm;
-            gap: 10px;
-            align-items: center;
-            border-bottom: 2px double #000;
-            padding-bottom: 10px;
-            margin-bottom: 10px;
+            position: relative;
+            border-bottom: 2px solid #000;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            min-height: 120px;
         }
 
-        .logo-box,
-        .photo-box {
-            height: 38mm;
+        .logo-box {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 70px;
+            height: 90px;
             border: 1px solid #000;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
-            font-size: 11px;
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .photo-box {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 85px;
+            height: 100px;
+            border: 1px solid #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 10px;
             font-weight: bold;
         }
 
         .header-center {
             text-align: center;
+            padding: 0 100px;
         }
 
         .govt {
             font-size: 13px;
             font-weight: bold;
-            text-transform: uppercase;
+            margin-top: 2px;
         }
 
         .institute {
-            font-size: 18px;
+            font-size: 30px;
             font-weight: bold;
-            text-transform: uppercase;
             margin-top: 4px;
+            text-transform: uppercase;
         }
 
         .subtitle {
             font-size: 12px;
-            margin-top: 4px;
+            margin-top: 2px;
         }
 
         .form-title {
-            margin-top: 8px;
             display: inline-block;
+            margin-top: 8px;
             border: 1px solid #000;
             padding: 5px 22px;
-            font-size: 16px;
+            font-size: 20px;
             font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
         }
+
+        /* TOP INFO */
 
         .top-info {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 8px;
-            margin-bottom: 10px;
-            font-size: 12px;
+            margin-bottom: 8px;
         }
 
-        .line-field {
+        .info-box {
             display: flex;
-            gap: 6px;
-            align-items: flex-end;
+            align-items: center;
             min-height: 24px;
         }
 
-        .line-label {
+        .info-label {
+            width: 120px;
             font-weight: bold;
-            white-space: nowrap;
+            font-size: 12px;
         }
 
-        .line-value {
+        .info-value {
             flex: 1;
             border-bottom: 1px dotted #000;
-            min-height: 18px;
-            padding: 0 4px 2px 4px;
+            padding-bottom: 2px;
+            font-size: 12px;
             font-weight: bold;
         }
 
+        /* SECTION */
+
         .section {
-            margin-top: 9px;
+            margin-top: 6px;
         }
 
         .section-title {
             border: 1px solid #000;
             background: #f2f2f2;
-            padding: 5px 8px;
-            font-weight: bold;
+            padding: 4px 8px;
             font-size: 13px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
+            font-weight: bold;
         }
 
-        .classic-grid {
-            border-left: 1px solid #000;
-            border-right: 1px solid #000;
+        .grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
+            border-left: 1px solid #000;
+            border-right: 1px solid #000;
         }
 
-        .classic-row {
+        .row {
             display: grid;
             grid-template-columns: 38% 62%;
+            min-height: 28px;
             border-bottom: 1px solid #000;
-            min-height: 30px;
         }
 
-        .classic-row.full {
+        .row.full {
             grid-column: 1 / -1;
-            grid-template-columns: 19% 81%;
         }
 
-        .classic-label {
+        .label {
             border-right: 1px solid #000;
-            padding: 6px;
-            font-weight: bold;
             background: #fafafa;
+            padding: 5px;
+            font-size: 12px;
+            font-weight: bold;
         }
 
-        .classic-value {
-            padding: 6px;
+        .value {
+            padding: 5px;
+            font-size: 12px;
             font-weight: bold;
             word-break: break-word;
         }
 
-        .declaration-box {
+        /* DECLARATION */
+
+        .declaration {
             border: 1px solid #000;
             border-top: none;
-            padding: 9px;
-            line-height: 1.6;
+            padding: 8px;
+            font-size: 11px;
+            line-height: 1.5;
             text-align: justify;
-            min-height: 42px;
         }
+
+        /* SIGNATURE */
 
         .signature-area {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
-            margin-top: 14px;
+            margin-top: 10px;
         }
 
         .signature-box {
             border: 1px solid #000;
-            height: 30mm;
+            height: 55px;
             display: flex;
             align-items: flex-end;
             justify-content: center;
-            padding: 6px;
+            padding-bottom: 5px;
+            font-size: 11px;
             font-weight: bold;
             text-align: center;
         }
 
-        .office-use {
-            margin-top: 12px;
+        /* OFFICE */
+
+        .office {
+            margin-top: 10px;
             border: 1px solid #000;
         }
 
         .office-title {
             text-align: center;
-            font-weight: bold;
-            padding: 5px;
             border-bottom: 1px solid #000;
-            background: #f2f2f2;
-            text-transform: uppercase;
+            padding: 4px;
+            font-size: 12px;
+            font-weight: bold;
         }
 
         .office-grid {
@@ -255,7 +277,8 @@
             min-height: 28px;
             border-right: 1px solid #000;
             border-bottom: 1px solid #000;
-            padding: 6px;
+            padding: 5px;
+            font-size: 12px;
             font-weight: bold;
         }
 
@@ -263,85 +286,21 @@
             border-right: none;
         }
 
-        .footer-note {
-            margin-top: 8px;
+        .footer {
+            margin-top: 6px;
+            text-align: center;
             font-size: 10px;
-            text-align: center;
-        }
-
-        .empty {
-            width: 210mm;
-            margin: 0 auto;
-            background: white;
-            padding: 30px;
-            border: 1px solid #000;
-            text-align: center;
-            font-weight: bold;
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding: 10px;
-            }
-
-            .print-actions {
-                max-width: 100%;
-                display: grid;
-                grid-template-columns: 1fr;
-            }
-
-            .btn {
-                width: 100%;
-                text-align: center;
-            }
-
-            .form-page {
-                width: 100%;
-                min-height: auto;
-                padding: 10px;
-            }
-
-            .outer-border,
-            .inner-border {
-                min-height: auto;
-            }
-
-            .header {
-                grid-template-columns: 1fr;
-            }
-
-            .logo-box,
-            .photo-box {
-                width: 38mm;
-                margin: 0 auto;
-            }
-
-            .top-info,
-            .classic-grid,
-            .office-grid,
-            .signature-area {
-                grid-template-columns: 1fr;
-            }
-
-            .classic-row,
-            .classic-row.full {
-                grid-template-columns: 1fr;
-            }
-
-            .classic-label {
-                border-right: none;
-                border-bottom: 1px solid #000;
-            }
-
-            .office-cell {
-                border-right: none;
-            }
         }
 
         @media print {
+
+            html,
             body {
-                background: white;
+                width: 210mm;
+                height: auto;
+                background: #fff;
                 padding: 0;
+                margin: 0;
             }
 
             .print-actions {
@@ -349,26 +308,17 @@
             }
 
             .form-page {
-                width: 100%;
-                min-height: auto;
                 margin: 0;
-                padding: 0;
                 border: none;
+                width: 100%;
+                min-height: 297mm;
                 page-break-after: always;
+                break-after: page;
             }
 
             .form-page:last-child {
                 page-break-after: auto;
-            }
-
-            .outer-border {
-                min-height: 277mm;
-            }
-
-            .section,
-            .signature-area,
-            .office-use {
-                break-inside: avoid;
+                break-after: auto;
             }
         }
     </style>
@@ -377,278 +327,420 @@
 <body>
 
 <div class="print-actions">
-    <a href="{{ back_url }}" class="btn btn-secondary">Back</a>
-    <button onclick="window.print()" class="btn">Print All Forms</button>
+    <a href="{{ back_url }}" class="btn btn-secondary">
+        Back
+    </a>
+
+    <button onclick="window.print()" class="btn">
+        Print Forms
+    </button>
 </div>
 
 {% for item in batch_students %}
 
 <div class="form-page">
-    <div class="outer-border">
-        <div class="inner-border">
 
-            <div class="header">
-                <div class="logo-box">
-                    NIELIT<br>LOGO
-                </div>
+    <div class="inner">
 
-                <div class="header-center">
-                    <div class="govt">Government of India</div>
-                    <div class="institute">NIELIT Agartala</div>
-                    <div class="subtitle">National Institute of Electronics & Information Technology</div>
-                    <div class="subtitle">Student Admission / Registration Record</div>
-                    <div class="form-title">Admission Form</div>
-                </div>
+        <!-- HEADER -->
 
-                <div class="photo-box">
-                    Passport Size<br>Photo
-                </div>
+        <div class="header">
+
+            <div class="logo-box">
+                NIELIT<br>LOGO
             </div>
 
-            <div class="top-info">
-                <div class="line-field">
-                    <span class="line-label">Form No.:</span>
-                    <span class="line-value">{{ item.id }}</span>
+            <div class="header-center">
+
+                <div class="govt">
+                    GOVERNMENT OF INDIA
                 </div>
 
-                <div class="line-field">
-                    <span class="line-label">Date:</span>
-                    <span class="line-value"></span>
+                <div class="institute">
+                    NIELIT AGARTALA
                 </div>
 
-                <div class="line-field">
-                    <span class="line-label">Batch:</span>
-                    <span class="line-value">{{ batch.name|default:"" }}</span>
+                <div class="subtitle">
+                    National Institute of Electronics & Information Technology
                 </div>
 
-                <div class="line-field">
-                    <span class="line-label">Place:</span>
-                    <span class="line-value">Agartala</span>
+                <div class="form-title">
+                    ADMISSION FORM
                 </div>
+
             </div>
 
-            <div class="section">
-                <div class="section-title">Course / Batch Details</div>
-
-                <div class="classic-grid">
-                    <div class="classic-row">
-                        <div class="classic-label">Course Name</div>
-                        <div class="classic-value">
-                            {% if batch.course %}
-                                {{ batch.course.name }}
-                            {% else %}
-                                Not Assigned
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Course Type</div>
-                        <div class="classic-value">
-                            {% if batch.course and batch.course.course_type %}
-                                {{ batch.course.course_type.name }}
-                            {% else %}
-                                Not Assigned
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Registration Type</div>
-                        <div class="classic-value">
-                            {% if item.registration_link %}
-                                Public Link
-                            {% else %}
-                                Manual
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Approval Status</div>
-                        <div class="classic-value">
-                            {% if item.is_approved %}
-                                Approved
-                            {% else %}
-                                Pending
-                            {% endif %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">Personal Details</div>
-
-                <div class="classic-grid">
-                    <div class="classic-row full">
-                        <div class="classic-label">Full Name</div>
-                        <div class="classic-value">{{ item.student.user.full_name|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Father's Name</div>
-                        <div class="classic-value">{{ item.student.father_name|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Mother's Name</div>
-                        <div class="classic-value">{{ item.student.mother_name|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Date of Birth</div>
-                        <div class="classic-value">{{ item.student.dob|date:"d-m-Y" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Gender</div>
-                        <div class="classic-value">{{ item.student.gender|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Marital Status</div>
-                        <div class="classic-value">{{ item.student.marital_status|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Category</div>
-                        <div class="classic-value">{{ item.student.category|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row full">
-                        <div class="classic-label">Religion</div>
-                        <div class="classic-value">{{ item.student.religion|default:"" }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">Contact & Academic Details</div>
-
-                <div class="classic-grid">
-                    <div class="classic-row full">
-                        <div class="classic-label">Email</div>
-                        <div class="classic-value">{{ item.student.user.email|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Phone Number</div>
-                        <div class="classic-value">{{ item.student.phone_number|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Roll Number</div>
-                        <div class="classic-value">{{ item.student.roll_number|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Aadhaar Number</div>
-                        <div class="classic-value">{{ item.student.aadhar_no|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">APAAR ID</div>
-                        <div class="classic-value">{{ item.student.apaar_id|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row full">
-                        <div class="classic-label">Year of Passing</div>
-                        <div class="classic-value">{{ item.student.year_of_passing|default:"" }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">Address Details</div>
-
-                <div class="classic-grid">
-                    <div class="classic-row">
-                        <div class="classic-label">Village</div>
-                        <div class="classic-value">{{ item.student.village|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">Post Office</div>
-                        <div class="classic-value">{{ item.student.post_office|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">City / Town</div>
-                        <div class="classic-value">{{ item.student.city|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">District</div>
-                        <div class="classic-value">{{ item.student.district|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">State</div>
-                        <div class="classic-value">{{ item.student.state|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row">
-                        <div class="classic-label">PIN Code</div>
-                        <div class="classic-value">{{ item.student.pin_code|default:"" }}</div>
-                    </div>
-
-                    <div class="classic-row full">
-                        <div class="classic-label">Full Address</div>
-                        <div class="classic-value">{{ item.student.address|default:"" }}</div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="section">
-                <div class="section-title">Declaration</div>
-                <div class="declaration-box">
-                    I hereby declare that the information provided above is true and correct to the best of my knowledge.
-                    I understand that any false information may lead to cancellation of admission or other necessary action.
-                </div>
-            </div>
-
-            <div class="signature-area">
-                <div class="signature-box">Student Signature</div>
-                <div class="signature-box">Left Thumb Impression</div>
-                <div class="signature-box">Parent / Guardian Signature</div>
-                <div class="signature-box">Authorized Signatory</div>
-            </div>
-
-            <div class="office-use">
-                <div class="office-title">For Office Use Only</div>
-
-                <div class="office-grid">
-                    <div class="office-cell">Verified By:</div>
-                    <div class="office-cell">Date:</div>
-                    <div class="office-cell">Remarks:</div>
-                    <div class="office-cell">Signature:</div>
-                </div>
-            </div>
-
-            <div class="footer-note">
-                This admission form is generated from the Attendance Management System.
+            <div class="photo-box">
+                Passport Size<br>Photo
             </div>
 
         </div>
+
+        <!-- TOP INFO -->
+
+        <div class="top-info">
+
+            <div class="info-box">
+                <div class="info-label">Form No.</div>
+                <div class="info-value">
+                    {{ item.form_number }}
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-label">Date</div>
+                <div class="info-value"></div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-label">Batch</div>
+                <div class="info-value">
+                    {{ batch.name }}
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-label">Place</div>
+                <div class="info-value">
+                    Agartala
+                </div>
+            </div>
+
+            <div class="info-box">
+                <div class="info-label">Training Centre</div>
+                <div class="info-value">
+                    NIELIT Agartala
+                </div>
+            </div>
+
+        </div>
+
+        <!-- COURSE DETAILS -->
+
+        <div class="section">
+
+            <div class="section-title">
+                COURSE / BATCH DETAILS
+            </div>
+
+            <div class="grid">
+
+                <div class="row">
+                    <div class="label">Course Name</div>
+                    <div class="value">
+                        {{ batch.course.name|default:"Not Assigned" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Course Type</div>
+                    <div class="value">
+                        {% if batch.course and batch.course.course_type %}
+                            {{ batch.course.course_type.name }}
+                        {% else %}
+                            Not Assigned
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Registration Type</div>
+                    <div class="value">
+                        {% if item.registration_link %}
+                            Public Link
+                        {% else %}
+                            Manual
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Approval Status</div>
+                    <div class="value">
+                        {% if item.is_approved %}
+                            Approved
+                        {% else %}
+                            Pending
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- PERSONAL DETAILS -->
+
+        <div class="section">
+
+            <div class="section-title">
+                PERSONAL DETAILS
+            </div>
+
+            <div class="grid">
+
+                <div class="row full">
+                    <div class="label">Full Name</div>
+                    <div class="value">
+                        {{ item.student.user.full_name|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Father's Name</div>
+                    <div class="value">
+                        {{ item.student.father_name|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Mother's Name</div>
+                    <div class="value">
+                        {{ item.student.mother_name|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Date of Birth</div>
+                    <div class="value">
+                        {{ item.student.dob|date:"d-m-Y" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Gender</div>
+                    <div class="value">
+                        {{ item.student.gender|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Marital Status</div>
+                    <div class="value">
+                        {{ item.student.marital_status|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Category</div>
+                    <div class="value">
+                        {{ item.student.category|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Religion</div>
+                    <div class="value">
+                        {{ item.student.religion|default:"" }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CONTACT DETAILS -->
+
+        <div class="section">
+
+            <div class="section-title">
+                CONTACT & ACADEMIC DETAILS
+            </div>
+
+            <div class="grid">
+
+                <div class="row full">
+                    <div class="label">Email</div>
+                    <div class="value">
+                        {{ item.student.user.email|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Phone Number</div>
+                    <div class="value">
+                        {{ item.student.phone_number|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Roll Number</div>
+                    <div class="value">
+                        {{ item.student.id }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Aadhaar Number</div>
+                    <div class="value">
+                        {{ item.student.aadhar_no|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">APAAR ID</div>
+                    <div class="value">
+                        {{ item.student.apaar_id|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Year of Passing</div>
+                    <div class="value">
+                        {{ item.student.year_of_passing|default:"" }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ADDRESS -->
+
+        <div class="section">
+
+            <div class="section-title">
+                ADDRESS DETAILS
+            </div>
+
+            <div class="grid">
+
+                <div class="row">
+                    <div class="label">Village</div>
+                    <div class="value">
+                        {{ item.student.village|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">Post Office</div>
+                    <div class="value">
+                        {{ item.student.post_office|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">City / Town</div>
+                    <div class="value">
+                        {{ item.student.city|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">District</div>
+                    <div class="value">
+                        {{ item.student.district|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">State</div>
+                    <div class="value">
+                        {{ item.student.state|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="label">PIN Code</div>
+                    <div class="value">
+                        {{ item.student.pin_code|default:"" }}
+                    </div>
+                </div>
+
+                <div class="row full">
+                    <div class="label">Full Address</div>
+                    <div class="value">
+                        {{ item.student.address|default:"" }}
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- DECLARATION -->
+
+        <div class="section">
+
+            <div class="section-title">
+                DECLARATION
+            </div>
+
+            <div class="declaration">
+                I hereby declare that the information provided above is true and correct to the best of my knowledge.
+                I understand that any false information may lead to cancellation of admission or other necessary action.
+            </div>
+
+        </div>
+
+        <!-- SIGNATURES -->
+
+        <div class="signature-area">
+
+            <div class="signature-box">
+                Student Signature
+            </div>
+
+            <div class="signature-box">
+                Left Thumb Impression
+            </div>
+
+            <div class="signature-box">
+                Authorized Signatory
+            </div>
+
+        </div>
+
+        <!-- OFFICE -->
+
+        <div class="office">
+
+            <div class="office-title">
+                FOR OFFICE USE ONLY
+            </div>
+
+            <div class="office-grid">
+
+                <div class="office-cell">
+                    Verified By:
+                </div>
+
+                <div class="office-cell">
+                    Date:
+                </div>
+
+                <div class="office-cell">
+                    Remarks:
+                </div>
+
+                <div class="office-cell">
+                    Signature:
+                </div>
+
+            </div>
+
+        </div>
+
     </div>
+
 </div>
 
 {% empty %}
 
-<div class="empty">
-    No students found in this batch.
+<div class="form-page">
+
+    <div class="inner">
+
+        <h2 style="text-align:center;margin-top:200px;">
+            No students found in this batch.
+        </h2>
+
+    </div>
+
 </div>
 
 {% endfor %}
 
-<script>
-    window.onload = function () {
-        setTimeout(function () {
-            window.print();
-        }, 500);
-    };
-</script>
-
 </body>
+
 </html>

@@ -7,7 +7,43 @@ from students.models import StudentProfile
 from courses.models import Course
 
 
+class Centre(models.Model):
+    centre_name = models.CharField(
+        max_length=255
+    )
+
+    centre_code = models.CharField(
+        max_length=50,
+        unique=True
+    )
+
+    address = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.centre_name} ({self.centre_code})"
+
+
 class Batch(models.Model):
+
+    centre = models.ForeignKey(
+        Centre,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="batches"
+    )
+
     name = models.CharField(max_length=150, unique=True)
 
     course = models.ForeignKey(
@@ -18,13 +54,12 @@ class Batch(models.Model):
     )
 
     assigned_teacher = models.ForeignKey(
-        "teachers.TeacherProfile",
+        TeacherProfile,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="batches"
     )
-
     is_approved = models.BooleanField(default=False)
 
     is_closed = models.BooleanField(default=False)
@@ -63,6 +98,7 @@ class BatchRegistrationLink(models.Model):
 
     def __str__(self):
         return f"{self.batch.name} - {self.token}"
+
 
 class BatchStudent(models.Model):
     batch = models.ForeignKey(

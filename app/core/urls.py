@@ -108,6 +108,7 @@ urlpatterns = [
         views.reject_batch,
         name="reject_batch"
     ),
+    
 
     # =========================
     # STUDENT REGISTRATION APPROVALS
