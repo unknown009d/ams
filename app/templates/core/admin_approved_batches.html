@@ -707,7 +707,11 @@
 
             <div class="search-btns">
                 <button type="submit" class="btn">Search</button>
-                <a href="{% url 'admin_approved_batches' %}" class="btn clear-btn">Clear Filter</a>
+               
+                    <a href="{% url 'admin_approved_batches' %}" class="btn clear-btn">
+                        Clear Filter
+                    </a>
+
             </div>
         </form>
     </section>
@@ -764,7 +768,9 @@
                         <a href="{% url 'edit_batch' batch.id %}" class="primary-link">
                             Edit Batch
                         </a>
-
+                        <a href="{% url 'take_attendance_for_today' batch.id %}" class="primary-link">
+                            Take Attendance
+                        </a>
                         <a href="{% url 'batch_student_list' batch.id %}" class="primary-link">
                             View Students
                         </a>

@@ -196,4 +196,15 @@ urlpatterns = [
         views.print_batch_student_forms,
         name="print_batch_student_forms"
     ),
+    path(
+        "student-approvals/",
+        views.admin_student_approvals,
+        name="admin_student_approvals"
+    ),
+    path(
+        "unauthorized/",
+        views.unauthorized,
+        name="unauthorized"
+    ),
+    
 ]

@@ -1,296 +1,268 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Take Attendance</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Take Attendance</title>
 
-    <style>
-        :root {
-            --bg: #f4f6f9;
-            --card: #ffffff;
-            --border: #e5e7eb;
-            --text: #111827;
-            --muted: #6b7280;
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --success-bg: #ecfdf5;
-            --success-text: #166534;
-            --danger-bg: #fef2f2;
-            --danger-text: #991b1b;
-        }
+<style>
+:root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --border: #e5e7eb;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #16a34a;
+    --danger: #dc2626;
+}
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-        }
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
 
-        body {
-            background: var(--bg);
-            color: var(--text);
-            padding: 24px;
-        }
+body {
+    background: var(--bg);
+    color: var(--text);
+    padding: 20px;
+}
 
-        .page {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
+/* PAGE */
+.page {
+    max-width: 1100px;
+    margin: auto;
+}
 
-        .topbar {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 22px;
-            margin-bottom: 18px;
-            display: flex;
-            justify-content: space-between;
-            gap: 16px;
-            align-items: center;
-        }
+/* HEADER */
+.topbar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
 
-        .topbar h1 {
-            font-size: 26px;
-            margin-bottom: 6px;
-        }
+.topbar h1 {
+    font-size: 24px;
+    margin-bottom: 6px;
+}
 
-        .topbar p {
-            color: var(--muted);
-            font-size: 14px;
-            margin-bottom: 3px;
-        }
+.topbar p {
+    color: var(--muted);
+    font-size: 14px;
+}
 
-        .date-badge {
-            background: #eff6ff;
-            color: var(--primary);
-            padding: 8px 12px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
+.badge {
+    background: #eff6ff;
+    color: var(--primary);
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    height: fit-content;
+}
 
-        .message {
-            background: var(--success-bg);
-            color: var(--success-text);
-            border: 1px solid #bbf7d0;
-            padding: 11px 13px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            font-weight: 600;
-            font-size: 14px;
-        }
+/* CARD */
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+}
 
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 20px;
-        }
+.section-header {
+    margin-bottom: 14px;
+}
 
-        .section-header {
-            margin-bottom: 16px;
-        }
+.section-header h2 {
+    font-size: 18px;
+}
 
-        .section-header h2 {
-            font-size: 20px;
-            margin-bottom: 4px;
-        }
+.section-header p {
+    font-size: 13px;
+    color: var(--muted);
+}
 
-        .section-header p {
-            color: var(--muted);
-            font-size: 14px;
-        }
+/* TABLE */
+.table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
 
-        .table-wrap {
-            overflow-x: auto;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-        }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 720px;
-        }
+th {
+    text-align: left;
+    padding: 12px;
+    font-size: 12px;
+    text-transform: uppercase;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    color: #334155;
+}
 
-        th {
-            background: #f8fafc;
-            text-align: left;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            color: #374151;
-            padding: 12px;
-            border-bottom: 1px solid var(--border);
-        }
+td {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
 
-        td {
-            padding: 12px;
-            border-bottom: 1px solid var(--border);
-            font-size: 14px;
-            vertical-align: middle;
-        }
+/* STATUS */
+.status-group {
+    display: inline-flex;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 5px;
+    border-radius: 999px;
+}
 
-        tr:last-child td {
-            border-bottom: none;
-        }
+.status-option {
+    position: relative;
+}
 
-        .status-group {
-            display: inline-flex;
-            gap: 8px;
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            padding: 5px;
-            border-radius: 999px;
-        }
+.status-option input {
+    position: absolute;
+    opacity: 0;
+}
 
-        .status-option {
-            position: relative;
-            cursor: pointer;
-        }
+.status-pill {
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: 0.2s;
+}
 
-        .status-option input {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-        }
+.status-option input[value="present"]:checked + .status-pill {
+    background: #dcfce7;
+    color: var(--success);
+}
 
-        .status-pill {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-width: 90px;
-            padding: 8px 12px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 700;
-            border: 1px solid transparent;
-            color: var(--muted);
-            background: transparent;
-            transition: 0.2s ease;
-        }
+.status-option input[value="absent"]:checked + .status-pill {
+    background: #fee2e2;
+    color: var(--danger);
+}
 
-        .status-option input[value="present"]:checked + .status-pill {
-            background: var(--success-bg);
-            color: var(--success-text);
-            border-color: #bbf7d0;
-        }
+/* ACTIONS */
+.actions {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+}
 
-        .status-option input[value="absent"]:checked + .status-pill {
-            background: var(--danger-bg);
-            color: var(--danger-text);
-            border-color: #fecaca;
-        }
+.btn {
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+}
 
-        .actions {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            margin-top: 18px;
-            flex-wrap: wrap;
-        }
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
 
-        .left-actions,
-        .right-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+.btn-primary:hover {
+    background: var(--primary-dark);
+}
 
-        button,
-        .btn {
-            border: none;
-            background: var(--primary);
-            color: white;
-            padding: 10px 14px;
-            border-radius: 9px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 40px;
-        }
+.btn-soft {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--text);
+}
 
-        button:hover,
-        .btn:hover {
-            background: var(--primary-dark);
-        }
+.btn-soft:hover {
+    background: #f8fafc;
+}
 
-        .btn-soft {
-            background: white;
-            color: var(--text);
-            border: 1px solid var(--border);
-        }
+/* MOBILE */
+@media (max-width: 768px) {
 
-        .btn-soft:hover {
-            background: #f8fafc;
-        }
+    body {
+        padding: 12px;
+    }
 
-        .empty {
-            text-align: center;
-            color: var(--muted);
-            padding: 18px;
-        }
+    .topbar {
+        flex-direction: column;
+    }
 
-        @media (max-width: 768px) {
-            body {
-                padding: 12px;
-            }
+    table,
+    thead,
+    tbody,
+    th,
+    td,
+    tr {
+        display: block;
+        width: 100%;
+    }
 
-            .topbar {
-                display: block;
-                padding: 18px;
-            }
+    thead {
+        display: none;
+    }
 
-            .topbar h1 {
-                font-size: 23px;
-            }
+    tr {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-bottom: 12px;
+        padding: 12px;
+    }
 
-            .date-badge {
-                display: inline-block;
-                margin-top: 10px;
-            }
+    td {
+        display: flex;
+        justify-content: space-between;
+        border: none;
+        padding: 6px 0;
+    }
 
-            .card {
-                padding: 16px;
-            }
+    td::before {
+        content: attr(data-label);
+        font-weight: 700;
+        color: var(--muted);
+    }
 
-            table {
-                min-width: 640px;
-            }
+    .status-group {
+        width: 100%;
+        justify-content: space-between;
+    }
 
-            .actions {
-                display: block;
-            }
+    .actions {
+        flex-direction: column;
+    }
 
-            .left-actions,
-            .right-actions {
-                display: grid;
-                grid-template-columns: 1fr;
-                gap: 8px;
-                margin-bottom: 8px;
-            }
+    .btn {
+        width: 100%;
+    }
+}
 
-            button,
-            .btn {
-                width: 100%;
-            }
-
-            .status-group {
-                width: 100%;
-                justify-content: space-between;
-            }
-
-            .status-pill {
-                min-width: 80px;
-            }
-        }
-    </style>
+</style>
 </head>
 
 <body>
@@ -299,108 +271,100 @@
 
     <section class="topbar">
         <div>
-            <h1>Take / Edit Attendance</h1>
-
+            <h1>Take Attendance</h1>
             <p><strong>Batch:</strong> {{ batch.name }}</p>
-
             {% if batch.course %}
                 <p><strong>Course:</strong> {{ batch.course.name }}</p>
             {% endif %}
         </div>
 
-      <div class="date-badge">
-             Session Date: {{ session.session_date|date:"d-m-Y" }}
-
-             {% if session.attendance_saved_at %}
-                 <br>
-                 Saved At: {{ session.attendance_saved_at|date:"d-m-Y h:i A" }}
-             {% else %}
-                 <br>
-                 Not saved yet
-             {% endif %}
-      </div>
+        <div class="badge">
+            {{ session.session_date|date:"d-m-Y" }}
+        </div>
     </section>
 
-    {% if messages %}
-        {% for message in messages %}
-            <div class="message">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
-
     <section class="card">
-        <div class="section-header">
-            <h2>Student Attendance</h2>
-            <p>Default status is absent. Saved attendance will show again when the teacher opens this session.</p>
-        </div>
 
         <form method="post">
             {% csrf_token %}
 
+            <div class="section-header">
+                <h2>Student Attendance</h2>
+                <p>Mark attendance for each student</p>
+            </div>
+
             <div class="table-wrap">
                 <table>
-                    <tr>
-                        <th>Student</th>
-                        <th>Status</th>
-                    </tr>
+
+                    <thead>
+                        <tr>
+                            <th>Roll No (Student ID)</th>
+                            <th>Student Name</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
 
                     {% for row in attendance_rows %}
                         <tr>
-                            <td>{{ row.student.user.full_name }}</td>
 
-                            <td>
+                            <td data-label="Roll No">
+                                {{ row.student.id }}
+                            </td>
+
+                            <td data-label="Student">
+                                {{ row.student.user.full_name }}
+                            </td>
+
+                            <td data-label="Status">
                                 <div class="status-group">
+
                                     <label class="status-option">
-                                        <input
-                                            type="radio"
-                                            name="status_{{ row.student.id }}"
-                                            value="present"
-                                            {% if row.status == "present" %}checked{% endif %}
-                                        >
+                                        <input type="radio"
+                                               name="status_{{ row.student.id }}"
+                                               value="present"
+                                               {% if row.status == "present" %}checked{% endif %}>
                                         <span class="status-pill">Present</span>
                                     </label>
 
                                     <label class="status-option">
-                                        <input
-                                            type="radio"
-                                            name="status_{{ row.student.id }}"
-                                            value="absent"
-                                            {% if row.status == "absent" %}checked{% endif %}
-                                        >
+                                        <input type="radio"
+                                               name="status_{{ row.student.id }}"
+                                               value="absent"
+                                               {% if row.status == "absent" %}checked{% endif %}>
                                         <span class="status-pill">Absent</span>
                                     </label>
+
                                 </div>
                             </td>
+
                         </tr>
                     {% empty %}
                         <tr>
-                            <td colspan="2" class="empty">No approved students found in this batch.</td>
+                            <td colspan="3">No students found</td>
                         </tr>
                     {% endfor %}
+
+                    </tbody>
+
                 </table>
             </div>
 
             <div class="actions">
-                <div class="left-actions">
-                    <a href="{% url 'batch_sessions' batch.id %}" class="btn btn-soft">
-                        Back to Sessions
-                    </a>
 
-                    {% if request.user.role == "admin" %}
-                        <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">
-                            Back to Dashboard
-                        </a>
-                    {% elif request.user.role == "teacher" %}
-                        <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">
-                            Back to Dashboard
-                        </a>
-                    {% endif %}
-                </div>
+                <a href="{% url 'batch_sessions' batch.id %}" class="btn btn-soft">
+                    Back
+                </a>
 
-                <div class="right-actions">
-                    <button type="submit">Save Attendance</button>
-                </div>
+                <button type="submit" class="btn btn-primary">
+                    Save Attendance
+                </button>
+
             </div>
+
         </form>
+
     </section>
 
 </div>

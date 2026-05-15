@@ -568,7 +568,6 @@
                     <tr>
                         <th>Date</th>
                         <th>Session Time</th>
-                        <th>Saved At</th>
                         <th>Actions</th>
                     </tr>
                     </thead>
@@ -595,21 +594,9 @@
                             </td>
 
                             <td>
-                                {% if session.attendance_saved_at %}
-                                    <span class="pill">
-                                        {{ session.attendance_saved_at|date:"d-m-Y h:i A" }}
-                                    </span>
-                                {% else %}
-                                    <span class="pill pill-muted">
-                                        Not saved yet
-                                    </span>
-                                {% endif %}
-                            </td>
-
-                            <td>
                                 <div class="row-actions">
                                     <a href="{% url 'take_attendance_session' session.id %}" class="btn btn-small">
-                                        Take / Edit
+                                       Edit Session
                                     </a>
 
                                     <a
@@ -666,20 +653,6 @@
                             </div>
                         </div>
 
-                        <div class="session-row">
-                            <div class="session-label">Saved At</div>
-                            <div class="session-value">
-                                {% if session.attendance_saved_at %}
-                                    <span class="pill">
-                                        {{ session.attendance_saved_at|date:"d-m-Y h:i A" }}
-                                    </span>
-                                {% else %}
-                                    <span class="pill pill-muted">
-                                        Not saved yet
-                                    </span>
-                                {% endif %}
-                            </div>
-                        </div>
 
                         <div class="session-actions">
                             <a href="{% url 'take_attendance_session' session.id %}" class="btn">

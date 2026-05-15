@@ -451,36 +451,95 @@ def admin_approved_batches(request):
             ).exists(),
         }
     )
+def unauthorized(request):
+    return render(request, "core/unauthorized.html", status=403)
 @login_required
 def admin_student_approvals(request):
-    if request.user.role != "admin":
-        return render(request, "core/unauthorized.html", status=403)
+
+    # =========================
+    # ALLOW ONLY ADMIN + TEACHER
+    # =========================
+    if request.user.role not in ["admin", "teacher"]:
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
 
     search = request.GET.get("search", "").strip()
+
     selected_batch_id = request.GET.get("batch", "").strip()
 
-    approved_batches = Batch.objects.filter(
-        is_approved=True
-    ).select_related(
-        "course",
-        "course__course_type",
-        "assigned_teacher__user"
-    )
+    # =========================
+    # ADMIN
+    # =========================
+    if request.user.role == "admin":
 
-    pending_students = BatchStudent.objects.filter(
-        is_approved=False,
-        batch__is_approved=True
-    ).select_related(
-        "student__user",
-        "batch",
-        "batch__course",
-        "batch__course__course_type",
-        "batch__assigned_teacher__user"
-    )
+        approved_batches = Batch.objects.filter(
+            is_approved=True
+        ).select_related(
+            "course",
+            "course__course_type",
+            "assigned_teacher__user"
+        )
 
-    all_students = StudentProfile.objects.select_related("user").all()
+        pending_students = BatchStudent.objects.filter(
+            is_approved=False,
+            batch__is_approved=True
+        ).select_related(
+            "student__user",
+            "batch",
+            "batch__course",
+            "batch__course__course_type",
+            "batch__assigned_teacher__user"
+        )
 
+        all_students = StudentProfile.objects.select_related(
+            "user"
+        ).all()
+
+    # =========================
+    # TEACHER
+    # =========================
+    else:
+
+        teacher = get_object_or_404(
+            TeacherProfile,
+            user=request.user
+        )
+
+        approved_batches = Batch.objects.filter(
+            is_approved=True,
+            assigned_teacher=teacher
+        ).select_related(
+            "course",
+            "course__course_type",
+            "assigned_teacher__user"
+        )
+
+        pending_students = BatchStudent.objects.filter(
+            is_approved=False,
+            batch__is_approved=True,
+            batch__assigned_teacher=teacher
+        ).select_related(
+            "student__user",
+            "batch",
+            "batch__course",
+            "batch__course__course_type",
+            "batch__assigned_teacher__user"
+        )
+
+        all_students = StudentProfile.objects.filter(
+            batch_students__batch__assigned_teacher=teacher
+        ).select_related(
+            "user"
+        ).distinct()
+
+    # =========================
+    # SEARCH FILTER
+    # =========================
     if search:
+
         pending_students = pending_students.filter(
             Q(student__user__full_name__icontains=search) |
             Q(student__user__email__icontains=search) |
@@ -494,18 +553,25 @@ def admin_student_approvals(request):
             Q(user__full_name__icontains=search) |
             Q(user__email__icontains=search) |
             Q(roll_number__icontains=search) |
-            Q(phone_number__icontains=search) |
-            Q(batch_links__batch__name__icontains=search) |
-            Q(batch_links__batch__course__name__icontains=search)
+            Q(phone_number__icontains=search)
         ).distinct()
 
+    # =========================
+    # BATCH FILTER
+    # =========================
     if selected_batch_id:
-        pending_students = pending_students.filter(batch_id=selected_batch_id)
+
+        pending_students = pending_students.filter(
+            batch_id=selected_batch_id
+        )
 
         all_students = all_students.filter(
-            batch_links__batch_id=selected_batch_id
+            batch_students__batch_id=selected_batch_id
         ).distinct()
 
+    # =========================
+    # STUDENT BATCH MAP
+    # =========================
     student_batch_rows = BatchStudent.objects.filter(
         batch__is_approved=True
     ).select_related(
@@ -515,19 +581,51 @@ def admin_student_approvals(request):
         "student"
     )
 
+    # =========================
+    # TEACHER SECURITY
+    # =========================
+    if request.user.role == "teacher":
+
+        teacher = get_object_or_404(
+            TeacherProfile,
+            user=request.user
+        )
+
+        student_batch_rows = student_batch_rows.filter(
+            batch__assigned_teacher=teacher
+        )
+
     student_batch_map = {}
 
     for row in student_batch_rows:
-        student_batch_map.setdefault(row.student_id, []).append(row)
 
-    return render(request, "core/admin_student_approvals.html", {
-        "pending_students": pending_students,
-        "all_students": all_students,
-        "approved_batches": approved_batches,
-        "student_batch_map": student_batch_map,
-        "search": search,
-        "selected_batch_id": selected_batch_id,
-})
+        student_batch_map.setdefault(
+            row.student_id,
+            []
+        ).append(row)
+
+    return render(
+        request,
+        "core/admin_student_approvals.html",
+        {
+
+            "pending_students": pending_students,
+
+            "all_students": all_students,
+
+            "approved_batches": approved_batches,
+
+            "student_batch_map": student_batch_map,
+
+            "search": search,
+
+            "selected_batch_id": selected_batch_id,
+
+            "has_student_profile": StudentProfile.objects.filter(
+                user=request.user
+            ).exists(),
+        }
+    )
 
 @login_required
 def archive_batch(request, batch_id):

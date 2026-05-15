@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Access Denied</title>
+
+    <style>
+
+        :root{
+
+            --bg:#0b1120;
+
+            --danger:#ef4444;
+            --danger-dark:#dc2626;
+
+            --warning:#f59e0b;
+
+            --card:#111827;
+
+            --text:#f8fafc;
+            --muted:#94a3b8;
+
+            --border:rgba(255,255,255,0.08);
+
+            --shadow:
+                0 30px 70px rgba(0,0,0,0.45);
+
+            --radius:34px;
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial,sans-serif;
+        }
+
+        body{
+
+            min-height:100vh;
+
+            display:flex;
+            align-items:center;
+            justify-content:center;
+
+            overflow:hidden;
+
+            background:
+                radial-gradient(
+                    circle at top left,
+                    rgba(239,68,68,0.15),
+                    transparent 28%
+                ),
+
+                radial-gradient(
+                    circle at bottom right,
+                    rgba(245,158,11,0.12),
+                    transparent 28%
+                ),
+
+                linear-gradient(
+                    135deg,
+                    #020617,
+                    #111827
+                );
+
+            position:relative;
+
+            padding:20px;
+        }
+
+        /* =========================
+           GRID BACKGROUND
+        ========================== */
+
+        body::before{
+
+            content:"";
+
+            position:absolute;
+            inset:0;
+
+            background-image:
+                linear-gradient(
+                    rgba(255,255,255,0.03) 1px,
+                    transparent 1px
+                ),
+
+                linear-gradient(
+                    90deg,
+                    rgba(255,255,255,0.03) 1px,
+                    transparent 1px
+                );
+
+            background-size:40px 40px;
+
+            animation:gridMove 12s linear infinite;
+        }
+
+        @keyframes gridMove{
+
+            from{
+                transform:translateY(0);
+            }
+
+            to{
+                transform:translateY(40px);
+            }
+        }
+
+        /* =========================
+           WARNING GLOW
+        ========================== */
+
+        .warning-light{
+
+            position:absolute;
+
+            width:500px;
+            height:500px;
+
+            background:
+                radial-gradient(
+                    circle,
+                    rgba(239,68,68,0.22),
+                    transparent 70%
+                );
+
+            border-radius:50%;
+
+            animation:pulse 4s infinite;
+
+            z-index:1;
+        }
+
+        @keyframes pulse{
+
+            0%{
+                transform:scale(1);
+                opacity:0.6;
+            }
+
+            50%{
+                transform:scale(1.15);
+                opacity:1;
+            }
+
+            100%{
+                transform:scale(1);
+                opacity:0.6;
+            }
+        }
+
+        /* =========================
+           CARD
+        ========================== */
+
+        .card{
+
+            position:relative;
+            z-index:5;
+
+            width:100%;
+            max-width:560px;
+
+            background:
+                rgba(17,24,39,0.88);
+
+            backdrop-filter:blur(18px);
+
+            border:1px solid var(--border);
+
+            border-radius:var(--radius);
+
+            padding:42px 34px;
+
+            box-shadow:var(--shadow);
+
+            text-align:center;
+
+            overflow:hidden;
+
+            animation:cardEnter 0.9s ease;
+        }
+
+        @keyframes cardEnter{
+
+            from{
+
+                opacity:0;
+
+                transform:
+                    translateY(50px)
+                    scale(0.94);
+            }
+
+            to{
+
+                opacity:1;
+
+                transform:
+                    translateY(0)
+                    scale(1);
+            }
+        }
+
+        .card::before{
+
+            content:"";
+
+            position:absolute;
+
+            top:0;
+            left:0;
+
+            width:100%;
+            height:5px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    var(--danger),
+                    var(--warning),
+                    var(--danger)
+                );
+
+            background-size:200% 100%;
+
+            animation:borderFlow 4s linear infinite;
+        }
+
+        @keyframes borderFlow{
+
+            0%{
+                background-position:0% 50%;
+            }
+
+            100%{
+                background-position:200% 50%;
+            }
+        }
+
+        /* =========================
+           WARNING ICON
+        ========================== */
+
+        .icon-wrap{
+
+            width:130px;
+            height:130px;
+
+            margin:0 auto 26px;
+
+            position:relative;
+
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+
+        .triangle{
+
+            width:0;
+            height:0;
+
+            border-left:65px solid transparent;
+            border-right:65px solid transparent;
+            border-bottom:115px solid var(--warning);
+
+            filter:
+                drop-shadow(0 0 25px rgba(245,158,11,0.45));
+
+            animation:shake 3s infinite;
+        }
+
+        @keyframes shake{
+
+            0%,100%{
+                transform:rotate(0deg);
+            }
+
+            25%{
+                transform:rotate(-2deg);
+            }
+
+            75%{
+                transform:rotate(2deg);
+            }
+        }
+
+        .triangle::after{
+
+            content:"!";
+
+            position:absolute;
+
+            left:50%;
+            top:58%;
+
+            transform:translate(-50%,-50%);
+
+            font-size:52px;
+            font-weight:900;
+
+            color:#111827;
+        }
+
+        /* =========================
+           TEXT
+        ========================== */
+
+        .status{
+
+            display:inline-flex;
+
+            align-items:center;
+            justify-content:center;
+
+            padding:8px 18px;
+
+            border-radius:999px;
+
+            background:
+                rgba(239,68,68,0.14);
+
+            border:
+                1px solid rgba(239,68,68,0.28);
+
+            color:#fca5a5;
+
+            font-size:13px;
+            font-weight:900;
+
+            margin-bottom:22px;
+
+            letter-spacing:0.6px;
+
+            text-transform:uppercase;
+        }
+
+        .code{
+
+            font-size:84px;
+            font-weight:900;
+
+            color:#fff;
+
+            line-height:1;
+
+            margin-bottom:10px;
+
+            text-shadow:
+                0 0 25px rgba(239,68,68,0.35);
+        }
+
+        h1{
+
+            font-size:34px;
+
+            color:var(--text);
+
+            margin-bottom:16px;
+        }
+
+        .description{
+
+            color:var(--muted);
+
+            font-size:15px;
+
+            line-height:1.9;
+
+            max-width:440px;
+
+            margin:auto auto 34px;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================== */
+
+        .actions{
+
+            display:flex;
+            gap:14px;
+
+            justify-content:center;
+
+            flex-wrap:wrap;
+        }
+
+        .btn{
+
+            min-width:190px;
+            min-height:56px;
+
+            border:none;
+
+            border-radius:18px;
+
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+
+            text-decoration:none;
+
+            font-size:14px;
+            font-weight:900;
+
+            transition:0.25s;
+
+            cursor:pointer;
+        }
+
+        .btn-primary{
+
+            background:
+                linear-gradient(
+                    135deg,
+                    var(--danger),
+                    var(--danger-dark)
+                );
+
+            color:#fff;
+
+            box-shadow:
+                0 14px 28px rgba(239,68,68,0.22);
+        }
+
+        .btn-primary:hover{
+
+            transform:
+                translateY(-3px)
+                scale(1.02);
+        }
+
+        .btn-soft{
+
+            background:
+                rgba(255,255,255,0.06);
+
+            border:
+                1px solid rgba(255,255,255,0.08);
+
+            color:#fff;
+        }
+
+        .btn-soft:hover{
+
+            background:
+                rgba(255,255,255,0.10);
+
+            transform:
+                translateY(-2px);
+        }
+
+        /* =========================
+           FOOTER
+        ========================== */
+
+        .footer{
+
+            margin-top:28px;
+
+            color:#64748b;
+
+            font-size:13px;
+
+            letter-spacing:0.3px;
+        }
+
+        /* =========================
+           MOBILE
+        ========================== */
+
+        @media(max-width:640px){
+
+            .card{
+
+                padding:34px 22px;
+
+                border-radius:26px;
+            }
+
+            .code{
+
+                font-size:62px;
+            }
+
+            h1{
+
+                font-size:28px;
+            }
+
+            .description{
+
+                font-size:14px;
+            }
+
+            .actions{
+
+                flex-direction:column;
+            }
+
+            .btn{
+
+                width:100%;
+            }
+
+            .icon-wrap{
+
+                transform:scale(0.85);
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="warning-light"></div>
+
+    <div class="card">
+
+        <div class="icon-wrap">
+
+            <div class="triangle"></div>
+
+        </div>
+
+        <div class="status">
+            Security Warning
+        </div>
+
+        <div class="code">
+            403
+        </div>
+
+        <h1>
+            Access Denied
+        </h1>
+
+        <p class="description">
+
+            Your account does not have permission to access this protected section.
+            This activity has been restricted for security and administrative reasons.
+
+        </p>
+
+        <div class="actions">
+
+            <a
+                href="javascript:history.back()"
+                class="btn btn-soft"
+            >
+                Go Back
+            </a>
+
+            <a
+                href="/"
+                class="btn btn-primary"
+            >
+                Return Dashboard
+            </a>
+
+        </div>
+
+        <div class="footer">
+            Protected System • Unauthorized Request Blocked
+        </div>
+
+    </div>
+
+</body>
+</html>

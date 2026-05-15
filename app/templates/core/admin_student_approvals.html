@@ -639,7 +639,7 @@
 
             <div class="left-head">
 
-                <a href="{% url 'admin_dashboard' %}" class="back-link">
+                <a href="{{ request.META.HTTP_REFERER|default:'#' }}" class="back-link">
 
                     <svg xmlns="http://www.w3.org/2000/svg"
                          width="22"
