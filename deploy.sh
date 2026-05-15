@@ -12,7 +12,7 @@ fi
 SCALE="${SCALE:-4}"
 
 # Default = docker compose
-ENGINE="${ENGINE:-docker}"
+ENGINE="${ENGINE:-podman}"
 
 # Podman uses podman-compose
 if [ "$ENGINE" = "podman" ]; then
@@ -37,6 +37,10 @@ $COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
 echo "Collecting static files..."
 $COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
   exec -T django python manage.py collectstatic --noinput
+
+echo "Restarting django..."
+$COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
+  up -d --force-recreate --no-deps --scale django="$SCALE" django
 
 echo "Restarting nginx..."
 $COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
