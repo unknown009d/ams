@@ -628,6 +628,38 @@ def admin_student_approvals(request):
     )
 
 @login_required
+def centre_management(request):
+
+    if request.user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    if request.method == "POST":
+
+        form = CentreForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+
+            messages.success(request, "Centre created successfully.")
+            return redirect("centre_management")
+
+        messages.error(request, "Please correct the errors below.")
+
+    else:
+        form = CentreForm()
+
+    centres = Centre.objects.all().order_by("-created_at")
+
+    return render(
+        request,
+        "centres/centre_management.html",
+        {
+            "form": form,
+            "centres": centres,
+        }
+    )
+    
+@login_required
 def archive_batch(request, batch_id):
     if request.user.role not in ["admin", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)

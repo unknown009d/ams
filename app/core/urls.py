@@ -206,5 +206,10 @@ urlpatterns = [
         views.unauthorized,
         name="unauthorized"
     ),
+    path(
+        "centres/",
+        views.centre_management,
+        name="centre_management"
+    ),
     
 ]

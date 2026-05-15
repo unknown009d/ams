@@ -860,12 +860,10 @@ def edit_batch_student(request, batch_id, student_id):
     })
 @login_required
 def batch_attendance_report(request, batch_id):
+
     if request.user.role not in ["admin", "teacher"]:
-        return render(
-            request,
-            "core/unauthorized.html",
-            status=403
-        )
+        return render(request, "core/unauthorized.html", status=403)
+
     batch = get_object_or_404(
         Batch.objects.select_related(
             "course",
@@ -878,34 +876,23 @@ def batch_attendance_report(request, batch_id):
     )
 
     if request.user.role == "teacher":
-
-        teacher = get_object_or_404(
-            TeacherProfile,
-            user=request.user
-        )
+        teacher = get_object_or_404(TeacherProfile, user=request.user)
 
         if batch.assigned_teacher != teacher:
-            return render(
-                request,
-                "core/unauthorized.html",
-                status=403
-            )
-    sessions = ClassSession.objects.filter(
-        batch=batch
-    ).order_by("-session_date")
+            return render(request, "core/unauthorized.html", status=403)
+
+    sessions = ClassSession.objects.filter(batch=batch)
+
+    total_sessions = sessions.count()   # ✅ ADD THIS
 
     approved_students = BatchStudent.objects.filter(
         batch=batch,
         is_approved=True
-    ).select_related(
-        "student",
-        "student__user"
-    )
+    ).select_related("student", "student__user")
 
     attendance_rows = []
 
     for batch_student in approved_students:
-
         student = batch_student.student
 
         attendance_qs = Attendance.objects.filter(
@@ -914,28 +901,15 @@ def batch_attendance_report(request, batch_id):
         )
 
         total_classes = attendance_qs.count()
+        present_count = attendance_qs.filter(status="present").count()
+        absent_count = attendance_qs.filter(status="absent").count()
 
-        present_count = attendance_qs.filter(
-            status="present"
-        ).count()
-
-        absent_count = attendance_qs.filter(
-            status="absent"
-        ).count()
-
-        percentage = 0
-
-        if total_classes > 0:
-            percentage = round(
-                (present_count / total_classes) * 100,
-                2
-            )
+        percentage = round((present_count / total_classes) * 100, 2) if total_classes else 0
 
         attendance_rows.append({
             "student": student,
-            "total_classes": total_classes,
-            "present_count": present_count,
-            "absent_count": absent_count,
+            "present": present_count,
+            "absent": absent_count,
             "percentage": percentage,
         })
 
@@ -944,10 +918,11 @@ def batch_attendance_report(request, batch_id):
         "batches/batch_attendance_report.html",
         {
             "batch": batch,
-            "sessions": sessions,
             "attendance_rows": attendance_rows,
+            "total_sessions": total_sessions,  
         }
-    )
+    )    
+    
 
 @login_required
 def edit_batch(request, batch_id):
