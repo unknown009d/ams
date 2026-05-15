@@ -24,7 +24,7 @@ fi
 echo "Using container engine: $ENGINE"
 
 #echo "Pulling latest code..."
-#git pull
+git pull
 
 echo "Building and starting containers..."
 $COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
