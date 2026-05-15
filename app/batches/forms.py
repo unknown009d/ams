@@ -5,6 +5,10 @@ from .models import Batch
 from courses.models import Course
 from teachers.models import TeacherProfile
 
+from django import forms
+from .models import Centre
+
+
 
 class BatchCreateForm(forms.ModelForm):
 
@@ -157,3 +161,29 @@ class BatchEditForm(forms.ModelForm):
         self.fields["name"].widget.attrs.update({
             "placeholder": "Enter unique batch name"
         })
+class CentreForm(forms.ModelForm):
+
+    class Meta:
+        model = Centre
+
+        fields = [
+            "centre_name",
+            "centre_code",
+            "address",
+            "is_active",
+        ]
+
+        widgets = {
+            "centre_name": forms.TextInput(attrs={
+                "placeholder": "Enter centre name"
+            }),
+
+            "centre_code": forms.TextInput(attrs={
+                "placeholder": "Enter centre code"
+            }),
+
+            "address": forms.Textarea(attrs={
+                "rows": 3,
+                "placeholder": "Enter address"
+            }),
+        }

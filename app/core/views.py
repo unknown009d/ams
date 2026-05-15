@@ -34,6 +34,8 @@ from courses.forms import CourseCreateForm
 from class_sessions.models import ClassSession
 from attendance.models import Attendance
 
+from batches.forms import CentreForm
+
 def index(request):
     return redirect('signin')
 def can_manage_batch(user, batch):
@@ -652,13 +654,13 @@ def centre_management(request):
 
     return render(
         request,
-        "centres/centre_management.html",
+        "core/centre_management.html",
         {
             "form": form,
             "centres": centres,
         }
     )
-    
+
 @login_required
 def archive_batch(request, batch_id):
     if request.user.role not in ["admin", "teacher"]:
