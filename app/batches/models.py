@@ -1,13 +1,49 @@
 from django.db import models
 from django.conf import settings
 import uuid
-
+from django.db.models import Max
 from teachers.models import TeacherProfile
 from students.models import StudentProfile
 from courses.models import Course
 
 
+class Centre(models.Model):
+    centre_name = models.CharField(
+        max_length=255
+    )
+
+    centre_code = models.CharField(
+        max_length=50,
+        unique=True
+    )
+
+    address = models.TextField(
+        blank=True,
+        null=True
+    )
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return f"{self.centre_name} ({self.centre_code})"
+
+
 class Batch(models.Model):
+
+    centre = models.ForeignKey(
+        Centre,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="batches"
+    )
+
     name = models.CharField(max_length=150, unique=True)
 
     course = models.ForeignKey(
@@ -18,13 +54,12 @@ class Batch(models.Model):
     )
 
     assigned_teacher = models.ForeignKey(
-        "teachers.TeacherProfile",
+        TeacherProfile,
         on_delete=models.SET_NULL,
         null=True,
         blank=True,
         related_name="batches"
     )
-
     is_approved = models.BooleanField(default=False)
 
     is_closed = models.BooleanField(default=False)
@@ -67,31 +102,50 @@ class BatchRegistrationLink(models.Model):
 
 class BatchStudent(models.Model):
     batch = models.ForeignKey(
-        Batch,
+        "batches.Batch",
         on_delete=models.CASCADE,
         related_name="batch_students"
     )
 
     student = models.ForeignKey(
-        StudentProfile,
+        "students.StudentProfile",
         on_delete=models.CASCADE,
         related_name="batch_students"
     )
 
+    is_approved = models.BooleanField(default=False)
+
+    form_number = models.PositiveIntegerField(null=True, blank=True)
+
     registration_link = models.ForeignKey(
-        BatchRegistrationLink,
+        "batches.BatchRegistrationLink",
         on_delete=models.SET_NULL,
         null=True,
         blank=True
     )
 
-    is_approved = models.BooleanField(default=False)
-
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         unique_together = ("batch", "student")
-        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["batch", "form_number"],
+                name="unique_form_number_per_batch"
+            )
+        ]
+
+    def save(self, *args, **kwargs):
+        if self.form_number is None:
+            last_form_number = BatchStudent.objects.filter(
+                batch=self.batch
+            ).aggregate(
+                max_number=Max("form_number")
+            )["max_number"]
+
+            self.form_number = 1 if last_form_number is None else last_form_number + 1
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.student.user.full_name} - {self.batch.name}"
+        return f"{self.batch.name} - {self.student.user.full_name} - Form No: {self.form_number}"

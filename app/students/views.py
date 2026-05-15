@@ -36,7 +36,6 @@ def student_signup(request):
             address=form.cleaned_data["address"],
             phone_number=form.cleaned_data["phone_number"],
             aadhar_no=form.cleaned_data["aadhar_no"],
-            roll_number=form.cleaned_data["roll_number"]
         )
 
         messages.success(request, "Student account created successfully. Please sign in.")

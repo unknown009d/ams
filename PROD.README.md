@@ -17,10 +17,14 @@ This document explains how to run the project in **production mode** using Docke
 Create or update your `.env` file:
 
 ```env
+UID=1000
+GID=1000
+
 DJANGO_PROJECT_NAME=config
 DJANGO_SUPERUSER_USERNAME=admin
 DJANGO_SUPERUSER_EMAIL=admin@example.com
 DJANGO_SUPERUSER_PASSWORD=StrongPasswordHere
+DJANGO_SUPERUSER_FULL_NAME=Admin
 
 MYSQL_DATABASE=app_db
 MYSQL_USER=app
@@ -32,6 +36,10 @@ MYSQL_PORT=3306
 DEBUG=0
 SECRET_KEY=your-very-long-random-secret-key
 ALLOWED_HOSTS=127.0.0.1,localhost,your-server-ip,your-domain.com # Change with your IP and Domain
+CSRF_TRUSTED_ORIGINS=https://*.trycloudflare.com # remove if not needed
+
+EMAIL_HOST_USER=noreply.company@example.com
+EMAIL_HOST_PASSWORD="secret code here"
 ```
 
 >NOTE: Make sure to remove the UID and GID for deafult root (only in production)
@@ -39,6 +47,11 @@ ALLOWED_HOSTS=127.0.0.1,localhost,your-server-ip,your-domain.com # Change with y
 ---
 
 ## Build & Start Production
+Create static_build folder:
+
+```bash
+mkdir static_build
+```
 
 Run from project root:
 
