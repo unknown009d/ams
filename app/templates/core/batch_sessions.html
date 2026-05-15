@@ -7,19 +7,22 @@
 
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --bg: #f4f6f8;
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --primary-soft: #eff6ff;
+            --bg: #f3f4f6;
             --card: #ffffff;
-            --text: #1f2937;
+            --text: #111827;
             --muted: #6b7280;
-            --border: #dfe3e8;
+            --border: #e5e7eb;
             --danger: #dc2626;
-            --danger-dark: #b91c1c;
+            --danger-dark: #991b1b;
             --success-bg: #ecfdf5;
             --success-text: #166534;
-            --soft-blue: #eff6ff;
-            --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+            --warning-bg: #fff7ed;
+            --warning-text: #9a3412;
+            --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            --radius: 18px;
         }
 
         * {
@@ -30,8 +33,11 @@
         }
 
         body {
-            background: var(--bg);
+            background:
+                radial-gradient(circle at top left, #dbeafe 0, transparent 32%),
+                var(--bg);
             color: var(--text);
+            min-height: 100vh;
         }
 
         a {
@@ -44,43 +50,59 @@
         }
 
         .container {
-            max-width: 1150px;
+            max-width: 1180px;
             margin: 0 auto;
         }
 
-        .topbar {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 24px;
-            margin-bottom: 20px;
+        .hero {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            border-radius: 24px;
+            padding: 28px;
+            color: white;
             box-shadow: var(--shadow);
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .topbar-row {
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            right: -70px;
+            top: -80px;
+        }
+
+        .hero-row {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            gap: 16px;
+            gap: 18px;
             flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
         }
 
-        .topbar h1 {
-            font-size: 28px;
+        .hero h1 {
+            font-size: 32px;
             margin-bottom: 10px;
+            letter-spacing: -0.5px;
         }
 
-        .topbar p {
-            color: var(--muted);
+        .hero p {
             font-size: 14px;
-            margin-bottom: 6px;
+            margin-bottom: 7px;
+            color: #dbeafe;
         }
 
-        .topbar strong {
-            color: var(--text);
+        .hero strong {
+            color: white;
         }
 
-        .top-actions {
+        .hero-actions {
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
@@ -90,25 +112,25 @@
             background: var(--success-bg);
             color: var(--success-text);
             border: 1px solid #bbf7d0;
-            padding: 12px 14px;
-            border-radius: 10px;
-            margin-bottom: 10px;
+            padding: 13px 16px;
+            border-radius: 14px;
+            margin-bottom: 14px;
             font-weight: 700;
             font-size: 14px;
         }
 
         .summary-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 14px;
-            margin-bottom: 20px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
         }
 
         .summary-card {
-            background: var(--card);
+            background: rgba(255, 255, 255, 0.95);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px;
+            border-radius: var(--radius);
+            padding: 20px;
             box-shadow: var(--shadow);
         }
 
@@ -116,33 +138,41 @@
             display: block;
             color: var(--muted);
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
             margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
         }
 
         .summary-card h2 {
             font-size: 28px;
+            line-height: 1.2;
+        }
+
+        .summary-card .small-title {
+            font-size: 20px;
+            word-break: break-word;
         }
 
         .card {
             background: var(--card);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 22px;
+            border-radius: 24px;
+            padding: 24px;
             box-shadow: var(--shadow);
         }
 
         .section-header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
+            align-items: center;
             gap: 16px;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
             flex-wrap: wrap;
         }
 
         .section-header h2 {
-            font-size: 22px;
+            font-size: 24px;
             margin-bottom: 6px;
         }
 
@@ -151,85 +181,39 @@
             font-size: 14px;
         }
 
-        .table-wrap {
-            width: 100%;
-            overflow-x: auto;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            background: white;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            min-width: 850px;
-        }
-
-        th {
-            background: #f9fafb;
-            color: #374151;
-            text-align: left;
-            font-size: 13px;
-            padding: 13px;
-            border-bottom: 1px solid var(--border);
-            white-space: nowrap;
-        }
-
-        td {
-            padding: 13px;
-            border-bottom: 1px solid var(--border);
-            font-size: 14px;
-            vertical-align: middle;
-        }
-
-        tr:last-child td {
-            border-bottom: none;
-        }
-
-        tr:hover td {
-            background: #f9fafb;
-        }
-
-        .pill {
-            display: inline-flex;
-            align-items: center;
-            background: var(--soft-blue);
-            color: var(--primary);
-            padding: 7px 11px;
-            border-radius: 999px;
-            font-size: 13px;
-            font-weight: 800;
-            white-space: nowrap;
-        }
-
-        .pill-muted {
-            background: #f1f5f9;
-            color: #475569;
-        }
-
         .btn {
             border: none;
             background: var(--primary);
             color: white;
-            padding: 10px 14px;
-            border-radius: 9px;
+            padding: 11px 16px;
+            border-radius: 12px;
             font-weight: 800;
             font-size: 14px;
             cursor: pointer;
-            text-decoration: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 40px;
+            min-height: 42px;
             white-space: nowrap;
+            transition: 0.2s ease;
         }
 
         .btn:hover {
             background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-light {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-light:hover {
+            background: #eff6ff;
         }
 
         .btn-soft {
-            background: #eef2ff;
+            background: var(--primary-soft);
             color: var(--primary);
         }
 
@@ -246,9 +230,69 @@
         }
 
         .btn-small {
-            padding: 8px 11px;
-            font-size: 13px;
             min-height: 36px;
+            padding: 8px 12px;
+            font-size: 13px;
+            border-radius: 10px;
+        }
+
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 760px;
+        }
+
+        th {
+            background: #f9fafb;
+            color: #374151;
+            text-align: left;
+            font-size: 13px;
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        td {
+            padding: 14px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: #f9fafb;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .pill-muted {
+            background: #f1f5f9;
+            color: #475569;
         }
 
         .row-actions {
@@ -257,55 +301,44 @@
             flex-wrap: wrap;
         }
 
-        .bottom-actions {
-            margin-top: 18px;
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .empty {
-            text-align: center;
-            color: var(--muted);
-            padding: 22px;
-        }
-
         .mobile-session-list {
             display: none;
         }
 
         .session-card {
-            background: white;
+            background: #ffffff;
             border: 1px solid var(--border);
-            border-radius: 14px;
+            border-radius: 18px;
             padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+        }
+
+        .session-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
             margin-bottom: 12px;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
         }
 
         .session-card h3 {
-            font-size: 17px;
-            margin-bottom: 12px;
+            font-size: 18px;
+            line-height: 1.3;
         }
 
         .session-row {
             display: grid;
-            grid-template-columns: 135px 1fr;
+            grid-template-columns: 120px 1fr;
             gap: 10px;
-            padding: 9px 0;
+            padding: 10px 0;
             border-top: 1px solid #f1f5f9;
             font-size: 14px;
-        }
-
-        .session-row:first-of-type {
-            border-top: none;
         }
 
         .session-label {
             color: var(--muted);
             font-weight: 800;
-            font-size: 13px;
         }
 
         .session-value {
@@ -314,50 +347,73 @@
 
         .session-actions {
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 8px;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
             margin-top: 14px;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 26px;
+            font-weight: 700;
         }
 
         @media (max-width: 900px) {
             .page {
-                padding: 16px;
+                padding: 18px;
+            }
+
+            .hero h1 {
+                font-size: 28px;
             }
 
             .summary-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: repeat(2, 1fr);
             }
 
-            .topbar h1 {
-                font-size: 25px;
+            .summary-grid .summary-card:first-child {
+                grid-column: span 2;
             }
         }
 
         @media (max-width: 768px) {
             .page {
-                padding: 12px;
+                padding: 14px;
             }
 
-            .topbar,
-            .card,
-            .summary-card {
-                padding: 16px;
-                border-radius: 12px;
+            .hero {
+                padding: 22px;
+                border-radius: 20px;
             }
 
-            .topbar-row,
+            .hero-row,
             .section-header {
                 display: block;
             }
 
-            .top-actions {
-                margin-top: 14px;
+            .hero-actions {
+                margin-top: 16px;
                 display: grid;
                 grid-template-columns: 1fr;
             }
 
             .summary-grid {
                 grid-template-columns: 1fr;
+            }
+
+            .summary-grid .summary-card:first-child {
+                grid-column: auto;
+            }
+
+            .card {
+                padding: 18px;
+                border-radius: 20px;
+            }
+
+            .section-header .btn {
+                margin-top: 14px;
+                width: 100%;
             }
 
             .table-wrap {
@@ -368,31 +424,61 @@
                 display: block;
             }
 
-            .bottom-actions {
-                display: grid;
-                grid-template-columns: 1fr;
-            }
-
             .btn {
                 width: 100%;
             }
         }
 
         @media (max-width: 480px) {
-            .topbar h1 {
-                font-size: 22px;
+            .page {
+                padding: 10px;
+            }
+
+            .hero {
+                padding: 18px;
+                border-radius: 16px;
+            }
+
+            .hero h1 {
+                font-size: 24px;
+            }
+
+            .hero p {
+                font-size: 13px;
+            }
+
+            .summary-card {
+                padding: 16px;
+                border-radius: 16px;
+            }
+
+            .summary-card h2 {
+                font-size: 24px;
+            }
+
+            .summary-card .small-title {
+                font-size: 18px;
             }
 
             .section-header h2 {
-                font-size: 20px;
+                font-size: 21px;
             }
 
-            .session-row {
+            .session-card-top {
                 display: block;
             }
 
-            .session-label {
-                margin-bottom: 4px;
+            .session-card h3 {
+                margin-bottom: 10px;
+            }
+
+            .session-row {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+
+            .session-actions {
+                grid-template-columns: 1fr;
             }
         }
     </style>
@@ -402,25 +488,30 @@
 
 <div class="page">
     <div class="container">
-        <section class="topbar">
-            <div class="topbar-row">
+
+        <section class="hero">
+            <div class="hero-row">
                 <div>
                     <h1>Batch Sessions</h1>
-                    <p><strong>Batch:</strong> {{ batch.name }}</p>
+
+                    <p>
+                        <strong>Batch:</strong> {{ batch.name }}
+                    </p>
 
                     {% if batch.course %}
-                        <p><strong>Course:</strong> {{ batch.course.name }}</p>
+                        <p>
+                            <strong>Course:</strong> {{ batch.course.name }}
+                        </p>
                     {% endif %}
                 </div>
 
-                <div class="top-actions">
-
+                <div class="hero-actions">
                     {% if request.user.role == "admin" %}
-                        <a href="{% url 'admin_dashboard' %}" class="btn btn-soft">
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-light">
                             Back to Dashboard
                         </a>
                     {% elif request.user.role == "teacher" %}
-                        <a href="{% url 'teacher_dashboard' %}" class="btn btn-soft">
+                        <a href="{% url 'teacher_dashboard' %}" class="btn btn-light">
                             Back to Dashboard
                         </a>
                     {% endif %}
@@ -430,7 +521,9 @@
 
         {% if messages %}
             {% for message in messages %}
-                <div class="message">{{ message }}</div>
+                <div class="message">
+                    {{ message }}
+                </div>
             {% endfor %}
         {% endif %}
 
@@ -442,12 +535,12 @@
 
             <div class="summary-card">
                 <span>Batch Name</span>
-                <h2 style="font-size: 20px;">{{ batch.name }}</h2>
+                <h2 class="small-title">{{ batch.name }}</h2>
             </div>
 
             <div class="summary-card">
                 <span>Course</span>
-                <h2 style="font-size: 20px;">
+                <h2 class="small-title">
                     {% if batch.course %}
                         {{ batch.course.name }}
                     {% else %}
@@ -461,7 +554,7 @@
             <div class="section-header">
                 <div>
                     <h2>Attendance Sessions</h2>
-                    <p>Create sessions and manage attendance for this batch.</p>
+                    <p>Create, edit, and manage attendance sessions for this batch.</p>
                 </div>
 
                 <a href="{% url 'take_attendance_for_today' batch.id %}" class="btn">
@@ -475,7 +568,7 @@
                     <tr>
                         <th>Date</th>
                         <th>Session Time</th>
-                        <th>Attendance Saved At</th>
+                        <th>Saved At</th>
                         <th>Actions</th>
                     </tr>
                     </thead>
@@ -495,7 +588,9 @@
                                         {{ session.session_time|time:"h:i A" }}
                                     </span>
                                 {% else %}
-                                    <span class="pill pill-muted">No time</span>
+                                    <span class="pill pill-muted">
+                                        No time
+                                    </span>
                                 {% endif %}
                             </td>
 
@@ -541,12 +636,18 @@
             <div class="mobile-session-list">
                 {% for session in sessions %}
                     <div class="session-card">
-                        <h3>Session - {{ session.session_date|date:"d-m-Y" }}</h3>
+                        <div class="session-card-top">
+                            <div>
+                                <h3>Session - {{ session.session_date|date:"d-m-Y" }}</h3>
+                            </div>
+                        </div>
 
                         <div class="session-row">
                             <div class="session-label">Date</div>
                             <div class="session-value">
-                                <span class="pill">{{ session.session_date|date:"d-m-Y" }}</span>
+                                <span class="pill">
+                                    {{ session.session_date|date:"d-m-Y" }}
+                                </span>
                             </div>
                         </div>
 
@@ -554,9 +655,13 @@
                             <div class="session-label">Session Time</div>
                             <div class="session-value">
                                 {% if session.session_time %}
-                                    <span class="pill">{{ session.session_time|time:"h:i A" }}</span>
+                                    <span class="pill">
+                                        {{ session.session_time|time:"h:i A" }}
+                                    </span>
                                 {% else %}
-                                    <span class="pill pill-muted">No time</span>
+                                    <span class="pill pill-muted">
+                                        No time
+                                    </span>
                                 {% endif %}
                             </div>
                         </div>
@@ -569,14 +674,16 @@
                                         {{ session.attendance_saved_at|date:"d-m-Y h:i A" }}
                                     </span>
                                 {% else %}
-                                    <span class="pill pill-muted">Not saved yet</span>
+                                    <span class="pill pill-muted">
+                                        Not saved yet
+                                    </span>
                                 {% endif %}
                             </div>
                         </div>
 
                         <div class="session-actions">
                             <a href="{% url 'take_attendance_session' session.id %}" class="btn">
-                                 Edit Attendance
+                                Edit Attendance
                             </a>
 
                             <a

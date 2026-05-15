@@ -113,7 +113,7 @@
             border: none;
             background: var(--primary);
             color: white;
-            padding: 10px 12px;
+            padding: 11px 14px;
             border-radius: 12px;
             font-size: 13px;
             font-weight: 900;
@@ -132,33 +132,103 @@
             color: white !important;
         }
 
+        .clear-btn {
+            background: #f3f4f6;
+            color: var(--text);
+        }
+
+        .clear-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .search-filter-box {
+            background: rgba(255,255,255,0.96);
+            border: 1px solid rgba(229,231,235,0.9);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .search-filter-title {
+            font-size: 18px;
+            font-weight: 900;
+            margin-bottom: 16px;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .search-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .search-group label {
+            font-size: 13px;
+            font-weight: 900;
+            color: var(--muted);
+        }
+
+        .search-group input,
+        .search-group select {
+            width: 100%;
+            height: 46px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0 14px;
+            font-size: 14px;
+            background: white;
+            outline: none;
+        }
+
+        .search-group input:focus,
+        .search-group select:focus {
+            border-color: var(--primary);
+        }
+
+        .search-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
         .batch-list {
             display: grid;
-            gap: 16px;
+            gap: 18px;
         }
 
         .batch-card {
             background: rgba(255,255,255,0.96);
             border: 1px solid rgba(229,231,235,0.9);
             border-radius: var(--radius);
-            padding: 18px;
+            padding: 20px;
             box-shadow: var(--shadow);
-            display: grid;
-            grid-template-columns: 1.15fr 1.55fr 1.2fr;
+        }
+
+        .batch-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
             gap: 18px;
-            align-items: stretch;
-            position: relative;
+            margin-bottom: 18px;
         }
 
         .batch-main {
             display: flex;
             gap: 14px;
             min-width: 0;
+            flex: 1;
         }
 
         .batch-icon {
-            width: 54px;
-            height: 54px;
+            width: 58px;
+            height: 58px;
             border-radius: 18px;
             background: linear-gradient(135deg, #2563eb, #4f46e5);
             color: white;
@@ -172,97 +242,37 @@
 
         .batch-title {
             min-width: 0;
+            flex: 1;
         }
 
         .batch-title h2 {
-            font-size: 20px;
-            margin-bottom: 7px;
+            font-size: 21px;
+            margin-bottom: 8px;
             word-break: break-word;
         }
 
         .batch-title p {
             color: var(--muted);
             font-size: 14px;
-            line-height: 1.5;
+            line-height: 1.6;
             word-break: break-word;
-        }
-
-        .details-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .detail-box {
-            background: #f9fafb;
-            border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 13px;
-            min-width: 0;
-        }
-
-        .detail-label {
-            color: var(--muted);
-            font-size: 11px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 7px;
-        }
-
-        .detail-value {
-            color: var(--text);
-            font-size: 14px;
-            font-weight: 900;
-            line-height: 1.4;
-            word-break: break-word;
-        }
-
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: fit-content;
-            padding: 7px 11px;
-            border-radius: 999px;
-            font-size: 12px;
-            font-weight: 900;
-            white-space: nowrap;
-        }
-
-        .badge-success {
-            background: var(--success-bg);
-            color: var(--success-text);
-        }
-
-        .badge-muted {
-            background: #f1f5f9;
-            color: #475569;
-        }
-
-        .right-panel {
-            display: grid;
-            gap: 12px;
-            align-content: start;
         }
 
         .menu-wrapper {
             position: relative;
-            display: flex;
-            justify-content: flex-end;
+            flex-shrink: 0;
         }
 
         .menu-button {
             width: 42px;
             height: 42px;
             border: 1px solid var(--border);
-            background: #ffffff;
+            background: white;
             color: var(--text);
             border-radius: 14px;
             font-size: 22px;
             font-weight: 900;
             cursor: pointer;
-            line-height: 1;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -279,13 +289,13 @@
             position: absolute;
             top: 48px;
             right: 0;
-            width: 230px;
+            width: 240px;
             background: white;
             border: 1px solid var(--border);
             border-radius: 16px;
             box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
             padding: 8px;
-            z-index: 50;
+            z-index: 100;
         }
 
         .dropdown-menu.show {
@@ -299,7 +309,7 @@
             width: 100%;
             border: none;
             text-decoration: none;
-            background: #ffffff;
+            background: white;
             color: var(--text);
             padding: 10px 12px;
             border-radius: 11px;
@@ -315,47 +325,97 @@
             background: #f3f4f6;
         }
 
-        .dropdown-menu .primary-link {
-            color: var(--primary);
+        .primary-link {
+            color: var(--primary) !important;
         }
 
-        .dropdown-menu .danger-action {
-            color: var(--danger);
+        .danger-action {
+            color: var(--danger) !important;
         }
 
-        .dropdown-menu .danger-action:hover {
-            background: #fef2f2;
-            color: var(--danger-dark);
-        }
-
-        .closed-text {
-            color: var(--muted) !important;
-            background: #f1f5f9 !important;
-            font-size: 12px !important;
-            line-height: 1.5;
-            cursor: default !important;
+        .danger-action:hover {
+            background: #fef2f2 !important;
+            color: var(--danger-dark) !important;
         }
 
         .text-green {
             color: var(--success-text) !important;
-            background-color: var(--success-bg) !important;
+            background: var(--success-bg) !important;
         }
 
         .deactivatelink {
             color: var(--danger-dark) !important;
-            background-color: var(--danger-bg) !important;
+            background: var(--danger-bg) !important;
+        }
+
+        .closed-text {
+            background: #f1f5f9 !important;
+            color: var(--muted) !important;
+            cursor: default !important;
+            line-height: 1.5;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .detail-box {
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        .detail-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            color: var(--text);
+            font-size: 14px;
+            font-weight: 900;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 900;
+        }
+
+        .badge-success {
+            background: var(--success-bg);
+            color: var(--success-text);
+        }
+
+        .badge-muted {
+            background: #f1f5f9;
+            color: #475569;
         }
 
         .registration-card {
             background: #f9fafb;
             border: 1px solid var(--border);
             border-radius: 16px;
-            padding: 13px;
+            padding: 14px;
         }
 
         .registration-card h3 {
-            font-size: 14px;
-            margin-bottom: 10px;
+            font-size: 15px;
+            margin-bottom: 12px;
         }
 
         .copy-row {
@@ -378,7 +438,7 @@
             border: none;
             background: var(--primary);
             color: white;
-            padding: 10px 12px;
+            padding: 10px 14px;
             border-radius: 12px;
             font-size: 13px;
             font-weight: 900;
@@ -391,15 +451,14 @@
 
         .link-actions {
             display: grid;
-            grid-template-columns: 1fr;
             gap: 8px;
-            margin-top: 9px;
+            margin-top: 10px;
         }
 
         .no-link {
             color: var(--muted);
             background: #f1f5f9;
-            padding: 11px 12px;
+            padding: 12px;
             border-radius: 12px;
             font-size: 13px;
             font-weight: 800;
@@ -440,13 +499,11 @@
             padding: 24px;
             text-align: center;
             position: relative;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
         }
 
         .qr-modal-box h3 {
             font-size: 20px;
             margin-bottom: 6px;
-            padding: 0 28px;
         }
 
         .qr-modal-box p {
@@ -473,50 +530,37 @@
             height: 32px;
             border-radius: 50%;
             background: #f3f4f6;
-            color: #111827;
-            font-size: 22px;
-            line-height: 1;
-            padding: 0;
             border: none;
+            font-size: 22px;
             cursor: pointer;
         }
 
-        .qr-close:hover {
-            background: #e5e7eb;
-        }
-
         @media (max-width: 1200px) {
-            .batch-card {
-                grid-template-columns: 1fr;
+            .details-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
-            .menu-wrapper {
-                justify-content: flex-start;
-            }
-
-            .dropdown-menu {
-                left: 0;
-                right: auto;
+            .search-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 
-        @media (max-width: 720px) {
+        @media (max-width: 768px) {
+
             body {
                 padding: 14px;
             }
 
             .hero {
                 padding: 18px;
-                border-radius: 18px;
             }
 
             .hero-row {
                 flex-direction: column;
-                align-items: stretch;
             }
 
             .hero h1 {
-                font-size: 26px;
+                font-size: 28px;
             }
 
             .hero-actions {
@@ -531,13 +575,33 @@
                 text-align: center;
             }
 
-            .batch-card {
-                padding: 16px;
-                border-radius: 18px;
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-btns {
+                flex-direction: column;
+            }
+
+            .batch-top {
+                flex-direction: column;
             }
 
             .batch-main {
                 flex-direction: column;
+            }
+
+            .menu-wrapper {
+                width: 100%;
+                display: flex;
+                justify-content: flex-start;
+            }
+
+            .dropdown-menu {
+                left: 0;
+                right: auto;
+                width: 100%;
+                max-width: 320px;
             }
 
             .details-grid {
@@ -550,11 +614,6 @@
 
             .copy-row button {
                 width: 100%;
-            }
-
-            .dropdown-menu {
-                width: 100%;
-                min-width: 230px;
             }
 
             .qr-modal-box {
@@ -576,24 +635,27 @@
 
     {% if request.user.role == "admin" %}
         <a href="{% url 'admin_dashboard' %}" class="back-link">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg> Back to Admin Dashboard
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>  Back to Admin Dashboard
         </a>
     {% elif request.user.role == "teacher" %}
         <a href="{% url 'teacher_dashboard' %}" class="back-link">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg> Back to Teacher Dashboard
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>  Back to Teacher Dashboard
         </a>
     {% endif %}
 
     <section class="hero">
         <div class="hero-row">
+
             <div>
                 <h1>Approved Batches</h1>
+
                 <p>
-                    Manage approved batches, assigned teachers, registration links, QR codes and student registrations.
+                    Manage approved batches, registration links, QR codes and student registrations.
                 </p>
             </div>
 
             <div class="hero-actions">
+
                 <a href="{% url 'archived_batches' %}" class="btn">
                     View Archived Batches
                 </a>
@@ -601,23 +663,71 @@
                 <div class="header-count">
                     {{ batches|length }} Approved Batch{{ batches|length|pluralize:"es" }}
                 </div>
+
             </div>
+
         </div>
+    </section>
+
+    <section class="search-filter-box">
+        <div class="search-filter-title">Search & Filter Batches</div>
+
+        <form method="GET">
+            <div class="search-grid">
+
+                <div class="search-group">
+                    <label>Search Batch</label>
+                    <input type="text" name="search" value="{{ request.GET.search }}">
+                </div>
+
+                <div class="search-group">
+                    <label>Center Name</label>
+                    <select name="center">
+                        <option value="">All Centers</option>
+                        {% for center in centres %}
+                            <option value="{{ center.id }}"
+                                {% if request.GET.center == center.id|stringformat:"s" %}selected{% endif %}>
+                                {{ center.centre_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="search-group">
+                    <label>Created From</label>
+                    <input type="date" name="from_date" value="{{ request.GET.from_date }}">
+                </div>
+
+                <div class="search-group">
+                    <label>Created To</label>
+                    <input type="date" name="to_date" value="{{ request.GET.to_date }}">
+                </div>
+
+            </div>
+
+            <div class="search-btns">
+                <button type="submit" class="btn">Search</button>
+                <a href="{% url 'admin_approved_batches' %}" class="btn clear-btn">Clear Filter</a>
+            </div>
+        </form>
     </section>
 
     <section class="batch-list">
 
         {% for batch in batches %}
-            <article class="batch-card">
+
+        <article class="batch-card">
+
+            <div class="batch-top">
 
                 <div class="batch-main">
+
                     <div class="batch-icon">
                         {{ batch.name|slice:":1"|upper }}
                     </div>
 
                     <div class="batch-title">
                         <h2>{{ batch.name }}</h2>
-
                         <p>
                             {% if batch.course %}
                                 {{ batch.course.course_type.name }} · {{ batch.course.name }}
@@ -625,202 +735,118 @@
                                 No course assigned
                             {% endif %}
                         </p>
-
+                        <p>
+                            Center:
+                            <strong>{% if batch.centre %}
+                                {{ batch.centre.centre_name }}
+                            {% else %}
+                                No Center Assigned
+                            {% endif %}
+                        </strong>
+                        </p>
                         <p>
                             Teacher:
-                            {% if batch.assigned_teacher %}
-                                <strong>{{ batch.assigned_teacher.user.full_name }}</strong>
-                            {% else %}
-                                <strong>Not Assigned</strong>
-                            {% endif %}
+                            <strong>
+                                {{ batch.assigned_teacher.user.full_name|default:"Not Assigned" }}
+                            </strong>
                         </p>
                     </div>
-                </div>
-
-                <div class="details-grid">
-
-                    <div class="detail-box">
-                        <div class="detail-label">Course Type</div>
-                        <div class="detail-value">
-                            {% if batch.course and batch.course.course_type %}
-                                {{ batch.course.course_type.name }}
-                            {% else %}
-                                No Course Type
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Course Name</div>
-                        <div class="detail-value">
-                            {% if batch.course %}
-                                {{ batch.course.name }}
-                            {% else %}
-                                No Course
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Created At</div>
-                        <div class="detail-value">
-                            {{ batch.created_at|date:"d-m-Y h:i A" }}
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Updated At</div>
-                        <div class="detail-value">
-                            {{ batch.updated_at|date:"d-m-Y h:i A" }}
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Link Status</div>
-                        <div class="detail-value">
-                            {% if batch.active_link and not batch.is_closed %}
-                                <span class="badge badge-success">Active</span>
-                            {% else %}
-                                <span class="badge badge-muted">Inactive</span>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Batch Status</div>
-                        <div class="detail-value">
-                            {% if batch.is_closed %}
-                                <span class="badge badge-muted">Closed</span>
-                                <br>
-                                <span style="font-size:12px;color:var(--muted);">
-                                    {{ batch.ended_at|date:"d-m-Y h:i A" }}
-                                </span>
-                            {% else %}
-                                <span class="badge badge-success">Running</span>
-                            {% endif %}
-                        </div>
-                    </div>
 
                 </div>
 
-                <div class="right-panel">
+                <div class="menu-wrapper">
 
-                    <div class="menu-wrapper">
-                        <button
-                            type="button"
-                            class="menu-button"
-                            onclick="toggleMenu('{{ batch.id }}')"
-                            aria-label="Open batch actions"
-                        >
-                            ⋮
-                        </button>
+                    <button type="button" class="menu-button"
+                        onclick="toggleMenu('{{ batch.id }}')">⋮</button>
 
-                        <div id="menu-{{ batch.id }}" class="dropdown-menu">
+                    <div id="menu-{{ batch.id }}" class="dropdown-menu">
 
-                           <a href="{% url 'edit_batch' batch.id %}" class="primary-link">
-                                Edit Batch
-                            </a>
+                        <a href="{% url 'edit_batch' batch.id %}" class="primary-link">
+                            Edit Batch
+                        </a>
 
-                            <a href="{% url 'batch_student_list' batch.id %}" class="primary-link">
-                                View Students
-                            </a>
+                        <a href="{% url 'batch_student_list' batch.id %}" class="primary-link">
+                            View Students
+                        </a>
 
-                            {% if not batch.is_closed %}
+                        <!-- ADDED REPORT BUTTON -->
+                        <a href="{% url 'batch_attendance_report' batch.id %}" class="primary-link">
+                            Attendance Report
+                        </a>
 
-                                {% if not batch.active_link %}
-                                    <a href="{% url 'activate_batch' batch.id %}" class="text-green">
-                                        Activate Link
-                                    </a>
-                                {% else %}
-                                    <a href="{% url 'deactivate_batch' batch.id %}" class="deactivatelink">
-                                        Deactivate Link
-                                    </a>
-                                {% endif %}
+                        {% if not batch.is_closed %}
 
-                                <a href="{% url 'manual_register_student' batch.id %}">
-                                    Manual Registration
+                            {% if not batch.active_link %}
+                                <a href="{% url 'activate_batch' batch.id %}" class="text-green">
+                                    Activate Link
                                 </a>
-
-                                <form
-                                    method="post"
-                                    action="{% url 'archive_batch' batch.id %}"
-                                    onsubmit="return confirm('Are you sure you want to archive this batch?');"
-                                >
-                                    {% csrf_token %}
-                                    <button type="submit" class="danger-action">
-                                        Archive Batch
-                                    </button>
-                                </form>
-
                             {% else %}
-                                <span class="closed-text">
-                                    Batch ended on {{ batch.ended_at|date:"d-m-Y h:i A" }}
-                                </span>
+                                <a href="{% url 'deactivate_batch' batch.id %}" class="deactivatelink">
+                                    Deactivate Link
+                                </a>
                             {% endif %}
 
-                        </div>
-                    </div>
+                            <a href="{% url 'manual_register_student' batch.id %}">
+                                Manual Registration
+                            </a>
 
-                    <div class="registration-card">
-                        <h3>Registration Link</h3>
-
-                        {% if batch.active_link and not batch.is_closed %}
-                            <div class="copy-row">
-                                <input
-                                    type="text"
-                                    value="{{ batch.registration_url }}"
-                                    id="link-{{ batch.id }}"
-                                    readonly
-                                >
-
-                                <button type="button" onclick="copyLink('{{ batch.id }}')">
-                                    Copy
+                            <form method="post"
+                                  action="{% url 'archive_batch' batch.id %}"
+                                  onsubmit="return confirm('Are you sure you want to archive this batch?');">
+                                {% csrf_token %}
+                                <button type="submit" class="danger-action">
+                                    Archive Batch
                                 </button>
-                            </div>
+                            </form>
 
-                            <div class="link-actions">
-                                <button
-                                    type="button"
-                                    class="btn btn-dark"
-                                    onclick="openQR('{{ batch.id }}')"
-                                >
-                                    Open QR
-                                </button>
-                            </div>
-
-                            <div id="qr-modal-{{ batch.id }}" class="qr-modal">
-                                <div class="qr-modal-box">
-                                    <button
-                                        type="button"
-                                        class="qr-close"
-                                        onclick="closeQR('{{ batch.id }}')"
-                                    >
-                                        ×
-                                    </button>
-
-                                    <h3>{{ batch.name }}</h3>
-
-                                    <img
-                                        src="data:image/png;base64,{{ batch.qr_code }}"
-                                        alt="QR Code for {{ batch.name }}"
-                                        class="qr-modal-img"
-                                    >
-
-                                    <p>Scan this QR code to open the registration form.</p>
-                                </div>
-                            </div>
                         {% else %}
-                            <span class="no-link">No active registration link</span>
+                            <span class="closed-text">
+                                Batch ended on {{ batch.ended_at|date:"d-m-Y h:i A" }}
+                            </span>
                         {% endif %}
+
                     </div>
 
                 </div>
 
-            </article>
-        {% empty %}
-            <div class="empty">
-                No approved batches found.
             </div>
+
+            <div class="details-grid">
+
+                <div class="detail-box">
+                    <div class="detail-label">Course Type</div>
+                    <div class="detail-value">
+                        {{ batch.course.course_type.name|default:"No Course Type" }}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Course Name</div>
+                    <div class="detail-value">
+                        {{ batch.course.name|default:"No Course" }}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Created At</div>
+                    <div class="detail-value">
+                        {{ batch.created_at|date:"d-m-Y h:i A" }}
+                    </div>
+                </div>
+
+                <div class="detail-box">
+                    <div class="detail-label">Updated At</div>
+                    <div class="detail-value">
+                        {{ batch.updated_at|date:"d-m-Y h:i A" }}
+                    </div>
+                </div>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+            <div class="empty">No approved batches found.</div>
         {% endfor %}
 
     </section>
@@ -828,67 +854,10 @@
 </div>
 
 <script>
-    function closeAllMenus() {
-        document.querySelectorAll(".dropdown-menu").forEach(function(menu) {
-            menu.classList.remove("show");
-        });
-    }
-
-    function toggleMenu(batchId) {
-        const menu = document.getElementById("menu-" + batchId);
-
-        if (!menu) {
-            return;
-        }
-
-        const isOpen = menu.classList.contains("show");
-
-        closeAllMenus();
-
-        if (!isOpen) {
-            menu.classList.add("show");
-        }
-    }
-
-    function copyLink(batchId) {
-        const input = document.getElementById("link-" + batchId);
-
-        if (!input) {
-            return;
-        }
-
-        input.select();
-        input.setSelectionRange(0, 99999);
-        navigator.clipboard.writeText(input.value);
-    }
-
-    function openQR(batchId) {
-        closeAllMenus();
-
-        const modal = document.getElementById("qr-modal-" + batchId);
-
-        if (modal) {
-            modal.classList.add("show");
-        }
-    }
-
-    function closeQR(batchId) {
-        const modal = document.getElementById("qr-modal-" + batchId);
-
-        if (modal) {
-            modal.classList.remove("show");
-        }
-    }
-
-    document.addEventListener("click", function(event) {
-        if (!event.target.closest(".menu-wrapper")) {
-            closeAllMenus();
-        }
-
-        if (event.target.classList.contains("qr-modal")) {
-            event.target.classList.remove("show");
-        }
-    });
+function toggleMenu(batchId){
+    const menu = document.getElementById("menu-" + batchId);
+    menu.classList.toggle("show");
+}
 </script>
 
 </body>

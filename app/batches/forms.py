@@ -1,39 +1,159 @@
 from django import forms
+
 from .models import Batch
+
 from courses.models import Course
+from teachers.models import TeacherProfile
 
 
 class BatchCreateForm(forms.ModelForm):
+
     class Meta:
+
         model = Batch
-        fields = ["course", "name", "assigned_teacher"]
+
+        fields = [
+            "centre",
+            "course",
+            "name",
+            "assigned_teacher",
+        ]
 
         labels = {
+            "centre": "Centre",
             "course": "Course",
             "name": "Batch Name",
             "assigned_teacher": "Assign Teacher",
         }
 
     def __init__(self, *args, **kwargs):
+
         super().__init__(*args, **kwargs)
 
-        self.fields["course"].queryset = Course.objects.filter(is_active=True).select_related("course_type")
+        self.fields["course"].queryset = Course.objects.filter(
+            is_active=True
+        ).select_related(
+            "course_type"
+        )
+
+        self.fields["assigned_teacher"].queryset = TeacherProfile.objects.select_related(
+            "user"
+        ).filter(
+            user__is_active=True
+        ).order_by(
+            "user__full_name"
+        )
+
+        self.fields["centre"].empty_label = "Select Centre"
 
         self.fields["course"].empty_label = "Select Course"
+
         self.fields["assigned_teacher"].empty_label = "Select Teacher"
+
+        for field in self.fields.values():
+
+            field.widget.attrs.update({
+                "class": "form-control"
+            })
 
         self.fields["name"].widget.attrs.update({
             "placeholder": "Enter unique batch name"
         })
-class BatchEditForm(forms.ModelForm):
+
+
+class TeacherBatchCreateForm(forms.ModelForm):
+
     class Meta:
+
         model = Batch
-        fields = ["name", "course", "assigned_teacher"]
+
+        fields = [
+            "centre",
+            "course",
+            "name"
+        ]
+
+        labels = {
+            "centre": "Centre",
+            "course": "Course",
+            "name": "Batch Name",
+        }
 
     def __init__(self, *args, **kwargs):
+
         super().__init__(*args, **kwargs)
 
+        self.fields["course"].queryset = Course.objects.filter(
+            is_active=True
+        ).select_related(
+            "course_type"
+        )
+
+        self.fields["centre"].empty_label = "Select Centre"
+
+        self.fields["course"].empty_label = "Select Course"
+
         for field in self.fields.values():
+
             field.widget.attrs.update({
                 "class": "form-control"
             })
+
+        self.fields["name"].widget.attrs.update({
+            "placeholder": "Enter unique batch name"
+        })
+
+
+class BatchEditForm(forms.ModelForm):
+
+    class Meta:
+
+        model = Batch
+
+        fields = [
+            "centre",
+            "name",
+            "course",
+            "assigned_teacher"
+        ]
+
+        labels = {
+            "centre": "Centre",
+            "course": "Course",
+            "name": "Batch Name",
+            "assigned_teacher": "Assign Teacher",
+        }
+
+    def __init__(self, *args, **kwargs):
+
+        super().__init__(*args, **kwargs)
+
+        self.fields["course"].queryset = Course.objects.filter(
+            is_active=True
+        ).select_related(
+            "course_type"
+        )
+
+        self.fields["assigned_teacher"].queryset = TeacherProfile.objects.select_related(
+            "user"
+        ).filter(
+            user__is_active=True
+        ).order_by(
+            "user__full_name"
+        )
+
+        self.fields["centre"].empty_label = "Select Centre"
+
+        self.fields["course"].empty_label = "Select Course"
+
+        self.fields["assigned_teacher"].empty_label = "Select Teacher"
+
+        for field in self.fields.values():
+
+            field.widget.attrs.update({
+                "class": "form-control"
+            })
+
+        self.fields["name"].widget.attrs.update({
+            "placeholder": "Enter unique batch name"
+        })

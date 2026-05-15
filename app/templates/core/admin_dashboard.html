@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -515,7 +516,6 @@
         }
 
         .action-menu-wrapper {
-            position: relative;
             display: inline-block;
         }
 
@@ -537,46 +537,102 @@
             background: #f3f4f6;
         }
 
-        .action-dropdown {
+        .action-modal {
             display: none;
-            position: absolute;
-            right: 0;
-            top: 42px;
-            min-width: 210px;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 4000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .action-modal.show {
+            display: flex;
+        }
+
+        .action-modal-box {
+            width: 100%;
+            max-width: 380px;
             background: white;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
-            z-index: 2500;
+            border-radius: 16px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
             overflow: hidden;
+            animation: modalPop 0.18s ease;
         }
 
-        .action-dropdown.show {
-            display: block;
+        @keyframes modalPop {
+            from {
+                opacity: 0;
+                transform: scale(0.94);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
-        .action-dropdown a {
+        .action-modal-header {
+            padding: 16px 18px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .action-modal-header h3 {
+            font-size: 18px;
+            margin: 0;
+            word-break: break-word;
+        }
+
+        .action-close {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            color: #111827;
+            border: none;
+            font-size: 22px;
+            padding: 0;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .action-close:hover {
+            background: #e5e7eb;
+        }
+
+        .action-modal-links a {
             display: block;
-            padding: 11px 14px;
+            padding: 14px 18px;
             color: var(--text);
             text-decoration: none;
-            font-size: 14px;
-            font-weight: 700;
+            font-size: 15px;
+            font-weight: 800;
             border-bottom: 1px solid #f1f5f9;
-            white-space: nowrap;
         }
 
-        .action-dropdown a:hover {
+        .action-modal-links a:hover {
             background: #f9fafb;
             color: var(--primary);
         }
 
-        .action-dropdown a:last-child {
+        .action-modal-links a:last-child {
             border-bottom: none;
         }
 
-        .action-dropdown a.danger-link {
+        .action-modal-links a.danger-link {
             color: var(--danger);
+        }
+
+        .action-modal-links a.danger-link:hover {
+            background: #fef2f2;
+            color: #b91c1c;
         }
 
         @media (max-width: 1300px) {
@@ -648,6 +704,12 @@
                 text-align: center;
             }
 
+            .three-dot-btn,
+            .qr-close,
+            .action-close {
+                width: 36px;
+            }
+
             .link-copy-box {
                 flex-direction: column;
             }
@@ -655,6 +717,10 @@
             .section-title-row {
                 flex-direction: column;
                 align-items: stretch;
+            }
+
+            .action-modal-box {
+                max-width: 94vw;
             }
         }
     </style>
@@ -804,8 +870,6 @@
                         >
                     </p>
 
-
-
                     <button type="submit">Create Course Type</button>
                 </form>
             </section>
@@ -827,7 +891,7 @@
                 <form method="post" action="{% url 'admin_dashboard' %}">
                     {% csrf_token %}
                     <input type="hidden" name="form_type" value="create_batch">
-                    {{ batch_form.as_p }}
+                    {{ admin_batch_form.as_p }}
                     <button type="submit">Create Batch</button>
                 </form>
             </section>
@@ -949,24 +1013,40 @@
                                         ⋮
                                     </button>
 
-                                    <div id="action-menu-{{ batch.id }}" class="action-dropdown">
-                                        {% if not batch.active_link %}
-                                            <a href="{% url 'activate_batch' batch.id %}#batches">
-                                                Activate Public Link
-                                            </a>
-                                        {% else %}
-                                            <a href="{% url 'deactivate_batch' batch.id %}#batches" class="danger-link">
-                                                Deactivate Public Link
-                                            </a>
-                                        {% endif %}
+                                    <div id="action-menu-{{ batch.id }}" class="action-modal">
+                                        <div class="action-modal-box">
+                                            <div class="action-modal-header">
+                                                <h3>{{ batch.name }}</h3>
 
-                                        <a href="{% url 'manual_register_student' batch.id %}">
-                                            Manual Registration
-                                        </a>
+                                                <button
+                                                    type="button"
+                                                    class="action-close"
+                                                    onclick="closeActionMenu('{{ batch.id }}')"
+                                                >
+                                                    ×
+                                                </button>
+                                            </div>
 
-                                        <a href="{% url 'batch_student_list' batch.id %}">
-                                            View Students
-                                        </a>
+                                            <div class="action-modal-links">
+                                                {% if not batch.active_link %}
+                                                    <a href="{% url 'activate_batch' batch.id %}#batches">
+                                                        Activate Public Link
+                                                    </a>
+                                                {% else %}
+                                                    <a href="{% url 'deactivate_batch' batch.id %}#batches" class="danger-link">
+                                                        Deactivate Public Link
+                                                    </a>
+                                                {% endif %}
+
+                                                <a href="{% url 'manual_register_student' batch.id %}">
+                                                    Manual Registration
+                                                </a>
+
+                                                <a href="{% url 'batch_student_list' batch.id %}">
+                                                    View Students
+                                                </a>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </td>
@@ -1076,26 +1156,40 @@
     function toggleActionMenu(event, batchId) {
         event.stopPropagation();
 
-        document.querySelectorAll(".action-dropdown").forEach(function(menu) {
-            if (menu.id !== "action-menu-" + batchId) {
-                menu.classList.remove("show");
-            }
+        document.querySelectorAll(".action-modal").forEach(function(menu) {
+            menu.classList.remove("show");
         });
 
         const menu = document.getElementById("action-menu-" + batchId);
 
         if (menu) {
-            menu.classList.toggle("show");
+            menu.classList.add("show");
+        }
+    }
+
+    function closeActionMenu(batchId) {
+        const menu = document.getElementById("action-menu-" + batchId);
+
+        if (menu) {
+            menu.classList.remove("show");
         }
     }
 
     document.addEventListener("click", function(event) {
-        document.querySelectorAll(".action-dropdown").forEach(function(menu) {
-            menu.classList.remove("show");
-        });
-
         if (event.target.classList.contains("qr-modal")) {
             event.target.classList.remove("show");
+        }
+
+        if (event.target.classList.contains("action-modal")) {
+            event.target.classList.remove("show");
+        }
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            document.querySelectorAll(".qr-modal, .action-modal").forEach(function(modal) {
+                modal.classList.remove("show");
+            });
         }
     });
 </script>

@@ -108,6 +108,7 @@ urlpatterns = [
         views.reject_batch,
         name="reject_batch"
     ),
+    
 
     # =========================
     # STUDENT REGISTRATION APPROVALS
@@ -190,9 +191,9 @@ urlpatterns = [
         views.teacher_approved_batches,
         name="teacher_approved_batches"
     ),
-    path(
-        "batch/<int:batch_id>/students/forms/download/",
-        views.download_batch_student_forms,
-        name="download_batch_student_forms"
+     path(
+        "batch/<int:batch_id>/students/forms/print/",
+        views.print_batch_student_forms,
+        name="print_batch_student_forms"
     ),
 ]
