@@ -16,7 +16,7 @@ import random
 from attendance.models import ClassSession,Attendance
 from .models import Batch, BatchRegistrationLink, BatchStudent
 from .forms import BatchEditForm
-
+from teachers.models import TeacherProfile
 from students.models import StudentProfile
 from students.forms import StudentProfileEditForm
 from .forms import (
@@ -858,49 +858,97 @@ def edit_batch_student(request, batch_id, student_id):
         "batch_student": batch_student,
         "next_url": next_url,
     })
-
+@login_required
 def batch_attendance_report(request, batch_id):
+    if request.user.role not in ["admin", "teacher"]:
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
+    batch = get_object_or_404(
+        Batch.objects.select_related(
+            "course",
+            "course__course_type",
+            "assigned_teacher",
+            "assigned_teacher__user",
+        ),
+        id=batch_id,
+        is_approved=True
+    )
 
-    if request.user.role != "admin":
-        return render(request, "core/unauthorized.html", status=403)
+    if request.user.role == "teacher":
 
-    batch = get_object_or_404(Batch, id=batch_id)
+        teacher = get_object_or_404(
+            TeacherProfile,
+            user=request.user
+        )
 
-    # total sessions in this batch
-    total_sessions = ClassSession.objects.filter(batch=batch).count()
+        if batch.assigned_teacher != teacher:
+            return render(
+                request,
+                "core/unauthorized.html",
+                status=403
+            )
+    sessions = ClassSession.objects.filter(
+        batch=batch
+    ).order_by("-session_date")
 
-    # students in batch
-    students = batch.batch_students.select_related("student", "student__user")
+    approved_students = BatchStudent.objects.filter(
+        batch=batch,
+        is_approved=True
+    ).select_related(
+        "student",
+        "student__user"
+    )
 
-    report = []
+    attendance_rows = []
 
-    for bs in students:
-        student = bs.student
+    for batch_student in approved_students:
+
+        student = batch_student.student
 
         attendance_qs = Attendance.objects.filter(
             session__batch=batch,
             student=student
         )
 
-        present_count = attendance_qs.filter(status="present").count()
-        absent_count = attendance_qs.filter(status="absent").count()
+        total_classes = attendance_qs.count()
+
+        present_count = attendance_qs.filter(
+            status="present"
+        ).count()
+
+        absent_count = attendance_qs.filter(
+            status="absent"
+        ).count()
 
         percentage = 0
-        if total_sessions > 0:
-            percentage = round((present_count / total_sessions) * 100, 2)
 
-        report.append({
+        if total_classes > 0:
+            percentage = round(
+                (present_count / total_classes) * 100,
+                2
+            )
+
+        attendance_rows.append({
             "student": student,
-            "present": present_count,
-            "absent": absent_count,
-            "percentage": percentage
+            "total_classes": total_classes,
+            "present_count": present_count,
+            "absent_count": absent_count,
+            "percentage": percentage,
         })
 
-    return render(request, "batches/batch_attendance_report.html", {
-        "batch": batch,
-        "total_sessions": total_sessions,
-        "report": report
-    })
+    return render(
+        request,
+        "batches/batch_attendance_report.html",
+        {
+            "batch": batch,
+            "sessions": sessions,
+            "attendance_rows": attendance_rows,
+        }
+    )
+
 @login_required
 def edit_batch(request, batch_id):
     batch = get_object_or_404(

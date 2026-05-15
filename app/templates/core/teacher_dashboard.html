@@ -775,11 +775,8 @@
                 {% endif %}
             </a>
 
-            <a href="#student-approvals">
-                <span>Student Approvals</span>
-                {% if pending_students|length > 0 %}
-                    <span class="nav-badge">{{ pending_students|length }}</span>
-                {% endif %}
+            <a href="{% url 'admin_student_approvals' %}">
+                Student Approvals
             </a>
 
             <div class="nav-title">Manage</div>

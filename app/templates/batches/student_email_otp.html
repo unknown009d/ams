@@ -9,39 +9,56 @@
 
     <style>
         :root {
-            --primary: #4f46e5;
-            --primary-dark: #4338ca;
-            --success: #16a34a;
-            --success-bg: #ecfdf5;
-            --success-border: #bbf7d0;
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+
+            --bg1: #eff6ff;
+            --bg2: #ffffff;
+
+            --card: rgba(255, 255, 255, 0.9);
+            --border: rgba(37, 99, 235, 0.18);
+
+            --text: #1f2937;
+            --muted: #6b7280;
+
             --danger: #dc2626;
-            --danger-bg: #fef2f2;
-            --danger-border: #fecaca;
-            --warning-bg: #fffbeb;
-            --warning-border: #fde68a;
-            --warning-text: #92400e;
-            --dark: #0f172a;
-            --text: #334155;
-            --muted: #64748b;
-            --border: #e5e7eb;
-            --white: #ffffff;
+            --success: #16a34a;
+            --warning: #f59e0b;
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: Inter, Arial, sans-serif;
+            font-family: "Poppins", Inter, Arial, sans-serif;
         }
 
         body {
             min-height: 100vh;
-            background: linear-gradient(135deg, #eef2ff, #f8fafc);
+            background: linear-gradient(135deg, var(--bg1), var(--bg2));
             color: var(--text);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             padding: 24px;
+        }
+
+        .top-title {
+            width: 100%;
+            max-width: 520px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 900;
+            color: white;
+            padding: 14px 10px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            background: white;
+            color: #233985;
+            text-transform: uppercase;
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
+            letter-spacing: 1px;
         }
 
         .page {
@@ -50,32 +67,39 @@
         }
 
         .card {
-            background: var(--white);
+            background: var(--card);
             border: 1px solid var(--border);
             border-radius: 22px;
             padding: 32px;
-            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(10px);
         }
 
         .header {
-            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
             margin-bottom: 26px;
+            text-align: center;
         }
 
         .header h1 {
-            color: var(--dark);
+            color: var(--text);
             font-size: 30px;
-            margin-bottom: 10px;
+            font-weight: 800;
         }
 
         .batch-name {
             display: inline-block;
-            background: #eef2ff;
-            color: var(--primary);
+            background: #eff6ff;
+            color: var(--primary-dark);
             padding: 8px 14px;
             border-radius: 999px;
             font-size: 14px;
             font-weight: 700;
+            border: 1px solid var(--border);
+            margin-top: 6px;
         }
 
         .alert {
@@ -88,21 +112,21 @@
         }
 
         .alert-error {
-            background: var(--danger-bg);
-            color: var(--danger);
-            border: 1px solid var(--danger-border);
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
         }
 
         .alert-success {
-            background: var(--success-bg);
-            color: var(--success);
-            border: 1px solid var(--success-border);
+            background: #ecfdf5;
+            color: #166534;
+            border: 1px solid #bbf7d0;
         }
 
         .alert-warning {
-            background: var(--warning-bg);
-            color: var(--warning-text);
-            border: 1px solid var(--warning-border);
+            background: #fffbeb;
+            color: #92400e;
+            border: 1px solid #fde68a;
         }
 
         .form-group {
@@ -113,7 +137,7 @@
             display: block;
             font-size: 14px;
             font-weight: 700;
-            color: var(--dark);
+            color: var(--text);
             margin-bottom: 8px;
         }
 
@@ -122,7 +146,7 @@
             padding: 13px 14px;
             border: 1px solid var(--border);
             border-radius: 12px;
-            background: white;
+            background: #ffffff;
             color: var(--text);
             font-size: 15px;
             outline: none;
@@ -131,11 +155,11 @@
 
         input:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15);
         }
 
         input:disabled {
-            background: #f1f5f9;
+            background: #f3f4f6;
             cursor: not-allowed;
         }
 
@@ -151,7 +175,7 @@
             border-radius: 12px;
             padding: 13px 16px;
             font-size: 15px;
-            font-weight: 700;
+            font-weight: 800;
             cursor: pointer;
             transition: 0.2s;
             text-align: center;
@@ -161,27 +185,62 @@
         }
 
         .btn-primary {
-            background: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
             color: white;
         }
 
         .btn-primary:hover {
-            background: var(--primary-dark);
+            transform: translateY(-1px);
         }
 
         .btn-link {
             background: transparent;
-            color: var(--primary);
+            color: var(--primary-dark);
             border: 1px solid var(--border);
         }
 
         .btn-link:hover {
-            background: #eef2ff;
+            background: #eff6ff;
         }
 
         .btn:disabled {
             opacity: 0.5;
             cursor: not-allowed;
+        }
+
+        /* FOOTER UPDATED (LOGO + TEXT SAME ROW, CLEAN ALIGNMENT) */
+        .footer {
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .footer img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .footer-text {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .footer-text strong {
+            color: var(--text);
+            font-weight: 800;
         }
 
         @media (max-width: 520px) {
@@ -197,11 +256,33 @@
             .header h1 {
                 font-size: 25px;
             }
+
+            .top-title {
+                font-size: 18px;
+            }
+
+            .footer {
+                flex-direction: column;
+                text-align: center;
+                gap: 6px;
+            }
+
+            .footer-text {
+                flex-direction: column;
+            }
+        }
+        .logo_nielit{
+            width: 245px;
         }
     </style>
 </head>
 
 <body>
+
+<div class="top-title">
+    <img class='logo_nielit' src="https://upload.wikimedia.org/wikipedia/en/b/b4/NIELIT_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail_unscaled" alt="logo">
+    <p>Attendance Management System</p>
+</div>
 
 <div class="page">
     <div class="card">
@@ -245,19 +326,11 @@
 
             <div class="form-group">
                 <label for="email">Email Address</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
+                <input type="email" id="email" name="email"
                     value="{{ email|default:'' }}"
                     placeholder="Enter email address"
                     required
-                    {% if block_remaining_seconds %}disabled{% endif %}
-                >
-
-                {% if block_remaining_seconds %}
-                    <input type="hidden" name="email" value="{{ email|default:'' }}">
-                {% endif %}
+                    {% if block_remaining_seconds %}disabled{% endif %}>
             </div>
 
             {% if page_mode == "signin" %}
@@ -266,25 +339,12 @@
 
                     <div class="form-group">
                         <label for="password">Password</label>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Enter password"
-                            required
-                            {% if block_remaining_seconds %}disabled{% endif %}
-                        >
+                        <input type="password" id="password" name="password"
+                            placeholder="Enter password" required>
                     </div>
 
-                    <button
-                        type="submit"
-                        name="action"
-                        value="password_login"
-                        class="btn btn-primary"
-                        {% if block_remaining_seconds %}disabled{% endif %}
-                    >
-                        Sign In
-                    </button>
+                    <button type="submit" name="action" value="password_login"
+                        class="btn btn-primary">Sign In</button>
 
                     <a href="{% url 'signin' %}" class="btn btn-link">
                         Sign in with OTP
@@ -296,53 +356,29 @@
 
                         <div class="form-group">
                             <label for="otp">Enter OTP</label>
-                            <input
-                                type="text"
-                                id="otp"
-                                name="otp"
-                                class="otp-input"
-                                placeholder="••••••"
-                                required
-                                {% if otp_input_blocked %}disabled{% endif %}
-                            >
+                            <input type="text" id="otp" name="otp"
+                                class="otp-input" placeholder="••••••" required>
                         </div>
 
-                        <button
-                            type="submit"
-                            name="action"
-                            value="verify_login_otp"
-                            class="btn btn-primary"
-                            {% if otp_input_blocked %}disabled{% endif %}
-                        >
-                            Verify OTP
-                        </button>
+                        <button type="submit" name="action" value="verify_login_otp"
+                            class="btn btn-primary">Verify OTP</button>
 
-                        <button
-                            type="submit"
-                            name="action"
-                            value="send_login_otp"
-                            id="resendBtn"
-                            class="btn btn-link"
-                            disabled
-                        >
+                        <button type="submit" name="action" value="send_login_otp"
+                            id="resendBtn" class="btn btn-link" disabled>
                             Resend OTP
                         </button>
 
                     {% else %}
 
-                        <button
-                            type="submit"
-                            name="action"
-                            value="send_login_otp"
-                            class="btn btn-primary"
-                            {% if block_remaining_seconds %}disabled{% endif %}
-                        >
+                        <button type="submit" name="action" value="send_login_otp"
+                            class="btn btn-primary">
                             Send OTP
                         </button>
 
                     {% endif %}
 
-                    <a href="{% url 'signin' %}?method=password" class="btn btn-link">
+                    <a href="{% url 'signin' %}?method=password"
+                        class="btn btn-link">
                         Sign in with Password
                     </a>
 
@@ -351,47 +387,22 @@
             {% else %}
 
                 {% if manual_mode %}
-
-                    <button type="submit" class="btn btn-primary">
-                        Continue
-                    </button>
-
+                    <button type="submit" class="btn btn-primary">Continue</button>
                 {% else %}
 
                     {% if show_otp %}
-
                         <div class="form-group">
                             <label for="otp">Enter OTP</label>
-                            <input
-                                type="text"
-                                id="otp"
-                                name="otp"
-                                class="otp-input"
-                                placeholder="••••••"
-                                required
-                            >
+                            <input type="text" id="otp" name="otp"
+                                class="otp-input" placeholder="••••••" required>
                         </div>
 
-                        <button
-                            type="submit"
-                            name="action"
-                            value="verify_otp"
-                            class="btn btn-primary"
-                        >
-                            Verify OTP
-                        </button>
+                        <button type="submit" name="action" value="verify_otp"
+                            class="btn btn-primary">Verify OTP</button>
 
                     {% else %}
-
-                        <button
-                            type="submit"
-                            name="action"
-                            value="send_otp"
-                            class="btn btn-primary"
-                        >
-                            Send OTP
-                        </button>
-
+                        <button type="submit" name="action" value="send_otp"
+                            class="btn btn-primary">Send OTP</button>
                     {% endif %}
 
                 {% endif %}
@@ -400,48 +411,14 @@
         </form>
 
     </div>
+
+    <div class="footer">
+        <div class="footer-text">
+            <strong>Designed & Developed</strong>
+            by NIELIT Agartala
+        </div>
+    </div>
 </div>
-
-{% if page_mode == "signin" and login_method == "otp" and show_otp %}
-<script>
-    let otpTimeLeft = Number("{{ otp_remaining_seconds|default:120 }}");
-    const resendBtn = document.getElementById("resendBtn");
-
-    function updateOtpCountdown() {
-        if (!resendBtn) {
-            return;
-        }
-
-        if (otpTimeLeft <= 0) {
-            resendBtn.disabled = false;
-            return;
-        }
-
-        otpTimeLeft--;
-        setTimeout(updateOtpCountdown, 1000);
-    }
-
-    updateOtpCountdown();
-</script>
-{% endif %}
-
-{% if block_remaining_seconds %}
-<script>
-    let blockTimeLeft = Number("{{ block_remaining_seconds|default:0 }}");
-
-    function updateBlockCountdown() {
-        if (blockTimeLeft <= 0) {
-            window.location.href = window.location.href.split("?")[0];
-            return;
-        }
-
-        blockTimeLeft--;
-        setTimeout(updateBlockCountdown, 1000);
-    }
-
-    updateBlockCountdown();
-</script>
-{% endif %}
 
 </body>
 </html>
