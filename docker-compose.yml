@@ -9,7 +9,7 @@ services:
     user: "${UID}:${GID}"
     volumes:
       - ./app:/app:Z
-      - ./static_build:/app/static_build:Z
+      - ./static_build:/app/static_build:z
       - ./static:/app/static:Z
     ports:
       - "8000"
