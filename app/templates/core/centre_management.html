@@ -1,408 +1,408 @@
-<!-- templates/core/centre_management.html -->
+    <!-- templates/core/centre_management.html -->
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Centre Management</title>
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Centre Management</title>
 
-    <style>
+        <style>
 
-        :root{
-            --primary:#2563eb;
-            --primary-dark:#1d4ed8;
+            :root{
+                --primary:#2563eb;
+                --primary-dark:#1d4ed8;
 
-            --bg:#f3f6fb;
-            --card:#ffffff;
+                --bg:#f3f6fb;
+                --card:#ffffff;
 
-            --text:#111827;
-            --muted:#6b7280;
+                --text:#111827;
+                --muted:#6b7280;
 
-            --border:#e5e7eb;
+                --border:#e5e7eb;
 
-            --success-bg:#ecfdf5;
-            --success-text:#166534;
+                --success-bg:#ecfdf5;
+                --success-text:#166534;
 
-            --danger-bg:#fef2f2;
-            --danger-text:#b91c1c;
+                --danger-bg:#fef2f2;
+                --danger-text:#b91c1c;
 
-            --shadow:0 10px 30px rgba(0,0,0,0.08);
-            --radius:18px;
-        }
-
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:Arial,sans-serif;
-        }
-
-        body{
-            background:var(--bg);
-            padding:24px;
-            color:var(--text);
-        }
-
-        .page{
-            max-width:1200px;
-            margin:auto;
-        }
-
-        .topbar{
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            margin-bottom:24px;
-            gap:16px;
-            flex-wrap:wrap;
-        }
-
-        .title{
-            font-size:30px;
-            font-weight:900;
-        }
-
-        .subtitle{
-            color:var(--muted);
-            margin-top:6px;
-            font-size:14px;
-        }
-
-        .layout{
-            display:grid;
-            grid-template-columns:380px 1fr;
-            gap:24px;
-        }
-
-        .card{
-            background:var(--card);
-            border-radius:var(--radius);
-            padding:24px;
-            box-shadow:var(--shadow);
-        }
-
-        .card-title{
-            font-size:22px;
-            font-weight:800;
-            margin-bottom:20px;
-        }
-
-        .form-group{
-            margin-bottom:18px;
-        }
-
-        label{
-            display:block;
-            margin-bottom:8px;
-            font-size:14px;
-            font-weight:700;
-        }
-
-        .form-input{
-            width:100%;
-            padding:13px 14px;
-            border:1px solid var(--border);
-            border-radius:12px;
-            outline:none;
-            font-size:14px;
-            transition:0.2s;
-        }
-
-        .form-input:focus{
-            border-color:var(--primary);
-            box-shadow:0 0 0 4px rgba(37,99,235,0.12);
-        }
-
-        textarea{
-            resize:vertical;
-        }
-
-        .checkbox-wrap{
-            display:flex;
-            align-items:center;
-            gap:10px;
-        }
-
-        .form-checkbox{
-            width:18px;
-            height:18px;
-        }
-
-        .btn{
-            border:none;
-            cursor:pointer;
-            width:100%;
-            padding:14px;
-            border-radius:12px;
-            font-size:15px;
-            font-weight:800;
-            transition:0.2s;
-        }
-
-        .btn-primary{
-            background:linear-gradient(
-                135deg,
-                var(--primary),
-                var(--primary-dark)
-            );
-            color:white;
-        }
-
-        .btn-primary:hover{
-            transform:translateY(-1px);
-        }
-
-        .message{
-            padding:14px;
-            border-radius:12px;
-            margin-bottom:18px;
-            font-size:14px;
-            font-weight:700;
-        }
-
-        .success{
-            background:var(--success-bg);
-            color:var(--success-text);
-        }
-
-        .error{
-            background:var(--danger-bg);
-            color:var(--danger-text);
-        }
-
-        table{
-            width:100%;
-            border-collapse:collapse;
-        }
-
-        th{
-            background:var(--primary);
-            color:white;
-            padding:14px;
-            text-align:left;
-            font-size:14px;
-        }
-
-        td{
-            padding:14px;
-            border-bottom:1px solid var(--border);
-            font-size:14px;
-        }
-
-        tr:hover{
-            background:#f9fafb;
-        }
-
-        .badge{
-            padding:6px 12px;
-            border-radius:999px;
-            font-size:12px;
-            font-weight:700;
-            display:inline-block;
-        }
-
-        .active{
-            background:#dcfce7;
-            color:#166534;
-        }
-
-        .inactive{
-            background:#fee2e2;
-            color:#b91c1c;
-        }
-
-        .empty{
-            text-align:center;
-            padding:40px;
-            color:var(--muted);
-        }
-
-        @media(max-width:900px){
-
-            .layout{
-                grid-template-columns:1fr;
+                --shadow:0 10px 30px rgba(0,0,0,0.08);
+                --radius:18px;
             }
 
-        }
-
-        @media(max-width:600px){
+            *{
+                margin:0;
+                padding:0;
+                box-sizing:border-box;
+                font-family:Arial,sans-serif;
+            }
 
             body{
-                padding:14px;
+                background:var(--bg);
+                padding:24px;
+                color:var(--text);
             }
 
-            .card{
-                padding:18px;
+            .page{
+                max-width:1200px;
+                margin:auto;
+            }
+
+            .topbar{
+                display:flex;
+                justify-content:space-between;
+                align-items:center;
+                margin-bottom:24px;
+                gap:16px;
+                flex-wrap:wrap;
             }
 
             .title{
-                font-size:24px;
+                font-size:30px;
+                font-weight:900;
+            }
+
+            .subtitle{
+                color:var(--muted);
+                margin-top:6px;
+                font-size:14px;
+            }
+
+            .layout{
+                display:grid;
+                grid-template-columns:380px 1fr;
+                gap:24px;
+            }
+
+            .card{
+                background:var(--card);
+                border-radius:var(--radius);
+                padding:24px;
+                box-shadow:var(--shadow);
+            }
+
+            .card-title{
+                font-size:22px;
+                font-weight:800;
+                margin-bottom:20px;
+            }
+
+            .form-group{
+                margin-bottom:18px;
+            }
+
+            label{
+                display:block;
+                margin-bottom:8px;
+                font-size:14px;
+                font-weight:700;
+            }
+
+            .form-input{
+                width:100%;
+                padding:13px 14px;
+                border:1px solid var(--border);
+                border-radius:12px;
+                outline:none;
+                font-size:14px;
+                transition:0.2s;
+            }
+
+            .form-input:focus{
+                border-color:var(--primary);
+                box-shadow:0 0 0 4px rgba(37,99,235,0.12);
+            }
+
+            textarea{
+                resize:vertical;
+            }
+
+            .checkbox-wrap{
+                display:flex;
+                align-items:center;
+                gap:10px;
+            }
+
+            .form-checkbox{
+                width:18px;
+                height:18px;
+            }
+
+            .btn{
+                border:none;
+                cursor:pointer;
+                width:100%;
+                padding:14px;
+                border-radius:12px;
+                font-size:15px;
+                font-weight:800;
+                transition:0.2s;
+            }
+
+            .btn-primary{
+                background:linear-gradient(
+                    135deg,
+                    var(--primary),
+                    var(--primary-dark)
+                );
+                color:white;
+            }
+
+            .btn-primary:hover{
+                transform:translateY(-1px);
+            }
+
+            .message{
+                padding:14px;
+                border-radius:12px;
+                margin-bottom:18px;
+                font-size:14px;
+                font-weight:700;
+            }
+
+            .success{
+                background:var(--success-bg);
+                color:var(--success-text);
+            }
+
+            .error{
+                background:var(--danger-bg);
+                color:var(--danger-text);
             }
 
             table{
-                display:block;
-                overflow-x:auto;
+                width:100%;
+                border-collapse:collapse;
             }
 
-        }
+            th{
+                background:var(--primary);
+                color:white;
+                padding:14px;
+                text-align:left;
+                font-size:14px;
+            }
 
-    </style>
-</head>
-<body>
+            td{
+                padding:14px;
+                border-bottom:1px solid var(--border);
+                font-size:14px;
+            }
 
-<div class="page">
+            tr:hover{
+                background:#f9fafb;
+            }
 
-    <div class="topbar">
+            .badge{
+                padding:6px 12px;
+                border-radius:999px;
+                font-size:12px;
+                font-weight:700;
+                display:inline-block;
+            }
 
-        <div>
-            <div class="title">
-                Centre Management
+            .active{
+                background:#dcfce7;
+                color:#166534;
+            }
+
+            .inactive{
+                background:#fee2e2;
+                color:#b91c1c;
+            }
+
+            .empty{
+                text-align:center;
+                padding:40px;
+                color:var(--muted);
+            }
+
+            @media(max-width:900px){
+
+                .layout{
+                    grid-template-columns:1fr;
+                }
+
+            }
+
+            @media(max-width:600px){
+
+                body{
+                    padding:14px;
+                }
+
+                .card{
+                    padding:18px;
+                }
+
+                .title{
+                    font-size:24px;
+                }
+
+                table{
+                    display:block;
+                    overflow-x:auto;
+                }
+
+            }
+
+        </style>
+    </head>
+    <body>
+
+    <div class="page">
+
+        <div class="topbar">
+
+            <div>
+                <div class="title">
+                    Centre Management
+                </div>
+
+                <div class="subtitle">
+                    Create and manage centres
+                </div>
             </div>
 
-            <div class="subtitle">
-                Create and manage centres
-            </div>
         </div>
 
-    </div>
+        <div class="layout">
 
-    <div class="layout">
+            <!-- FORM -->
 
-        <!-- FORM -->
+            <div class="card">
 
-        <div class="card">
-
-            <div class="card-title">
-                Create Centre
-            </div>
-
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="message {% if message.tags == 'success' %}success{% else %}error{% endif %}">
-                        {{ message }}
-                    </div>
-                {% endfor %}
-            {% endif %}
-
-            <form method="post">
-
-                {% csrf_token %}
-
-                <div class="form-group">
-                    <label>Centre Name</label>
-                    {{ form.centre_name }}
-                </div>
-
-                <div class="form-group">
-                    <label>Centre Code</label>
-                    {{ form.centre_code }}
-                </div>
-
-                <div class="form-group">
-                    <label>Address</label>
-                    {{ form.address }}
-                </div>
-
-                <div class="form-group">
-
-                    <div class="checkbox-wrap">
-                        {{ form.is_active }}
-                        <label style="margin:0;">
-                            Active Centre
-                        </label>
-                    </div>
-
-                </div>
-
-                <button type="submit" class="btn btn-primary">
+                <div class="card-title">
                     Create Centre
-                </button>
+                </div>
 
-            </form>
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="message {% if message.tags == 'success' %}success{% else %}error{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
 
-        </div>
+                <form method="post">
 
-        <!-- LIST -->
+                    {% csrf_token %}
 
-        <div class="card">
+                    <div class="form-group">
+                        <label>Centre Name</label>
+                        {{ form.centre_name }}
+                    </div>
 
-            <div class="card-title">
-                Centre List
+                    <div class="form-group">
+                        <label>Centre Code</label>
+                        {{ form.centre_code }}
+                    </div>
+
+                    <div class="form-group">
+                        <label>Address</label>
+                        {{ form.address }}
+                    </div>
+
+                    <div class="form-group">
+
+                        <div class="checkbox-wrap">
+                            {{ form.is_active }}
+                            <label style="margin:0;">
+                                Active Centre
+                            </label>
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        Create Centre
+                    </button>
+
+                </form>
+
             </div>
 
-            <table>
+            <!-- LIST -->
 
-                <thead>
+            <div class="card">
 
-                    <tr>
-                        <th>Centre Name</th>
-                        <th>Centre Code</th>
-                        <th>Address</th>
-                        <th>Status</th>
-                    </tr>
+                <div class="card-title">
+                    Centre List
+                </div>
 
-                </thead>
+                <table>
 
-                <tbody>
-
-                    {% for centre in centres %}
+                    <thead>
 
                         <tr>
-
-                            <td>
-                                {{ centre.centre_name }}
-                            </td>
-
-                            <td>
-                                {{ centre.centre_code }}
-                            </td>
-
-                            <td>
-                                {{ centre.address|default:"-" }}
-                            </td>
-
-                            <td>
-
-                                {% if centre.is_active %}
-
-                                    <span class="badge active">
-                                        Active
-                                    </span>
-
-                                {% else %}
-
-                                    <span class="badge inactive">
-                                        Inactive
-                                    </span>
-
-                                {% endif %}
-
-                            </td>
-
+                            <th>Centre Name</th>
+                            <th>Centre Code</th>
+                            <th>Address</th>
+                            <th>Status</th>
                         </tr>
 
-                    {% empty %}
+                    </thead>
 
-                        <tr>
+                    <tbody>
 
-                            <td colspan="4" class="empty">
-                                No centres created yet.
-                            </td>
+                        {% for centre in centres %}
 
-                        </tr>
+                            <tr>
 
-                    {% endfor %}
+                                <td>
+                                    {{ centre.centre_name }}
+                                </td>
 
-                </tbody>
+                                <td>
+                                    {{ centre.centre_code }}
+                                </td>
 
-            </table>
+                                <td>
+                                    {{ centre.address|default:"-" }}
+                                </td>
+
+                                <td>
+
+                                    {% if centre.is_active %}
+
+                                        <span class="badge active">
+                                            Active
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge inactive">
+                                            Inactive
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="4" class="empty">
+                                    No centres created yet.
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
 
         </div>
 
     </div>
 
-</div>
-
-</body>
-</html>
+    </body>
+    </html>
