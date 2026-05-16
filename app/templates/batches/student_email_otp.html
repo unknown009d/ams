@@ -40,7 +40,7 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
+            justify-content: start;
             padding: 24px;
         }
 
@@ -51,7 +51,7 @@
             font-size: 22px;
             font-weight: 900;
             color: white;
-            padding: 14px 10px;
+            padding: 2rem;
             border-radius: 14px;
             margin-bottom: 18px;
             background: white;
@@ -59,6 +59,11 @@
             text-transform: uppercase;
             box-shadow: 0 10px 25px rgba(37, 99, 235, 0.25);
             letter-spacing: 1px;
+	    p{
+		font-weight: 800;
+		font-size: 1.2rem;
+
+	    }
         }
 
         .page {
@@ -217,8 +222,6 @@
             gap: 14px;
             padding: 12px 14px;
             border-radius: 16px;
-            background: #ffffff;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
         }
 
         .footer img {
@@ -271,8 +274,8 @@
                 flex-direction: column;
             }
         }
-        .logo_nielit{
-            width: 245px;
+        .logo_img{
+            width: 180px;
         }
     </style>
 </head>
@@ -280,7 +283,7 @@
 <body>
 
 <div class="top-title">
-    <img class='logo_nielit' src="https://upload.wikimedia.org/wikipedia/en/b/b4/NIELIT_Logo.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail_unscaled" alt="logo">
+    <img class='logo_img' src="{% static 'nielitagartala.jpg' %}" alt="logo">
     <p>Attendance Management System</p>
 </div>
 
@@ -415,7 +418,7 @@
     <div class="footer">
         <div class="footer-text">
 		<p>
-		<strong>Developed</strong> by NIELIT Agartala &copy; 2026.
+		    Developed</strong> by NIELIT-Agartala in 2026.
 		</p>
         </div>
     </div>

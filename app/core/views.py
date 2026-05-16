@@ -37,7 +37,8 @@ from attendance.models import Attendance
 from batches.forms import CentreForm
 
 def index(request):
-    return redirect('signin')
+    return render(request, "core/index.html", status=403)
+
 def can_manage_batch(user, batch):
     if not user.is_authenticated:
         return False
