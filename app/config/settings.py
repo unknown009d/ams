@@ -172,9 +172,9 @@ ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_ADAPTER = "accounts.adapter.MyAccountAdapter"
 ACCOUNT_SIGNUP_FORM_CLASS = "students.forms.StudentSignupExtraForm"
 
-LOGIN_URL = "/signin/"
-LOGIN_REDIRECT_URL = "/signin/"
-LOGOUT_REDIRECT_URL = "/signin/"
+LOGIN_URL = "/login/"
+LOGIN_REDIRECT_URL = "/login/"
+LOGOUT_REDIRECT_URL = "/login/"
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
