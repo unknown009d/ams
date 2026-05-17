@@ -5,9 +5,7 @@ from .models import Batch
 from courses.models import Course
 from teachers.models import TeacherProfile
 
-from django import forms
 from .models import Centre
-
 
 
 class BatchCreateForm(forms.ModelForm):
@@ -21,6 +19,12 @@ class BatchCreateForm(forms.ModelForm):
             "course",
             "name",
             "assigned_teacher",
+
+            # NEW FIELDS
+            "start_date",
+            "end_date",
+            "start_time",
+            "end_time",
         ]
 
         labels = {
@@ -28,6 +32,31 @@ class BatchCreateForm(forms.ModelForm):
             "course": "Course",
             "name": "Batch Name",
             "assigned_teacher": "Assign Teacher",
+
+            # NEW LABELS
+            "start_date": "Start Date",
+            "end_date": "End Date",
+            "start_time": "Start Time",
+            "end_time": "End Time",
+        }
+
+        widgets = {
+
+            "start_date": forms.DateInput(attrs={
+                "type": "date"
+            }),
+
+            "end_date": forms.DateInput(attrs={
+                "type": "date"
+            }),
+
+            "start_time": forms.TimeInput(attrs={
+                "type": "time"
+            }),
+
+            "end_time": forms.TimeInput(attrs={
+                "type": "time"
+            }),
         }
 
     def __init__(self, *args, **kwargs):
@@ -74,13 +103,44 @@ class TeacherBatchCreateForm(forms.ModelForm):
         fields = [
             "centre",
             "course",
-            "name"
+            "name",
+
+            # NEW FIELDS
+            "start_date",
+            "end_date",
+            "start_time",
+            "end_time",
         ]
 
         labels = {
             "centre": "Centre",
             "course": "Course",
             "name": "Batch Name",
+
+            # NEW LABELS
+            "start_date": "Start Date",
+            "end_date": "End Date",
+            "start_time": "Start Time",
+            "end_time": "End Time",
+        }
+
+        widgets = {
+
+            "start_date": forms.DateInput(attrs={
+                "type": "date"
+            }),
+
+            "end_date": forms.DateInput(attrs={
+                "type": "date"
+            }),
+
+            "start_time": forms.TimeInput(attrs={
+                "type": "time"
+            }),
+
+            "end_time": forms.TimeInput(attrs={
+                "type": "time"
+            }),
         }
 
     def __init__(self, *args, **kwargs):
@@ -118,7 +178,13 @@ class BatchEditForm(forms.ModelForm):
             "centre",
             "name",
             "course",
-            "assigned_teacher"
+            "assigned_teacher",
+
+            # NEW FIELDS
+            "start_date",
+            "end_date",
+            "start_time",
+            "end_time",
         ]
 
         labels = {
@@ -126,6 +192,31 @@ class BatchEditForm(forms.ModelForm):
             "course": "Course",
             "name": "Batch Name",
             "assigned_teacher": "Assign Teacher",
+
+            # NEW LABELS
+            "start_date": "Start Date",
+            "end_date": "End Date",
+            "start_time": "Start Time",
+            "end_time": "End Time",
+        }
+
+        widgets = {
+
+            "start_date": forms.DateInput(attrs={
+                "type": "date"
+            }),
+
+            "end_date": forms.DateInput(attrs={
+                "type": "date"
+            }),
+
+            "start_time": forms.TimeInput(attrs={
+                "type": "time"
+            }),
+
+            "end_time": forms.TimeInput(attrs={
+                "type": "time"
+            }),
         }
 
     def __init__(self, *args, **kwargs):
@@ -161,6 +252,8 @@ class BatchEditForm(forms.ModelForm):
         self.fields["name"].widget.attrs.update({
             "placeholder": "Enter unique batch name"
         })
+
+
 class CentreForm(forms.ModelForm):
 
     class Meta:
