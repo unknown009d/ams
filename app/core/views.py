@@ -1232,75 +1232,296 @@ def take_attendance_for_today(request, batch_id):
 
 @login_required
 def edit_student_profile(request):
-    student_profile = StudentProfile.objects.filter(user=request.user).first()
+
+    student_profile = StudentProfile.objects.filter(
+        user=request.user
+    ).first()
 
     if not student_profile:
-        return render(request, "core/unauthorized.html", status=403)
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
 
     if request.method == "POST":
-        full_name = request.POST.get("full_name", "").strip()
-        phone_number = request.POST.get("phone_number", "").strip()
-        address = request.POST.get("address", "").strip()
-        aadhar_no = request.POST.get("aadhar_no", "").strip()
 
-        current_password = request.POST.get("current_password", "")
-        new_password = request.POST.get("new_password", "")
-        confirm_password = request.POST.get("confirm_password", "")
+        # =========================
+        # BASIC FIELDS
+        # =========================
 
-        # Basic validation
-        if not full_name or not phone_number or not address or not aadhar_no:
-            messages.error(request, "All profile fields are required.")
+        full_name = request.POST.get(
+            "full_name",
+            ""
+        ).strip()
+
+        phone_number = request.POST.get(
+            "phone_number",
+            ""
+        ).strip()
+
+        address = request.POST.get(
+            "address",
+            ""
+        ).strip()
+
+        aadhar_no = request.POST.get(
+            "aadhar_no",
+            ""
+        ).strip() or None
+
+        pin_code = request.POST.get(
+            "pin_code",
+            ""
+        ).strip() or None
+
+        year_of_passing = request.POST.get(
+            "year_of_passing",
+            ""
+        ).strip()
+
+        current_password = request.POST.get(
+            "current_password",
+            ""
+        )
+
+        new_password = request.POST.get(
+            "new_password",
+            ""
+        )
+
+        confirm_password = request.POST.get(
+            "confirm_password",
+            ""
+        )
+
+        # =========================
+        # VALIDATION
+        # =========================
+
+        if not full_name or not phone_number:
+
+            messages.error(
+                request,
+                "Full name and phone number are required."
+            )
+
             return redirect("edit_student_profile")
 
-        # Update profile fields
+        if aadhar_no:
+
+            if not aadhar_no.isdigit() or len(aadhar_no) != 12:
+
+                messages.error(
+                    request,
+                    "Aadhaar number must be 12 digits."
+                )
+
+                return redirect("edit_student_profile")
+
+        if pin_code:
+
+            if not pin_code.isdigit() or len(pin_code) != 6:
+
+                messages.error(
+                    request,
+                    "PIN code must be 6 digits."
+                )
+
+                return redirect("edit_student_profile")
+
+        # =========================
+        # UPDATE USER
+        # =========================
+
         request.user.full_name = full_name
         request.user.save()
 
+        # =========================
+        # UPDATE STUDENT PROFILE
+        # =========================
+
+        student_profile.full_name = full_name
+
+        student_profile.father_name = request.POST.get(
+            "father_name",
+            ""
+        ).strip() or None
+
+        student_profile.mother_name = request.POST.get(
+            "mother_name",
+            ""
+        ).strip() or None
+
+        student_profile.dob = request.POST.get(
+            "dob"
+        ) or None
+
+        student_profile.gender = request.POST.get(
+            "gender"
+        ) or None
+
+        student_profile.marital_status = request.POST.get(
+            "marital_status"
+        ) or None
+
+        student_profile.category = request.POST.get(
+            "category"
+        ) or None
+
+        student_profile.religion = request.POST.get(
+            "religion"
+        ) or None
+
+        # =========================
+        # CONTACT & EDUCATION
+        # =========================
+
         student_profile.phone_number = phone_number
-        student_profile.address = address
+
+        student_profile.address = address or None
+
         student_profile.aadhar_no = aadhar_no
+
+        student_profile.apaar_id = request.POST.get(
+            "apaar_id",
+            ""
+        ).strip() or None
+
+        student_profile.highest_education = request.POST.get(
+            "highest_education",
+            ""
+        ).strip() or None
+
+        student_profile.institute_name = request.POST.get(
+            "institute_name",
+            ""
+        ).strip() or None
+
+        student_profile.year_of_passing = (
+            int(year_of_passing)
+            if year_of_passing
+            else None
+        )
+
+        # =========================
+        # ADDRESS DETAILS
+        # =========================
+
+        student_profile.village = request.POST.get(
+            "village",
+            ""
+        ).strip() or None
+
+        student_profile.post_office = request.POST.get(
+            "post_office",
+            ""
+        ).strip() or None
+
+        student_profile.city = request.POST.get(
+            "city",
+            ""
+        ).strip() or None
+
+        student_profile.district = request.POST.get(
+            "district",
+            ""
+        ).strip() or None
+
+        student_profile.state = request.POST.get(
+            "state",
+            ""
+        ).strip() or None
+
+        student_profile.pin_code = pin_code
+
+        # =========================
+        # SAVE PROFILE
+        # =========================
 
         student_profile.save()
 
-        # PASSWORD UPDATE LOGIC
+        # =========================
+        # PASSWORD UPDATE
+        # =========================
+
         if current_password or new_password or confirm_password:
+
             if not current_password:
-                messages.error(request, "Enter current password.")
+
+                messages.error(
+                    request,
+                    "Enter current password."
+                )
+
                 return redirect("edit_student_profile")
 
-            if not check_password(current_password, request.user.password):
-                messages.error(request, "Current password is incorrect.")
+            if not check_password(
+                current_password,
+                request.user.password
+            ):
+
+                messages.error(
+                    request,
+                    "Current password is incorrect."
+                )
+
                 return redirect("edit_student_profile")
 
             if not new_password or not confirm_password:
-                messages.error(request, "New password and confirm password are required.")
+
+                messages.error(
+                    request,
+                    "New password and confirm password are required."
+                )
+
                 return redirect("edit_student_profile")
 
             if new_password != confirm_password:
-                messages.error(request, "New passwords do not match.")
+
+                messages.error(
+                    request,
+                    "New passwords do not match."
+                )
+
                 return redirect("edit_student_profile")
 
             if len(new_password) < 6:
-                messages.error(request, "Password must be at least 6 characters.")
+
+                messages.error(
+                    request,
+                    "Password must be at least 6 characters."
+                )
+
                 return redirect("edit_student_profile")
 
             request.user.set_password(new_password)
             request.user.save()
 
-            messages.success(request, "Profile and password updated successfully. Please login again.")
+            messages.success(
+                request,
+                "Profile and password updated successfully. Please login again."
+            )
+
             return redirect("/signout/")
 
-        messages.success(request, "Profile updated successfully.")
+        messages.success(
+            request,
+            "Profile updated successfully."
+        )
+
         return redirect("student_dashboard")
 
     return render(request, "core/edit_student_profile.html", {
+
         "student_profile": student_profile,
         "edit_user": request.user,
         "is_admin_edit": False,
-    })
 
+    })
 @login_required
 def edit_student_profile_admin(request, student_id):
+
     if request.user.role not in ["admin", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
@@ -1324,11 +1545,19 @@ def edit_student_profile_admin(request, student_id):
 
     back_text = "Back"
 
+    # =========================
+    # TEACHER ACCESS CHECK
+    # =========================
+
     if request.user.role == "teacher":
+
         if not source_batch_id:
             return render(request, "core/unauthorized.html", status=403)
 
-        teacher = get_object_or_404(TeacherProfile, user=request.user)
+        teacher = get_object_or_404(
+            TeacherProfile,
+            user=request.user
+        )
 
         get_object_or_404(
             BatchStudent,
@@ -1337,6 +1566,10 @@ def edit_student_profile_admin(request, student_id):
             batch__assigned_teacher=teacher,
             batch__is_approved=True
         )
+
+    # =========================
+    # ENROLLED BATCHES
+    # =========================
 
     enrolled_batches = BatchStudent.objects.filter(
         student=student_profile
@@ -1349,33 +1582,84 @@ def edit_student_profile_admin(request, student_id):
     )
 
     if source_batch_id:
-        enrolled_batches = enrolled_batches.filter(batch_id=source_batch_id)
+        enrolled_batches = enrolled_batches.filter(
+            batch_id=source_batch_id
+        )
+
+    # =========================
+    # POST REQUEST
+    # =========================
 
     if request.method == "POST":
-        full_name = request.POST.get("full_name", "").strip()
-        phone_number = request.POST.get("phone_number", "").strip()
 
-        aadhar_no = request.POST.get("aadhar_no", "").strip() or None
-        pin_code = request.POST.get("pin_code", "").strip() or None
-        year_of_passing = request.POST.get("year_of_passing") or None
+        full_name = request.POST.get(
+            "full_name",
+            ""
+        ).strip()
+
+        phone_number = request.POST.get(
+            "phone_number",
+            ""
+        ).strip()
+
+        aadhar_no = request.POST.get(
+            "aadhar_no",
+            ""
+        ).strip() or None
+
+        pin_code = request.POST.get(
+            "pin_code",
+            ""
+        ).strip() or None
+
+        year_of_passing = request.POST.get(
+            "year_of_passing",
+            ""
+        ).strip()
+
+        # =========================
+        # VALIDATIONS
+        # =========================
 
         if not full_name or not phone_number:
-            messages.error(request, "Full name, phone number, and roll number are required.")
+            messages.error(
+                request,
+                "Full name and phone number are required."
+            )
+
             return redirect(
                 f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
             )
 
-        if aadhar_no and (not aadhar_no.isdigit() or len(aadhar_no) != 12):
-            messages.error(request, "Aadhaar number must be 12 digits.")
-            return redirect(
-                f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
-            )
+        if aadhar_no:
 
-        if pin_code and (not pin_code.isdigit() or len(pin_code) != 6):
-            messages.error(request, "PIN code must be 6 digits.")
-            return redirect(
-                f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
-            )
+            if not aadhar_no.isdigit() or len(aadhar_no) != 12:
+
+                messages.error(
+                    request,
+                    "Aadhaar number must be 12 digits."
+                )
+
+                return redirect(
+                    f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
+                )
+
+        if pin_code:
+
+            if not pin_code.isdigit() or len(pin_code) != 6:
+
+                messages.error(
+                    request,
+                    "PIN code must be 6 digits."
+                )
+
+                return redirect(
+                    f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
+                )
+
+        # =========================
+        # UPDATE USER MODEL
+        # =========================
 
         edit_user.full_name = full_name
 
@@ -1384,34 +1668,126 @@ def edit_student_profile_admin(request, student_id):
 
         edit_user.save()
 
+        # =========================
+        # UPDATE STUDENT PROFILE
+        # =========================
+
         student_profile.full_name = full_name
-        student_profile.father_name = request.POST.get("father_name", "").strip() or None
-        student_profile.mother_name = request.POST.get("mother_name", "").strip() or None
-        student_profile.dob = request.POST.get("dob") or None
-        student_profile.gender = request.POST.get("gender") or None
-        student_profile.marital_status = request.POST.get("marital_status") or None
-        student_profile.category = request.POST.get("category") or None
-        student_profile.religion = request.POST.get("religion") or None
+
+        student_profile.father_name = request.POST.get(
+            "father_name",
+            ""
+        ).strip() or None
+
+        student_profile.mother_name = request.POST.get(
+            "mother_name",
+            ""
+        ).strip() or None
+
+        student_profile.dob = request.POST.get(
+            "dob"
+        ) or None
+
+        student_profile.gender = request.POST.get(
+            "gender"
+        ) or None
+
+        student_profile.marital_status = request.POST.get(
+            "marital_status"
+        ) or None
+
+        student_profile.category = request.POST.get(
+            "category"
+        ) or None
+
+        student_profile.religion = request.POST.get(
+            "religion"
+        ) or None
+
+        # =========================
+        # CONTACT & EDUCATION
+        # =========================
 
         student_profile.phone_number = phone_number
-        student_profile.aadhar_no = aadhar_no
-        student_profile.apaar_id = request.POST.get("apaar_id", "").strip() or None
-        student_profile.year_of_passing = year_of_passing
 
-        student_profile.village = request.POST.get("village", "").strip() or None
-        student_profile.post_office = request.POST.get("post_office", "").strip() or None
-        student_profile.city = request.POST.get("city", "").strip() or None
-        student_profile.district = request.POST.get("district", "").strip() or None
-        student_profile.state = request.POST.get("state", "").strip() or None
+        student_profile.aadhar_no = aadhar_no
+
+        student_profile.apaar_id = request.POST.get(
+            "apaar_id",
+            ""
+        ).strip() or None
+
+        student_profile.highest_education = request.POST.get(
+            "highest_education",
+            ""
+        ).strip() or None
+
+        student_profile.institute_name = request.POST.get(
+            "institute_name",
+            ""
+        ).strip() or None
+
+        student_profile.year_of_passing = (
+            int(year_of_passing)
+            if year_of_passing
+            else None
+        )
+
+        # =========================
+        # ADDRESS DETAILS
+        # =========================
+
+        student_profile.village = request.POST.get(
+            "village",
+            ""
+        ).strip() or None
+
+        student_profile.post_office = request.POST.get(
+            "post_office",
+            ""
+        ).strip() or None
+
+        student_profile.city = request.POST.get(
+            "city",
+            ""
+        ).strip() or None
+
+        student_profile.district = request.POST.get(
+            "district",
+            ""
+        ).strip() or None
+
+        student_profile.state = request.POST.get(
+            "state",
+            ""
+        ).strip() or None
+
         student_profile.pin_code = pin_code
-        student_profile.address = request.POST.get("address", "").strip() or None
+
+        student_profile.address = request.POST.get(
+            "address",
+            ""
+        ).strip() or None
+
+        # =========================
+        # SAVE PROFILE
+        # =========================
 
         student_profile.save()
 
-        messages.success(request, "Student profile updated successfully.")
+        messages.success(
+            request,
+            "Student profile updated successfully."
+        )
+
         return redirect(next_url)
 
+    # =========================
+    # RENDER PAGE
+    # =========================
+
     return render(request, "core/edit_student_profile.html", {
+
         "student_profile": student_profile,
         "edit_user": edit_user,
         "is_admin_edit": True,
@@ -1420,7 +1796,9 @@ def edit_student_profile_admin(request, student_id):
         "enrolled_batches": enrolled_batches,
         "next_url": next_url,
         "back_text": back_text,
+
     })
+
 @login_required
 def remove_student_from_batch_admin(request, student_id, batch_student_id):
     if request.user.role != "admin":

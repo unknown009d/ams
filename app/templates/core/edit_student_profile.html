@@ -287,7 +287,10 @@
 <div class="page">
 
     <a href="javascript:history.back()" class="back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>  Back
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+        </svg>
+        Back
     </a>
 
     <section class="card">
@@ -316,7 +319,6 @@
                 <input type="hidden" name="next" value="{{ next_url }}">
                 <input type="hidden" name="source_batch_id" value="{{ source_batch_id }}">
 
-
                 <!-- Personal Details -->
 
                 <h2 class="section-title">
@@ -327,6 +329,7 @@
 
                     <div class="form-group full">
                         <label>Email</label>
+
                         <input
                             type="email"
                             value="{{ edit_user.email }}"
@@ -336,6 +339,7 @@
 
                     <div class="form-group">
                         <label>Full Name</label>
+
                         <input
                             type="text"
                             name="full_name"
@@ -346,6 +350,7 @@
 
                     <div class="form-group">
                         <label>Father's Name</label>
+
                         <input
                             type="text"
                             name="father_name"
@@ -355,6 +360,7 @@
 
                     <div class="form-group">
                         <label>Mother's Name</label>
+
                         <input
                             type="text"
                             name="mother_name"
@@ -364,6 +370,7 @@
 
                     <div class="form-group">
                         <label>Date of Birth</label>
+
                         <input
                             type="date"
                             name="dob"
@@ -472,9 +479,7 @@
 
                 </div>
 
-
                 <hr class="divider">
-
 
                 <!-- Academic -->
 
@@ -486,6 +491,7 @@
 
                     <div class="form-group">
                         <label>Phone Number</label>
+
                         <input
                             type="text"
                             name="phone_number"
@@ -496,6 +502,7 @@
 
                     <div class="form-group">
                         <label>Aadhaar Number</label>
+
                         <input
                             type="text"
                             name="aadhar_no"
@@ -503,18 +510,55 @@
                             value="{{ student_profile.aadhar_no|default_if_none:'' }}"
                         >
                     </div>
-
                     <div class="form-group">
-                        <label>APAAR ID</label>
-                        <input
-                            type="text"
-                            name="apaar_id"
-                            value="{{ student_profile.apaar_id|default_if_none:'' }}"
-                        >
-                    </div>
+                        <label>Highest Education</label>
 
+                        <select name="highest_education">
+
+                            <option value="">
+                                Select Qualification
+                            </option>
+
+                            <option value="Below 10th"
+                                {% if student_profile.highest_education == "Below 10th" %}selected{% endif %}>
+                                Below 10th
+                            </option>
+
+                            <option value="10th Pass"
+                                {% if student_profile.highest_education == "10th Pass" %}selected{% endif %}>
+                                10th Pass
+                            </option>
+
+                            <option value="12th Pass"
+                                {% if student_profile.highest_education == "12th Pass" %}selected{% endif %}>
+                                12th Pass
+                            </option>
+
+                            <option value="Diploma"
+                                {% if student_profile.highest_education == "Diploma" %}selected{% endif %}>
+                                Diploma
+                            </option>
+
+                            <option value="Graduate"
+                                {% if student_profile.highest_education == "Graduate" %}selected{% endif %}>
+                                Graduate
+                            </option>
+
+                            <option value="Post Graduate"
+                                {% if student_profile.highest_education == "Post Graduate" %}selected{% endif %}>
+                                Post Graduate
+                            </option>
+
+                            <option value="Other"
+                                {% if student_profile.highest_education == "Other" %}selected{% endif %}>
+                                Other
+                            </option>
+
+                        </select>
+                    </div>
                     <div class="form-group">
                         <label>Year of Passing</label>
+
                         <input
                             type="number"
                             name="year_of_passing"
@@ -522,11 +566,30 @@
                         >
                     </div>
 
+
+                    <div class="form-group">
+                        <label>Institute Name</label>
+
+                        <input
+                            type="text"
+                            name="institute_name"
+                            value="{{ student_profile.institute_name|default_if_none:'' }}"
+                        >
+                    </div>
+                                        <div class="form-group">
+                        <label>APAAR ID</label>
+
+                        <input
+                            type="text"
+                            name="apaar_id"
+                            value="{{ student_profile.apaar_id|default_if_none:'' }}"
+                        >
+                    </div>
+
+
                 </div>
 
-
                 <hr class="divider">
-
 
                 <!-- Address -->
 
@@ -538,6 +601,7 @@
 
                     <div class="form-group">
                         <label>Village</label>
+
                         <input
                             type="text"
                             name="village"
@@ -547,6 +611,7 @@
 
                     <div class="form-group">
                         <label>Post Office</label>
+
                         <input
                             type="text"
                             name="post_office"
@@ -556,6 +621,7 @@
 
                     <div class="form-group">
                         <label>City</label>
+
                         <input
                             type="text"
                             name="city"
@@ -565,6 +631,7 @@
 
                     <div class="form-group">
                         <label>District</label>
+
                         <input
                             type="text"
                             name="district"
@@ -574,6 +641,7 @@
 
                     <div class="form-group">
                         <label>State</label>
+
                         <input
                             type="text"
                             name="state"
@@ -583,6 +651,7 @@
 
                     <div class="form-group">
                         <label>PIN Code</label>
+
                         <input
                             type="text"
                             name="pin_code"
@@ -592,13 +661,11 @@
 
                     <div class="form-group full">
                         <label>Full Address</label>
-                        <textarea
-                            name="address"
-                        >{{ student_profile.address|default_if_none:'' }}</textarea>
+
+                        <textarea name="address">{{ student_profile.address|default_if_none:'' }}</textarea>
                     </div>
 
                 </div>
-
 
                 {% if not is_admin_edit %}
 
@@ -612,6 +679,7 @@
 
                         <div class="form-group">
                             <label>Current Password</label>
+
                             <input
                                 type="password"
                                 name="current_password"
@@ -620,6 +688,7 @@
 
                         <div class="form-group">
                             <label>New Password</label>
+
                             <input
                                 type="password"
                                 name="new_password"
@@ -628,6 +697,7 @@
 
                         <div class="form-group">
                             <label>Confirm Password</label>
+
                             <input
                                 type="password"
                                 name="confirm_password"
@@ -642,7 +712,6 @@
 
                 {% endif %}
 
-
                 <div class="actions">
 
                     <button type="submit">
@@ -652,7 +721,6 @@
                 </div>
 
             </form>
-
 
             {% if is_admin_edit and enrolled_batches %}
 
