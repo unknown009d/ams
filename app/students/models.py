@@ -25,6 +25,17 @@ class StudentProfile(models.Model):
     apaar_id = models.CharField(max_length=50, blank=True, null=True)
 
     year_of_passing = models.PositiveIntegerField(blank=True, null=True)
+    institute_name = models.CharField(
+    max_length=255,
+    blank=True,
+    null=True
+    )
+    
+    highest_education = models.CharField(
+        max_length=150,
+        blank=True,
+        null=True
+    )
 
     village = models.CharField(max_length=100, blank=True, null=True)
     post_office = models.CharField(max_length=100, blank=True, null=True)
