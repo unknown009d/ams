@@ -336,15 +336,8 @@ def admin_approved_batches(request):
             "core/unauthorized.html",
             status=403
         )
-
-    # =========================
-    # CENTERS (FIXED: Centre model)
-    # =========================
     centres = Centre.objects.all().order_by("centre_name")
 
-    # =========================
-    # BASE QUERY (FIXED: centre field + select_related)
-    # =========================
     batches = Batch.objects.filter(
         is_approved=True,
         ended_at__isnull=True
@@ -356,9 +349,6 @@ def admin_approved_batches(request):
         "assigned_teacher__user",
     ).order_by("-created_at")
 
-    # =========================
-    # TEACHER FILTER
-    # =========================
     if request.user.role == "teacher":
         teacher = get_object_or_404(
             TeacherProfile,
@@ -369,33 +359,20 @@ def admin_approved_batches(request):
             assigned_teacher=teacher
         )
 
-    # =========================
-    # FILTER INPUTS
-    # =========================
     search = request.GET.get("search")
-    centre_id = request.GET.get("center")  # FIXED: match template naming
+    centre_id = request.GET.get("center")  
     from_date = request.GET.get("from_date")
     to_date = request.GET.get("to_date")
 
-    # =========================
-    # SEARCH FILTER
-    # =========================
     if search:
         batches = batches.filter(
             name__icontains=search
         )
 
-    # =========================
-    # CENTRE FILTER (FIXED FIELD NAME)
-    # =========================
     if centre_id:
         batches = batches.filter(
             centre_id=centre_id
         )
-
-    # =========================
-    # DATE FILTERS
-    # =========================
     if from_date:
         batches = batches.filter(
             created_at__date__gte=from_date
@@ -406,9 +383,6 @@ def admin_approved_batches(request):
             created_at__date__lte=to_date
         )
 
-    # =========================
-    # REGISTRATION + QR
-    # =========================
     for batch in batches:
 
         batch.registration_url = None
@@ -440,9 +414,6 @@ def admin_approved_batches(request):
                 buffer.getvalue()
             ).decode("utf-8")
 
-    # =========================
-    # CONTEXT
-    # =========================
     return render(
         request,
         "core/admin_approved_batches.html",
@@ -1195,41 +1166,76 @@ def create_class_session(request, batch_id):
     })
 @login_required
 def take_attendance_for_today(request, batch_id):
-    # Check if the user is admin or teacher
+
     if request.user.role not in ["admin", "teacher"]:
-        return render(request, "core/unauthorized.html", status=403)
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
 
-    # Get the batch
-    batch = get_object_or_404(Batch, id=batch_id, is_approved=True)
+    batch = get_object_or_404(
+        Batch,
+        id=batch_id,
+        is_approved=True
+    )
 
-    # If the user is a teacher, ensure they are assigned to the batch
+    attendance_user = request.user
+
     if request.user.role == "teacher":
-        teacher = get_object_or_404(TeacherProfile, user=request.user)  # Get the TeacherProfile associated with the User
 
-        if batch.assigned_teacher != teacher:
-            return render(request, "core/unauthorized.html", status=403)
+        teacher_profile = get_object_or_404(
+            TeacherProfile,
+            user=request.user
+        )
 
-    # Create a new session for today's date
+        # Teacher can access ONLY assigned batch
+        if batch.assigned_teacher != teacher_profile:
+
+            messages.error(
+                request,
+                "You are not assigned to this batch."
+            )
+
+            return render(
+                request,
+                "core/unauthorized.html",
+                status=403
+            )
+
     session_date = timezone.now().date()
-    session_time = timezone.localtime().time()  # Get current time for the session
+
+    session_time = timezone.localtime().time()
 
     session, created = ClassSession.objects.get_or_create(
         batch=batch,
-        session_date=session_date,  # Use today's date for the session
-        session_time=session_time,  # Store the current time as session time
-        defaults={"started_at": timezone.now(), "teacher": teacher.user}  # Use teacher.user instead of teacher (teacher is the TeacherProfile)
+        session_date=session_date,
+        session_time=session_time,
+        defaults={
+            "started_at": timezone.now(),
+            "teacher": attendance_user
+        }
     )
 
-    # If the session is newly created, create attendance for all approved students
     if created:
+
         create_default_absent_attendance_for_session(session)
-        messages.success(request, "Class session created and attendance marked as absent by default.")
+
+        messages.success(
+            request,
+            "Attendance session created successfully."
+        )
+
     else:
-        messages.info(request, "Class session already exists. Attendance list is ready.")
 
-    # Redirect to the attendance page for the created or existing session
-    return redirect("take_attendance_session", session_id=session.id)
-
+        messages.info(
+            request,
+            "Attendance session already exists."
+        )
+    return redirect(
+        "take_attendance_session",
+        session_id=session.id
+    )
 @login_required
 def edit_student_profile(request):
 
