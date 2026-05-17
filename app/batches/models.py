@@ -33,7 +33,6 @@ class Centre(models.Model):
     def __str__(self):
         return f"{self.centre_name} ({self.centre_code})"
 
-
 class Batch(models.Model):
 
     centre = models.ForeignKey(
@@ -44,7 +43,10 @@ class Batch(models.Model):
         related_name="batches"
     )
 
-    name = models.CharField(max_length=150, unique=True)
+    name = models.CharField(
+        max_length=150,
+        unique=True
+    )
 
     course = models.ForeignKey(
         "courses.Course",
@@ -60,17 +62,46 @@ class Batch(models.Model):
         blank=True,
         related_name="batches"
     )
+
+    start_date = models.DateField(
+        null=True,
+        blank=True
+    )
+
+    end_date = models.DateField(
+        null=True,
+        blank=True
+    )
+
+    start_time = models.TimeField(
+        null=True,
+        blank=True
+    )
+
+    end_time = models.TimeField(
+        null=True,
+        blank=True
+    )
+
     is_approved = models.BooleanField(default=False)
 
     is_closed = models.BooleanField(default=False)
-    ended_at = models.DateTimeField(null=True, blank=True)
 
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
+    ended_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
     def __str__(self):
         return self.name
-
 
 class BatchRegistrationLink(models.Model):
     batch = models.ForeignKey(
