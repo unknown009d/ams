@@ -40,7 +40,6 @@
             box-shadow: var(--shadow);
         }
 
-        /* HEADER */
         .header {
             display: flex;
             justify-content: space-between;
@@ -61,7 +60,6 @@
             margin-top: 4px;
         }
 
-        /* BUTTONS */
         .actions {
             display: flex;
             gap: 10px;
@@ -79,15 +77,6 @@
             display: inline-block;
         }
 
-        .btn-primary {
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            opacity: 0.9;
-        }
-
         .btn-dark {
             background: #111827;
             color: white;
@@ -98,7 +87,18 @@
             color: #111827;
         }
 
-        /* INFO */
+        .meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding: 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            font-size: 14px;
+        }
+
         .info {
             margin: 10px 0 20px;
             padding: 12px;
@@ -108,62 +108,113 @@
             color: #3730a3;
         }
 
-        /* TABLE */
         table {
             width: 100%;
             border-collapse: collapse;
-            overflow: hidden;
             border-radius: 12px;
+            overflow: hidden;
         }
 
         th {
             background: var(--primary);
             color: white;
             padding: 14px;
-            font-size: 14px;
+            text-align: left;
         }
 
         td {
             padding: 14px;
-            text-align: center;
             border-bottom: 1px solid var(--border);
-            font-size: 14px;
         }
 
         tr:hover {
             background: #f9fafb;
         }
 
-        /* BADGES */
         .badge {
             padding: 6px 12px;
             border-radius: 999px;
             font-weight: 700;
             font-size: 12px;
-            display: inline-block;
         }
 
         .green { background: #dcfce7; color: var(--green); }
         .red { background: #fee2e2; color: var(--red); }
         .blue { background: #dbeafe; color: var(--blue); }
 
-        /* EMPTY */
         .empty {
             text-align: center;
             padding: 30px;
             color: var(--muted);
         }
 
-        /* MOBILE */
+        /* FOOTER */
+        .footer {
+            margin-top: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-direction: row; /* IMPORTANT */
+        }
+
+        .footer-date {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .signature-box {
+            width: 260px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .line {
+            border-top: 1px solid #000;
+            margin-top: 40px;
+            padding-top: 6px;
+        }
+
         @media (max-width: 768px) {
-            .header {
-                flex-direction: column;
-                align-items: flex-start;
+            .meta {
+                grid-template-columns: 1fr;
             }
 
-            td, th {
-                font-size: 12px;
-                padding: 10px;
+            .footer {
+                flex-direction: column;
+                gap: 25px;
+                align-items: center;
+            }
+        }
+
+        @media print {
+            .actions {
+                display: none;
+            }
+
+            body {
+                background: white;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            /* FORCE SIDE BY SIDE IN PRINT */
+            .footer {
+                display: flex !important;
+                flex-direction: row !important;
+                justify-content: space-between !important;
+                align-items: flex-end !important;
+                width: 100%;
+            }
+
+            .footer-date {
+                text-align: left;
+            }
+
+            .signature-box {
+                text-align: center;
             }
         }
     </style>
@@ -173,7 +224,6 @@
 
 <div class="container">
 
-    <!-- HEADER -->
     <div class="header">
 
         <div>
@@ -181,32 +231,34 @@
             <div class="sub">Detailed student attendance summary</div>
         </div>
 
-        <!-- ACTIONS -->
         <div class="actions">
-
-            <!-- PDF (optional future hook) -->
-            <a href="#" class="btn btn-dark">
+            <a href="javascript:void(0)" onclick="window.print()" class="btn btn-dark">
                 Export PDF
             </a>
 
             <a href="javascript:history.back()" class="btn btn-light">
                 Back
             </a>
-
         </div>
 
     </div>
 
-    <!-- INFO -->
-    <div class="info">
-        Total Sessions: <b>{{ total_sessions }}</b>
+    <div class="meta">
+        <div><b>Course:</b> {{ batch.course.name|default:"-" }}</div>
+        <div><b>Teacher:</b> {{ batch.assigned_teacher.user.full_name|default:"-" }}</div>
+        <div><b>Start Date:</b> {{ batch.start_date|date:"d-m-Y"|default:"-" }}</div>
+        <div><b>End Date:</b> {{ batch.end_date|date:"d-m-Y"|default:"-" }}</div>
     </div>
 
-    <!-- TABLE -->
+    <div class="info">
+        Total Class : <b>{{ total_sessions }}</b>
+    </div>
+
     <table>
 
         <thead>
             <tr>
+                <th>SL No</th>
                 <th>Student</th>
                 <th>Present</th>
                 <th>Absent</th>
@@ -219,27 +271,17 @@
         {% for r in attendance_rows %}
 
             <tr>
+                <td>{{ forloop.counter }}</td>
                 <td>{{ r.student.user.full_name }}</td>
-
-                <td>
-                    <span class="badge green">{{ r.present }}</span>
-                </td>
-
-                <td>
-                    <span class="badge red">{{ r.absent }}</span>
-                </td>
-
-                <td>
-                    <span class="badge blue">{{ r.percentage }}%</span>
-                </td>
+                <td><span class="badge green">{{ r.present }}</span></td>
+                <td><span class="badge red">{{ r.absent }}</span></td>
+                <td><span class="badge blue">{{ r.percentage }}%</span></td>
             </tr>
 
         {% empty %}
 
             <tr>
-                <td colspan="4" class="empty">
-                    No attendance data found
-                </td>
+                <td colspan="5" class="empty">No attendance data found</td>
             </tr>
 
         {% endfor %}
@@ -247,6 +289,18 @@
         </tbody>
 
     </table>
+
+    <div class="footer">
+
+        <div class="footer-date">
+            Date: {{ today|date:"d-m-Y" }}
+        </div>
+
+        <div class="signature-box">
+            <div class="line">Teacher Signature</div>
+        </div>
+
+    </div>
 
 </div>
 

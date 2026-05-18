@@ -35,6 +35,7 @@ from class_sessions.models import ClassSession
 from attendance.models import Attendance
 
 from batches.forms import CentreForm
+from django.db.models import Q
 
 def index(request):
     return render(request, "core/index.html", status=403)
@@ -517,7 +518,6 @@ def admin_student_approvals(request):
         pending_students = pending_students.filter(
             Q(student__user__full_name__icontains=search) |
             Q(student__user__email__icontains=search) |
-            Q(student__roll_number__icontains=search) |
             Q(student__phone_number__icontains=search) |
             Q(batch__name__icontains=search) |
             Q(batch__course__name__icontains=search)
@@ -526,7 +526,6 @@ def admin_student_approvals(request):
         all_students = all_students.filter(
             Q(user__full_name__icontains=search) |
             Q(user__email__icontains=search) |
-            Q(roll_number__icontains=search) |
             Q(phone_number__icontains=search)
         ).distinct()
 
