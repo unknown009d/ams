@@ -761,7 +761,7 @@
                 <div class="menu-wrapper">
 
                     <button type="button" class="menu-button"
-                        onclick="toggleMenu('{{ batch.id }}')">⋮</button>
+                        onclick="toggleMenu(event, '{{ batch.id }}')">⋮</button>
 
                     <div id="menu-{{ batch.id }}" class="dropdown-menu">
 
@@ -860,10 +860,44 @@
 </div>
 
 <script>
-function toggleMenu(batchId){
+
+function toggleMenu(event, batchId) {
+
+    // prevent document click
+    event.stopPropagation();
+
     const menu = document.getElementById("menu-" + batchId);
+
+    // close all other menus
+    document.querySelectorAll(".dropdown-menu.show").forEach(m => {
+        if (m !== menu) {
+            m.classList.remove("show");
+        }
+    });
+
     menu.classList.toggle("show");
 }
+
+
+// click outside closes menu
+document.addEventListener("click", function () {
+
+    document.querySelectorAll(".dropdown-menu.show").forEach(menu => {
+        menu.classList.remove("show");
+    });
+
+});
+
+
+// prevent closing when clicking inside menu
+document.querySelectorAll(".dropdown-menu").forEach(menu => {
+
+    menu.addEventListener("click", function (event) {
+        event.stopPropagation();
+    });
+
+});
+
 </script>
 
 </body>

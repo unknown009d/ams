@@ -17,12 +17,16 @@
             --primary-soft: #eff6ff;
             --success: #16a34a;
             --success-soft: #ecfdf5;
-            --warning: #d97706;
-            --warning-soft: #fffbeb;
             --danger: #dc2626;
             --danger-soft: #fef2f2;
             --shadow: 0 18px 45px rgba(15, 23, 42, 0.09);
             --radius: 22px;
+            --warning: #f59e0b;
+            --warning-dark: #b45309;
+            --warning-soft: #fef3c7;
+            --warning-border: #fcd34d;
+            --warning-text: #92400e;
+            --warning-bg: #fff7ed;
         }
 
         * {
@@ -282,14 +286,12 @@
             background: #dcfce7;
         }
 
-        .btn-edit {
-            background: var(--primary-soft);
-            color: var(--primary);
-            border: 1px solid #bfdbfe;
-        }
-
-        .btn-edit:hover {
-            background: #dbeafe;
+        .btn-edit{
+            background-color: var(--warning-bg);
+            color: var(--warning-text);
+            &:hover{
+                background-color: var(--warning-soft);
+            }
         }
 
         .empty {
@@ -460,6 +462,7 @@
             <table>
                 <thead>
                     <tr>
+                        <th>Sl no.</th>
                         <th>Roll Number</th>
                         <th>Student</th>
                         <th>Email</th>
@@ -473,6 +476,9 @@
                 <tbody>
                     {% for item in batch_students %}
                         <tr>
+                            <td>
+                                <p>{{ forloop.counter }}.</p>
+                            </td>
                             <td>
                                 <span class="pill">
                                     {{ item.student.id }}
@@ -515,8 +521,9 @@
                                     <a
                                         href="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}"
                                         class="btn btn-edit"
+                                        title="Edit Student"
                                     >
-                                        Edit
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-pen-icon lucide-square-pen"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"></path></svg>
                                     </a>
                                 </div>
                             </td>
