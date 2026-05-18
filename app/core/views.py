@@ -766,7 +766,8 @@ def approve_student_registration(request, batch_student_id):
         mark_previous_sessions_absent(batch_student)
 
         messages.success(request, "Student registration approved successfully.")
-        return redirect("admin_dashboard")
+
+        return redirect(request.META.get("HTTP_REFERER", "admin_dashboard"))
 
     teacher = get_object_or_404(TeacherProfile, user=request.user)
 
@@ -784,8 +785,8 @@ def approve_student_registration(request, batch_student_id):
     mark_previous_sessions_absent(batch_student)
 
     messages.success(request, "Student registration approved successfully.")
-    return redirect("teacher_dashboard")
 
+    return redirect(request.META.get("HTTP_REFERER", "teacher_dashboard"))
 
 @login_required
 def reject_student_registration(request, batch_student_id):
