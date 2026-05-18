@@ -1847,6 +1847,7 @@ def batch_sessions(request, batch_id):
 
 @login_required
 def take_attendance_session(request, session_id):
+
     if request.user.role not in ["admin", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
@@ -1864,10 +1865,18 @@ def take_attendance_session(request, session_id):
     batch = session.batch
 
     if request.user.role == "teacher":
-        teacher = get_object_or_404(TeacherProfile, user=request.user)
+
+        teacher = get_object_or_404(
+            TeacherProfile,
+            user=request.user
+        )
 
         if batch.assigned_teacher != teacher:
-            return render(request, "core/unauthorized.html", status=403)
+            return render(
+                request,
+                "core/unauthorized.html",
+                status=403
+            )
 
     approved_batch_students = BatchStudent.objects.filter(
         batch=batch,
@@ -1879,18 +1888,26 @@ def take_attendance_session(request, session_id):
 
     # Default: create absent attendance if not already created
     for batch_student in approved_batch_students:
+
         Attendance.objects.get_or_create(
             session=session,
             student=batch_student.student,
-            defaults={"status": "absent"}
+            defaults={
+                "status": "absent"
+            }
         )
 
     # Save submitted attendance
     if request.method == "POST":
+
         for batch_student in approved_batch_students:
+
             student = batch_student.student
 
-            status = request.POST.get(f"status_{student.id}", "absent")
+            status = request.POST.get(
+                f"status_{student.id}",
+                "absent"
+            )
 
             if status not in ["present", "absent"]:
                 status = "absent"
@@ -1904,30 +1921,47 @@ def take_attendance_session(request, session_id):
                 }
             )
 
-        messages.success(request, "Attendance saved successfully.")
-        return redirect("take_attendance_session", session_id=session.id)
+        messages.success(
+            request,
+            "Attendance saved successfully."
+        )
+
+        return redirect(
+            "batch_sessions",
+            batch_id=batch.id
+        )
 
     # Read saved attendance status
     attendance_map = {
         attendance.student_id: attendance.status
-        for attendance in Attendance.objects.filter(session=session)
+        for attendance in Attendance.objects.filter(
+            session=session
+        )
     }
 
     attendance_rows = []
 
     for batch_student in approved_batch_students:
+
         student = batch_student.student
 
         attendance_rows.append({
             "student": student,
-            "status": attendance_map.get(student.id, "absent")
+            "status": attendance_map.get(
+                student.id,
+                "absent"
+            )
         })
 
-    return render(request, "core/take_attendance.html", {
-        "session": session,
-        "batch": batch,
-        "attendance_rows": attendance_rows,
-    })
+    return render(
+        request,
+        "core/take_attendance.html",
+        {
+            "session": session,
+            "batch": batch,
+            "attendance_rows": attendance_rows,
+        }
+    )
 @login_required
 def delete_class_session(request, session_id):
     if request.user.role not in ["admin", "teacher"]:
