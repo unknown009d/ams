@@ -437,9 +437,9 @@
             <table>
                 <thead>
                     <tr>
+                        <th>Roll Number</th>
                         <th>Student</th>
                         <th>Email</th>
-                        <th>Roll Number</th>
                         <th>Aadhaar No</th>
                         <th>Status</th>
                         <th>Registered At</th>
@@ -451,6 +451,12 @@
                     {% for item in batch_students %}
                         <tr>
                             <td>
+                                <span class="pill">
+                                    {{ item.student.id }}
+                                </span>
+                            </td>
+                            
+                            <td>
                                 <div class="student-box">
                                     <span class="student-name">
                                         {{ item.student.user.full_name }}
@@ -460,12 +466,6 @@
 
                             <td class="email">
                                 {{ item.student.user.email }}
-                            </td>
-
-                            <td>
-                                <span class="pill">
-                                    {{ item.student.id }}
-                                </span>
                             </td>
 
                             <td>
