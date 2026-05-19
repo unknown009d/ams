@@ -392,6 +392,7 @@
         .link-copy-box input {
             font-size: 12px;
             padding: 9px;
+
         }
 
         .link-copy-box button {
@@ -723,6 +724,12 @@
                 max-width: 94vw;
             }
         }
+        
+        .btnwithicon{
+            display: flex;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
     </style>
 </head>
 
@@ -912,11 +919,11 @@
                 <table>
                     <thead>
                     <tr>
-                        <th>Course Type</th>
-                        <th>Course Name</th>
+                        <th>Course</th>
                         <th>Batch Name</th>
                         <th>Assigned Teacher</th>
-                        <th>Created At</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
                         <th>Link</th>
                         <th>Actions</th>
                     </tr>
@@ -925,20 +932,9 @@
                     <tbody>
                     {% for batch in batches %}
                         <tr>
-                            <td>
-                                {% if batch.course and batch.course.course_type %}
-                                    {{ batch.course.course_type.name }}
-                                {% else %}
-                                    No Course Type
-                                {% endif %}
-                            </td>
 
                             <td>
-                                {% if batch.course %}
-                                    {{ batch.course.name }}
-                                {% else %}
-                                    No Course
-                                {% endif %}
+                                {{ batch.course.name }} ({{ batch.course.course_type.name }})
                             </td>
 
                             <td>{{ batch.name }}</td>
@@ -953,7 +949,13 @@
                                 {% endif %}
                             </td>
 
-                            <td>{{ batch.created_at|date:"d-m-Y h:i A" }}</td>
+                            <td>
+                                <p>{{ batch.start_date|date:"d-m-Y" }} {{ batch.start_time|date:"h:i A" }}</p>
+                            </td>
+
+                            <td>
+                                <p>{{ batch.end_date|date:"d-m-Y" }} {{ batch.start_time|date:"h:i A" }}</p>
+                            </td>
 
                             <td>
                                 {% if batch.active_link %}
@@ -965,18 +967,18 @@
                                             readonly
                                         >
 
-                                        <button type="button" onclick="copyLink('{{ batch.id }}')">
-                                            Copy
+                                        <button type="button" onclick="copyLink('{{ batch.id }}')" title="Copy">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-icon lucide-clipboard"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
                                         </button>
                                     </div>
 
                                     <div class="link-actions">
                                         <button
                                             type="button"
-                                            class="open-qr-btn"
+                                            class="open-qr-btn btnwithicon"
                                             onclick="openQR('{{ batch.id }}')"
                                         >
-                                            Open QR
+                                            Show QR <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-qr-code-icon lucide-qr-code"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
                                         </button>
                                     </div>
 

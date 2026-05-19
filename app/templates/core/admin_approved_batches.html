@@ -734,26 +734,30 @@
                         <h2>{{ batch.name }}</h2>
                         <p>
                             {% if batch.course %}
-                                {{ batch.course.course_type.name }} · {{ batch.course.name }}
+                                Created From <strong>{{ batch.created_at|date:"d-m-y" }}</strong> • Updated to <strong>{{ batch.updated_at|date:"d-m-y" }}</strong>
                             {% else %}
                                 No course assigned
                             {% endif %}
                         </p>
-                        <p>
-                            Center:
-                            <strong>{% if batch.centre %}
-                                {{ batch.centre.centre_name }}
-                            {% else %}
-                                No Center Assigned
-                            {% endif %}
-                        </strong>
-                        </p>
-                        <p>
-                            Teacher:
-                            <strong>
-                                {{ batch.assigned_teacher.user.full_name|default:"Not Assigned" }}
-                            </strong>
-                        </p>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <p>
+                                Center:
+                                <strong>
+                                    {% if batch.centre %}
+                                        {{ batch.centre.centre_name }}
+                                    {% else %}
+                                        No Center Assigned
+                                    {% endif %}
+                                </strong>
+                            •
+                            </p>
+                            <p>
+                                Teacher:
+                                <strong>
+                                    {{ batch.assigned_teacher.user.full_name|default:"Not Assigned" }}
+                                </strong>
+                            </p>
+                        </div>
                     </div>
 
                 </div>
@@ -834,16 +838,16 @@
                 </div>
 
                 <div class="detail-box">
-                    <div class="detail-label">Created At</div>
+                    <div class="detail-label">Start Date:</div>
                     <div class="detail-value">
-                        {{ batch.created_at|date:"d-m-Y h:i A" }}
+                        {{ batch.start_date|date:"d-m-Y" }} {{ batch.start_time|date:"h:i A" }}
                     </div>
                 </div>
 
                 <div class="detail-box">
-                    <div class="detail-label">Updated At</div>
+                    <div class="detail-label">End Date:</div>
                     <div class="detail-value">
-                        {{ batch.updated_at|date:"d-m-Y h:i A" }}
+                        {{ batch.end_date|date:"d-m-Y" }} {{ batch.end_time|date:"h:i A" }}
                     </div>
                 </div>
 

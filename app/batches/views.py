@@ -2,7 +2,7 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.utils import timezone
 from django.utils.crypto import get_random_string
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, HttpResponse
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.mail import send_mail
@@ -27,6 +27,12 @@ from .forms import (
 
 from students.utils import process_uploaded_photo
 from django.core.exceptions import ValidationError
+
+
+import csv
+from batches.models import BatchStudent, Batch
+from django.utils.timezone import localtime
+
 
 User = get_user_model()
 
@@ -870,6 +876,7 @@ def manual_register_student_form(request, batch_id):
                 )
 
         except IntegrityError as e:
+            print("INTEGRITY ERROR:", str(e))
             msg = str(e).lower()
             if "aadhar" in msg or "aadhaar" in msg:
                 messages.error(request, "This Aadhaar number is already registered to another student.")
@@ -910,6 +917,7 @@ def manual_register_student_form(request, batch_id):
         "manual_mode": True,
         "public_mode": False,
     })
+
 @login_required
 def manual_add_student_to_batch(request, batch_id):
     batch = get_object_or_404(
@@ -1387,4 +1395,279 @@ def export_attendance_report(request, batch_id):
     response["Content-Disposition"] = f'attachment; filename="attendance_batch_{batch_id}.xlsx"'
 
     wb.save(response)
+    return response
+
+
+def export_batch_students_csv(request, batch_id):
+
+    batch = get_object_or_404(Batch, id=batch_id)
+
+    batch_students = (
+        BatchStudent.objects
+        .select_related(
+            "student",
+            "student__user",
+            "batch",
+            "batch__course",
+            "batch__course__course_type",
+            "batch__centre",
+        )
+        .filter(
+            batch=batch,
+            is_approved=True,
+        )
+        .order_by("created_at")
+    )
+
+    response = HttpResponse(content_type="text/csv")
+    response.write("\ufeff")
+    filename = f"{batch.name.replace(' ', '_')}_students.csv"
+
+    response["Content-Disposition"] = (
+        f'attachment; filename="{filename}"'
+    )
+
+    writer = csv.writer(response)
+
+    writer.writerow([
+        "Sl No",
+        "Roll Number",
+        "Full Name",
+        "Email",
+        "Phone Number",
+        "Aadhaar Number",
+        "APAAR ID",
+        "Father Name",
+        "Mother Name",
+        "Date of Birth",
+        "Gender",
+        "Marital Status",
+        "Category",
+        "Religion",
+        "Institute Name",
+        "Highest Qualification",
+        "Year Of Passing",
+        "Village",
+        "Post Office",
+        "City",
+        "District",
+        "State",
+        "PIN Code",
+        "Photo",
+        "Course",
+        "Course Type",
+        "Batch",
+        "Training Centre",
+        "Registration Date",
+    ])
+
+    for index, item in enumerate(batch_students, start=1):
+
+        student = item.student
+        user = student.user
+
+        writer.writerow([
+            index,
+            student.id,
+            user.full_name,
+            user.email,
+            f'="{student.phone_number}"' if student.phone_number else "",
+            f'="{student.aadhar_no}"' if student.aadhar_no else "",
+            f'="{student.apaar_id}"' if student.apaar_id else "",
+            student.father_name,
+            student.mother_name,
+            student.dob,
+            student.gender,
+            student.marital_status,
+            student.category,
+            student.religion,
+            student.institute_name,
+            student.highest_education,
+            student.year_of_passing,
+            student.village,
+            student.post_office,
+            student.city,
+            student.district,
+            student.state,
+            f'="{student.pin_code}"' if student.pin_code else "",
+            request.build_absolute_uri(student.photo.url)
+            if student.photo else "",
+            batch.course.name if batch.course else "",
+            (
+                batch.course.course_type.name
+                if batch.course and batch.course.course_type
+                else ""
+            ),
+            batch.name,
+            (
+                batch.centre.address
+                if batch.centre
+                else ""
+            ),
+            item.created_at.strftime("%d-%m-%Y %I:%M %p"),
+        ])
+
+    return response
+
+def sql_escape(value):
+    if value is None:
+        return "NULL"
+
+    value = str(value).replace("\\", "\\\\").replace("'", "\\'")
+    return f"'{value}'"
+
+
+def export_batch_students_sql(request, batch_id):
+
+    batch_students = (
+        BatchStudent.objects
+        .select_related("student", "student__user", "batch")
+        .filter(batch_id=batch_id, is_approved=True)
+    )
+
+    response = HttpResponse(content_type="application/sql")
+    response["Content-Disposition"] = (
+        f'attachment; filename="batch_{batch_id}_students.sql"'
+    )
+
+    for item in batch_students:
+
+        student = item.student
+        user = getattr(student, "user", None)
+
+        full_name = user.full_name if user else ""
+        email = user.email if user else ""
+
+        sql = f"""
+INSERT INTO students (
+    roll_number,
+    full_name,
+    email,
+    aadhaar_no,
+    apaar_id,
+    phone_number,
+    gender,
+    dob,
+    category,
+    religion,
+    district,
+    state,
+    pin_code,
+    photo,
+    batch_name,
+    exported_at
+) VALUES (
+    {sql_escape(student.id)},
+    {sql_escape(full_name)},
+    {sql_escape(email)},
+    {sql_escape(student.aadhar_no)},
+    {sql_escape(student.apaar_id)},
+    {sql_escape(student.phone_number)},
+    {sql_escape(student.gender)},
+    {sql_escape(student.dob)},
+    {sql_escape(student.category)},
+    {sql_escape(student.religion)},
+    {sql_escape(student.district)},
+    {sql_escape(student.state)},
+    {sql_escape(student.pin_code)},
+    {sql_escape(
+        request.build_absolute_uri(student.photo.url)
+        if student.photo else None
+    )}
+    {sql_escape(item.batch.name)},
+    NOW()
+);
+
+"""
+
+        response.write(sql)
+
+    return response
+
+
+
+def export_attendance_csv(request, batch_id):
+
+    batch = get_object_or_404(Batch, id=batch_id)
+
+    attendance_rows = []
+
+    approved_students = (
+        BatchStudent.objects
+        .select_related("student", "student__user")
+        .filter(batch=batch, is_approved=True)
+    )
+
+    total_sessions = ClassSession.objects.filter(
+        batch=batch
+    ).count()
+
+    for item in approved_students:
+
+        student = item.student
+
+        present = Attendance.objects.filter(
+            student=student,
+            session__batch=batch,
+            status=True
+        ).count()
+
+        absent = max(total_sessions - present, 0)
+
+        percentage = (
+            round((present / total_sessions) * 100, 2)
+            if total_sessions > 0 else 0
+        )
+
+        attendance_rows.append({
+            "student": student,
+            "present": present,
+            "absent": absent,
+            "percentage": percentage,
+        })
+
+    response = HttpResponse(content_type="text/csv")
+
+    response["Content-Disposition"] = (
+        f'attachment; filename="{batch.name}_attendance_report.csv"'
+    )
+
+    writer = csv.writer(response)
+
+    writer.writerow([
+        "SL No",
+        "Roll Number",
+        "Student Name",
+        "Email",
+        "Phone",
+        "Total Classes",
+        "Present",
+        "Absent",
+        "Attendance Percentage",
+    ])
+
+    for index, row in enumerate(attendance_rows, start=1):
+
+        student = row["student"]
+        user = getattr(student, "user", None)
+
+        writer.writerow([
+            index,
+
+            student.id,
+
+            user.full_name if user else "",
+            user.email if user else "",
+
+            f'="{student.phone_number}"'
+            if student.phone_number else "",
+
+            total_sessions,
+
+            row["present"],
+            row["absent"],
+
+            f"{row['percentage']}%",
+        ])
+
     return response

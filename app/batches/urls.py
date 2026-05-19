@@ -103,6 +103,23 @@ urlpatterns = [
         views.export_attendance_report,
         name="export_attendance_report"
     ),
+    
+    path(
+        "batch/<int:batch_id>/students/export-csv/",
+        views.export_batch_students_csv,
+        name="export_batch_students_csv",
+    ),
 
+    path(
+        "batch/<int:batch_id>/students/export-sql/",
+        views.export_batch_students_sql,
+        name="export_batch_students_sql",
+    ),
+
+    path(
+        "batch/<int:batch_id>/attendance/export-csv/",
+        views.export_attendance_csv,
+        name="export_attendance_csv",
+    ),
 
 ]

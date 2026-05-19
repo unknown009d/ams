@@ -27,6 +27,10 @@
             --warning-border: #fcd34d;
             --warning-text: #92400e;
             --warning-bg: #fff7ed;
+            --export-to-excel: #1D6F42;
+            --export-to-excel-dark: #195e37;
+            --export-to-sql: #912525;
+            --export-to-sql-dark: #802121;
         }
 
         * {
@@ -266,6 +270,24 @@
             background: var(--primary-dark);
         }
 
+        .btn-excel{
+            background-color: var(--export-to-excel);
+            color: white;
+            transition: background-color 200ms ease-in-out;
+            &:hover{
+                background-color: var(--export-to-excel-dark);
+            }
+        }
+
+        .btn-sql{
+            background-color: var(--export-to-sql);
+            color: white;
+            transition: background-color 200ms ease-in-out;
+            &:hover{
+                background-color: var(--export-to-sql-dark);
+            }
+        }
+
         .btn-soft {
             background: white;
             color: var(--text);
@@ -403,6 +425,20 @@
             </div>
 
             <div class="top-actions">
+                <a
+                    href="{% url 'export_batch_students_sql' batch.id %}"
+                    class="btn btn-sql btnwithicon"
+                >
+                    Export SQL
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-database-icon lucide-database"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
+                </a>
+                <a
+                    href="{% url 'export_batch_students_csv' batch.id %}"
+                    class="btn btn-excel btnwithicon"
+                >
+                    Export CSV
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet-icon lucide-file-spreadsheet"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+                </a>
                 <a href="{% url 'print_batch_student_forms' batch.id %}" class="btn btnwithicon" target="_blank">
                     Print All Forms
                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-printer-icon lucide-printer"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
