@@ -425,7 +425,7 @@
         <div class="section-header">
             <div>
                 <h2>Registered Students</h2>
-                <p>Students linked with this batch are listed below.</p>
+                <p>Only approved students linked with this batch are listed below.</p>
             </div>
 
             <div class="count-badge">
@@ -448,72 +448,81 @@
                 </thead>
 
                 <tbody>
+
                     {% for item in batch_students %}
-                        <tr>
-                            <td>
-                                <span class="pill">
-                                    {{ item.student.id }}
-                                </span>
-                            </td>
-                            
-                            <td>
-                                <div class="student-box">
-                                    <span class="student-name">
-                                        {{ item.student.user.full_name }}
+
+                        {% if item.is_approved %}
+
+                            <tr>
+                                <td>
+                                    <span class="pill">
+                                        {{ item.student.id }}
                                     </span>
-                                </div>
-                            </td>
+                                </td>
 
-                            <td class="email">
-                                {{ item.student.user.email }}
-                            </td>
+                                <td>
+                                    <div class="student-box">
+                                        <span class="student-name">
+                                            {{ item.student.user.full_name }}
+                                        </span>
+                                    </div>
+                                </td>
 
-                            <td>
-                                <span class="pill">
-                                    {{ item.student.aadhar_no|default:"Not Added" }}
-                                </span>
-                            </td>
+                                <td class="email">
+                                    {{ item.student.user.email }}
+                                </td>
 
-                            <td>
-                                {% if item.is_approved %}
-                                    <span class="pill pill-success">Approved</span>
-                                {% else %}
-                                    <span class="pill pill-warning">Pending</span>
-                                {% endif %}
-                            </td>
+                                <td>
+                                    <span class="pill">
+                                        {{ item.student.aadhar_no|default:"Not Added" }}
+                                    </span>
+                                </td>
 
-                            <td>
-                                {{ item.created_at|date:"d-m-Y h:i A" }}
-                            </td>
+                                <td>
+                                    <span class="pill pill-success">
+                                        Approved
+                                    </span>
+                                </td>
 
-                            <td>
-                                <div class="row-actions">
+                                <td>
+                                    {{ item.created_at|date:"d-m-Y h:i A" }}
+                                </td>
 
-                                    <a
-                                        href="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}"
-                                        class="btn btn-edit"
-                                    >
-                                        Edit
-                                    </a>
-                                </div>
-                            </td>
-                        </tr>
+                                <td>
+                                    <div class="row-actions">
+
+                                        <a
+                                            href="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}"
+                                            class="btn btn-edit"
+                                        >
+                                            Edit
+                                        </a>
+
+                                    </div>
+                                </td>
+                            </tr>
+
+                        {% endif %}
+
                     {% empty %}
+
                         <tr>
                             <td colspan="7" class="empty">
                                 No students found in this batch.
                             </td>
                         </tr>
+
                     {% endfor %}
+
                 </tbody>
             </table>
         </div>
 
-      <div class="footer-actions">
+        <div class="footer-actions">
             <a href="javascript:history.back()" class="btn btn-soft">
                 Back
             </a>
-      </div>
+        </div>
     </section>
 
 </div>

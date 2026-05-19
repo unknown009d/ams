@@ -1302,6 +1302,12 @@ def edit_student_profile(request):
         )
 
         # =========================
+        # PHOTO
+        # =========================
+
+        photo = request.FILES.get("photo")
+
+        # =========================
         # VALIDATION
         # =========================
 
@@ -1440,6 +1446,13 @@ def edit_student_profile(request):
         ).strip() or None
 
         student_profile.pin_code = pin_code
+
+        # =========================
+        # SAVE PHOTO
+        # =========================
+
+        if photo:
+            student_profile.photo = photo
 
         # =========================
         # SAVE PROFILE
@@ -1624,10 +1637,17 @@ def edit_student_profile_admin(request, student_id):
         ).strip()
 
         # =========================
+        # PHOTO
+        # =========================
+
+        photo = request.FILES.get("photo")
+
+        # =========================
         # VALIDATIONS
         # =========================
 
         if not full_name or not phone_number:
+
             messages.error(
                 request,
                 "Full name and phone number are required."
@@ -1776,6 +1796,13 @@ def edit_student_profile_admin(request, student_id):
         ).strip() or None
 
         # =========================
+        # SAVE PHOTO
+        # =========================
+
+        if photo:
+            student_profile.photo = photo
+
+        # =========================
         # SAVE PROFILE
         # =========================
 
@@ -1804,7 +1831,6 @@ def edit_student_profile_admin(request, student_id):
         "back_text": back_text,
 
     })
-
 @login_required
 def remove_student_from_batch_admin(request, student_id, batch_student_id):
     if request.user.role != "admin":

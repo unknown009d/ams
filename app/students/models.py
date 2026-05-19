@@ -30,9 +30,14 @@ class StudentProfile(models.Model):
     blank=True,
     null=True
     )
-    
+
     highest_education = models.CharField(
         max_length=150,
+        blank=True,
+        null=True
+    )
+    photo = models.ImageField(
+        upload_to="students/",
         blank=True,
         null=True
     )

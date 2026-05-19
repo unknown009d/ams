@@ -1,6 +1,10 @@
 from django.urls import path
 from . import views
 
+from django.conf import settings
+from django.conf.urls.static import static
+
+
 urlpatterns = [
 
     # Landing page
@@ -108,7 +112,6 @@ urlpatterns = [
         views.reject_batch,
         name="reject_batch"
     ),
-    
 
     # =========================
     # STUDENT REGISTRATION APPROVALS
@@ -175,41 +178,47 @@ urlpatterns = [
         views.admin_teacher_detail,
         name="admin_teacher_detail"
     ),
+
     path(
-    "batch/<int:batch_id>/archive/",
+        "batch/<int:batch_id>/archive/",
         views.archive_batch,
         name="archive_batch"
     ),
-    
+
     path(
         "archived-batches/",
         views.archived_batches,
         name="archived_batches"
     ),
+
     path(
         "teacher/approved-batches/",
         views.teacher_approved_batches,
         name="teacher_approved_batches"
     ),
-     path(
+
+    path(
         "batch/<int:batch_id>/students/forms/print/",
         views.print_batch_student_forms,
         name="print_batch_student_forms"
     ),
-    path(
-        "student-approvals/",
-        views.admin_student_approvals,
-        name="admin_student_approvals"
-    ),
+
     path(
         "unauthorized/",
         views.unauthorized,
         name="unauthorized"
     ),
+
     path(
         "centres/",
         views.centre_management,
         name="centre_management"
     ),
-    
+
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(
+        settings.MEDIA_URL,
+        document_root=settings.MEDIA_ROOT
+    )

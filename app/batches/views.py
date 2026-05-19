@@ -288,7 +288,6 @@ def student_email_otp_entry(request, token):
         "manual_mode": False
     })
 
-
 def student_registration_form(request, token):
 
     reg_link = get_object_or_404(
@@ -344,6 +343,10 @@ def student_registration_form(request, token):
 
     if request.method == "POST":
 
+        # =========================
+        # BASIC DETAILS
+        # =========================
+
         full_name = request.POST.get(
             "full_name",
             ""
@@ -388,6 +391,11 @@ def student_registration_form(request, token):
             "year_of_passing",
             ""
         ).strip()
+
+        # =========================
+        # VALIDATION
+        # =========================
+
         if not full_name or not phone_number:
 
             messages.error(
@@ -437,6 +445,10 @@ def student_registration_form(request, token):
 
                 return redirect(request.path)
 
+        # =========================
+        # CREATE / UPDATE USER
+        # =========================
+
         try:
 
             user, created = User.objects.get_or_create(
@@ -457,11 +469,17 @@ def student_registration_form(request, token):
 
             user.save()
 
+            # =========================
+            # STUDENT PROFILE
+            # =========================
 
             student_profile, profile_created = StudentProfile.objects.get_or_create(
                 user=user
             )
 
+            # =========================
+            # PERSONAL DETAILS
+            # =========================
 
             student_profile.full_name = full_name
 
@@ -495,6 +513,10 @@ def student_registration_form(request, token):
                 "religion"
             ) or None
 
+            # =========================
+            # CONTACT & EDUCATION
+            # =========================
+
             student_profile.phone_number = phone_number
 
             student_profile.aadhar_no = aadhar_no
@@ -513,6 +535,10 @@ def student_registration_form(request, token):
                 if year_of_passing
                 else None
             )
+
+            # =========================
+            # ADDRESS DETAILS
+            # =========================
 
             student_profile.village = request.POST.get(
                 "village",
@@ -544,11 +570,14 @@ def student_registration_form(request, token):
             student_profile.address = request.POST.get(
                 "address",
                 ""
-            ).strip() or None
+            ).strip() 
+            photo = request.FILES.get("photo")
 
             # =========================
             # SAVE PROFILE
             # =========================
+            if photo:
+                student_profile.photo = photo
 
             student_profile.save()
 
@@ -705,16 +734,26 @@ def manual_register_student_form(request, batch_id):
         )
 
     if not batch.is_approved:
-        messages.error(request, "This batch is not approved yet.")
+        messages.error(
+            request,
+            "This batch is not approved yet."
+        )
         return redirect_dashboard(request.user)
 
-    session_batch_id = request.session.get("manual_reg_batch_id")
-    email = request.session.get("manual_reg_email")
+    session_batch_id = request.session.get(
+        "manual_reg_batch_id"
+    )
+
+    email = request.session.get(
+        "manual_reg_email"
+    )
+
     existing_user_id = request.session.get(
         "manual_existing_user_id"
     )
 
     if email and is_batch_assigned_teacher_email(batch, email):
+
         clear_manual_registration_session(request)
 
         messages.error(
@@ -728,6 +767,7 @@ def manual_register_student_form(request, batch_id):
         )
 
     if session_batch_id != batch.id or not email:
+
         messages.error(
             request,
             "Manual registration session expired. Please enter email again."
@@ -740,53 +780,10 @@ def manual_register_student_form(request, batch_id):
 
     if request.method == "POST":
 
-        # =========================
-        # BASIC DETAILS
-        # =========================
-
         full_name = request.POST.get(
             "full_name",
             ""
         ).strip()
-
-        father_name = request.POST.get(
-            "father_name",
-            ""
-        ).strip()
-
-        mother_name = request.POST.get(
-            "mother_name",
-            ""
-        ).strip()
-
-        dob = request.POST.get(
-            "dob",
-            ""
-        ).strip()
-
-        gender = request.POST.get(
-            "gender",
-            ""
-        ).strip()
-
-        marital_status = request.POST.get(
-            "marital_status",
-            ""
-        ).strip()
-
-        category = request.POST.get(
-            "category",
-            ""
-        ).strip()
-
-        religion = request.POST.get(
-            "religion",
-            ""
-        ).strip()
-
-        # =========================
-        # CONTACT DETAILS
-        # =========================
 
         phone_number = request.POST.get(
             "phone_number",
@@ -798,74 +795,19 @@ def manual_register_student_form(request, batch_id):
             ""
         ).strip()
 
-        apaar_id = request.POST.get(
-            "apaar_id",
-            ""
-        ).strip()
-
-        # =========================
-        # EDUCATION DETAILS
-        # =========================
-
-        highest_education = request.POST.get(
-            "highest_education",
-            ""
-        ).strip()
-
-        year_of_passing = request.POST.get(
-            "year_of_passing",
-            ""
-        ).strip()
-
-        institute_name = request.POST.get(
-            "institute_name",
-            ""
-        ).strip()
-
-        # =========================
-        # ADDRESS DETAILS
-        # =========================
-
-        village = request.POST.get(
-            "village",
-            ""
-        ).strip()
-
-        post_office = request.POST.get(
-            "post_office",
-            ""
-        ).strip()
-
-        city = request.POST.get(
-            "city",
-            ""
-        ).strip()
-
-        district = request.POST.get(
-            "district",
-            ""
-        ).strip()
-
-        state = request.POST.get(
-            "state",
-            ""
-        ).strip()
-
-        pin_code = request.POST.get(
-            "pin_code",
-            ""
-        ).strip()
-
         address = request.POST.get(
             "address",
             ""
         ).strip()
 
         # =========================
-        # VALIDATION
+        # PHOTO
         # =========================
 
+        photo = request.FILES.get("photo")
+
         if not full_name or not phone_number or not aadhar_no:
+
             messages.error(
                 request,
                 "Full name, phone number and Aadhaar number are required."
@@ -878,10 +820,6 @@ def manual_register_student_form(request, batch_id):
 
         password_sent = False
 
-        # =========================
-        # EXISTING USER
-        # =========================
-
         if existing_user_id:
 
             user = get_object_or_404(
@@ -889,10 +827,7 @@ def manual_register_student_form(request, batch_id):
                 id=existing_user_id
             )
 
-            if (
-                batch.assigned_teacher and
-                user == batch.assigned_teacher.user
-            ):
+            if batch.assigned_teacher and user == batch.assigned_teacher.user:
 
                 clear_manual_registration_session(request)
 
@@ -906,16 +841,16 @@ def manual_register_student_form(request, batch_id):
                     batch_id=batch.id
                 )
 
-            user.full_name = full_name
-            user.save()
+            if full_name:
+                user.full_name = full_name
 
-        # =========================
-        # NEW USER
-        # =========================
+            user.save()
 
         else:
 
-            random_password = get_random_string(length=10)
+            random_password = get_random_string(
+                length=10
+            )
 
             user = User.objects.create_user(
                 email=email,
@@ -945,102 +880,24 @@ def manual_register_student_form(request, batch_id):
         # STUDENT PROFILE
         # =========================
 
-        student_profile, profile_created = (
-            StudentProfile.objects.get_or_create(
-                user=user,
-                defaults={
-
-                    "full_name": full_name,
-                    "father_name": father_name,
-                    "mother_name": mother_name,
-
-                    "dob": dob if dob else None,
-                    "gender": gender,
-                    "marital_status": marital_status,
-                    "category": category,
-                    "religion": religion,
-
-                    "phone_number": phone_number,
-                    "aadhar_no": aadhar_no,
-                    "apaar_id": apaar_id,
-
-                    "highest_education": highest_education,
-
-                    "year_of_passing": (
-                        int(year_of_passing)
-                        if year_of_passing else None
-                    ),
-
-                    "institute_name": institute_name,
-
-                    "village": village,
-                    "post_office": post_office,
-                    "city": city,
-                    "district": district,
-                    "state": state,
-                    "pin_code": pin_code,
-
-                    "address": address,
-                }
-            )
+        student_profile, profile_created = StudentProfile.objects.get_or_create(
+            user=user
         )
 
-        # =========================
-        # UPDATE EXISTING PROFILE
-        # =========================
-
-        if not profile_created:
-
-            student_profile.full_name = full_name
-            student_profile.father_name = father_name
-            student_profile.mother_name = mother_name
-
-            student_profile.dob = (
-                dob if dob else None
-            )
-
-            student_profile.gender = gender
-            student_profile.marital_status = marital_status
-            student_profile.category = category
-            student_profile.religion = religion
-
-            student_profile.phone_number = phone_number
-            student_profile.aadhar_no = aadhar_no
-            student_profile.apaar_id = apaar_id
-
-            student_profile.highest_education = (
-                highest_education
-            )
-
-            student_profile.year_of_passing = (
-                int(year_of_passing)
-                if year_of_passing else None
-            )
-
-            student_profile.institute_name = (
-                institute_name
-            )
-
-            student_profile.village = village
-            student_profile.post_office = post_office
-            student_profile.city = city
-            student_profile.district = district
-            student_profile.state = state
-            student_profile.pin_code = pin_code
-
-            student_profile.address = address
-
-            student_profile.save()
+        student_profile.address = address
+        student_profile.phone_number = phone_number
+        student_profile.aadhar_no = aadhar_no
 
         # =========================
-        # TEACHER CHECK
+        # SAVE PHOTO
         # =========================
 
-        if (
-            batch.assigned_teacher and
-            student_profile.user ==
-            batch.assigned_teacher.user
-        ):
+        if photo:
+            student_profile.photo = photo
+
+        student_profile.save()
+
+        if batch.assigned_teacher and student_profile.user == batch.assigned_teacher.user:
 
             clear_manual_registration_session(request)
 
@@ -1054,10 +911,6 @@ def manual_register_student_form(request, batch_id):
                 batch_id=batch.id
             )
 
-        # =========================
-        # LINK STUDENT TO BATCH
-        # =========================
-
         BatchStudent.objects.get_or_create(
             batch=batch,
             student=student_profile,
@@ -1068,10 +921,6 @@ def manual_register_student_form(request, batch_id):
         )
 
         clear_manual_registration_session(request)
-
-        # =========================
-        # SUCCESS MESSAGE
-        # =========================
 
         if password_sent:
 

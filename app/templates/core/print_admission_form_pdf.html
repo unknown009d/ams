@@ -109,12 +109,24 @@
             width:85px;
             height:100px;
             border:1px solid #000;
+            overflow:hidden;
+            background:#fff;
             display:flex;
             align-items:center;
             justify-content:center;
+        }
+
+        .photo-box img{
+            width:100%;
+            height:100%;
+            object-fit:cover;
+        }
+
+        .photo-placeholder{
             text-align:center;
             font-size:10px;
             font-weight:bold;
+            line-height:1.4;
         }
 
         .header-center{
@@ -366,13 +378,33 @@
 
             </div>
 
-            <div class="photo-box">
-                Passport Size<br>Photo
-            </div>
+           <!-- PHOTO -->
 
+        <div class="photo-box">
+        
+            {% if item.student.photo and item.student.photo.url %}
+        
+                <img
+                    src="{{ item.student.photo.url }}"
+                    alt="Student Photo"
+                >
+        
+            {% elif item.student.user.studentprofile.photo and item.student.user.studentprofile.photo.url %}
+        
+                <img
+                    src="{{ item.student.user.studentprofile.photo.url }}"
+                    alt="Student Photo"
+                >
+        
+            {% else %}
+        
+                <div class="photo-placeholder">
+                    Passport Size<br>Photo
+                </div>
+            
+            {% endif %}
+            
         </div>
-
-        <!-- TOP INFO -->
 
         <!-- TOP INFO -->
 

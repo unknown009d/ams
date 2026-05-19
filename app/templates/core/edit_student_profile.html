@@ -250,6 +250,15 @@
             background:var(--danger-dark);
         }
 
+        .photo-preview{
+            width:120px;
+            height:120px;
+            border-radius:16px;
+            object-fit:cover;
+            border:1px solid var(--border);
+            background:#f8fafc;
+        }
+
         @media(max-width:750px){
 
             body{
@@ -313,7 +322,7 @@
                 {% endfor %}
             {% endif %}
 
-            <form method="post">
+            <form method="post" enctype="multipart/form-data">
                 {% csrf_token %}
 
                 <input type="hidden" name="next" value="{{ next_url }}">
@@ -326,6 +335,26 @@
                 </h2>
 
                 <div class="form-grid">
+
+                    <!-- Photo Upload -->
+
+                    <div class="form-group full">
+                        <label>Student Photo</label>
+
+                        {% if student_profile.photo %}
+                            <img
+                                src="{{ student_profile.photo.url }}"
+                                alt="Student Photo"
+                                class="photo-preview"
+                            >
+                        {% endif %}
+
+                        <input
+                            type="file"
+                            name="photo"
+                            accept="image/*"
+                        >
+                    </div>
 
                     <div class="form-group full">
                         <label>Email</label>
@@ -510,6 +539,7 @@
                             value="{{ student_profile.aadhar_no|default_if_none:'' }}"
                         >
                     </div>
+
                     <div class="form-group">
                         <label>Highest Education</label>
 
@@ -556,6 +586,7 @@
 
                         </select>
                     </div>
+
                     <div class="form-group">
                         <label>Year of Passing</label>
 
@@ -566,7 +597,6 @@
                         >
                     </div>
 
-
                     <div class="form-group">
                         <label>Institute Name</label>
 
@@ -576,7 +606,8 @@
                             value="{{ student_profile.institute_name|default_if_none:'' }}"
                         >
                     </div>
-                                        <div class="form-group">
+
+                    <div class="form-group">
                         <label>APAAR ID</label>
 
                         <input
@@ -585,7 +616,6 @@
                             value="{{ student_profile.apaar_id|default_if_none:'' }}"
                         >
                     </div>
-
 
                 </div>
 
