@@ -30,13 +30,20 @@ echo "Building and starting containers..."
 $COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
   up -d --build --scale django="$SCALE"
 
-echo "Fixing media volume permissions..."
+echo "Fixing writable directory permissions..."
 
 $COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
   exec -T -u root django \
-  sh -c "mkdir -p /app/mediafiles && \
-         chown -R ${UID}:${GID} /app/mediafiles && \
-         chmod -R 775 /app/mediafiles"
+  sh -c '
+    mkdir -p /app/mediafiles
+    mkdir -p /app/static_build
+
+    chown -R 1000:1000 /app/mediafiles
+    chown -R 1000:1000 /app/static_build
+
+    chmod -R 775 /app/mediafiles
+    chmod -R 775 /app/static_build
+  '
 
 echo "Running migrations once..."
 $COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
