@@ -30,6 +30,14 @@ echo "Building and starting containers..."
 $COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
   up -d --build --scale django="$SCALE"
 
+echo "Fixing media volume permissions..."
+
+$COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
+  exec -T -u root django \
+  sh -c "mkdir -p /app/mediafiles && \
+         chown -R ${UID}:${GID} /app/mediafiles && \
+         chmod -R 775 /app/mediafiles"
+
 echo "Running migrations once..."
 $COMPOSE -f docker-compose.yml -f docker-compose.prod.yml \
   exec -T django python manage.py migrate

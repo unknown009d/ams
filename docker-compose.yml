@@ -11,6 +11,8 @@ services:
       - ./app:/app:z
       - ./static_build:/app/static_build:z
       - ./static:/app/static:z
+      - ./app/mediafiles:/app/mediafiles:z
+
     ports:
       - "8000"
     env_file: .env
@@ -42,4 +44,3 @@ services:
 
 volumes:
   db_data:
-  mediafiles_data:
