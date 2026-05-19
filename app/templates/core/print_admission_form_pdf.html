@@ -23,6 +23,12 @@
             font-family:"Times New Roman", serif;
         }
 
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-soft: #eff6ff;
+        }
+
         body{
             background:#d9d9d9;
             padding:20px;
@@ -32,23 +38,35 @@
             width:210mm;
             margin:0 auto 15px auto;
             display:flex;
-            justify-content:flex-end;
+            justify-content:space-between;
             gap:10px;
         }
 
         .btn{
             border:none;
-            background:#000;
+            background:var(--primary-dark);
+            transition: background-color 200ms ease-in-out;
             color:#fff;
             padding:10px 16px;
             cursor:pointer;
             font-size:14px;
             font-weight:bold;
             text-decoration:none;
+            font-family: sans-serif;
+            border-radius: 0.8rem;
+            &:hover{
+                background-color: var(--primary);
+            }
         }
 
         .btn-secondary{
-            background:#555;
+            background:#d9d9d9;
+            color: #242424;
+            border: 1px solid #242424;
+            transition: background-color 200ms ease-in-out;
+            &:hover{
+                background-color: #c2c2c2;
+            }
         }
 
         .form-page{
@@ -86,9 +104,8 @@
             position:absolute;
             left:0;
             top:0;
-            width:90px;
-            height:95px;
-            border:1px solid #000;
+            width:120px;
+            margin: auto 0;
             display:flex;
             align-items:center;
             justify-content:center;
@@ -106,8 +123,8 @@
             position:absolute;
             right:0;
             top:0;
-            width:85px;
-            height:100px;
+            width: 101px;
+            height: 130px;
             border:1px solid #000;
             overflow:hidden;
             background:#fff;
@@ -131,7 +148,7 @@
 
         .header-center{
             text-align:center;
-            padding:0 110px;
+            padding: 0 1rem;
         }
 
         .govt{
@@ -141,15 +158,16 @@
         }
 
         .institute{
-            font-size:30px;
+            font-size: 1.08rem;
             font-weight:bold;
-            margin-top:4px;
-            text-transform:uppercase;
+            margin-top: 1.4rem;
+            text-align: left;
         }
 
         .subtitle{
-            font-size:12px;
+            font-size:14px;
             margin-top:2px;
+            text-align: left;
         }
 
         .form-title{
@@ -159,6 +177,7 @@
             padding:5px 22px;
             font-size:20px;
             font-weight:bold;
+            margin-bottom: 1rem;
         }
 
         /* TOP INFO */
@@ -196,7 +215,6 @@
         .grid{
             display:grid;
             grid-template-columns:1fr 1fr;
-            border-left:1px solid #000;
             border-right:1px solid #000;
             border-top:1px solid #000;
             margin-top:8px;
@@ -204,18 +222,20 @@
 
         .row{
             display:grid;
-            grid-template-columns:38% 62%;
+            grid-template-columns:145px 1fr;
             min-height:28px;
             border-bottom:1px solid #000;
         }
 
         .row.full{
             grid-column:1 / -1;
+            grid-template-columns: 145px 1fr;
         }
 
         .label{
             border-right:1px solid #000;
-            background:#fafafa;
+            border-left:1px solid #000;
+            background:#ececec;
             padding:5px;
             font-size:12px;
             font-weight:bold;
@@ -326,6 +346,11 @@
                 page-break-after:auto;
                 break-after:auto;
             }
+
+            .grid .row .label{
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
         }
     </style>
 </head>
@@ -334,12 +359,12 @@
 
 <div class="print-actions">
 
-    <a href="{{ back_url }}" class="btn btn-secondary">
-        Back
+    <a href="javascript:window.close();" class="btn btn-secondary">
+        Close
     </a>
 
     <button onclick="window.print()" class="btn">
-        Print Forms
+        Print
     </button>
 
 </div>
@@ -360,21 +385,24 @@
 
             <div class="header-center">
 
-                <div class="govt">
-                    GOVERNMENT OF INDIA
-                </div>
-
-                <div class="institute">
-                    NIELIT AGARTALA
-                </div>
-
-                <div class="subtitle">
-                    National Institute of Electronics & Information Technology
-                </div>
-
                 <div class="form-title">
                     ADMISSION FORM
                 </div>
+                
+                <!-- 
+                <div class="govt">
+                    GOVERNMENT OF INDIA
+                </div> -->
+
+                <div class="institute">
+                    National Institute of Electronics & Information Technology(NIELIT)-Agartala
+                </div>
+
+                <p class="subtitle">
+                    R.K.Nagar(Opposite to NEEPCO), Khayerpur, Agartala - 799008,
+                    <br>
+                    https://www.nielit.gov.in/agartala/index.php
+                </p>
 
             </div>
 
@@ -564,7 +592,7 @@
                 </div>
             </div>
 
-            <div class="row full">
+            <div class="row">
                 <div class="label">Email</div>
 
                 <div class="value email-lowercase">
@@ -604,19 +632,19 @@
                 </div>
             </div>
 
-            <div class="row">
-                <div class="label">Highest Qualification</div>
-
-                <div class="value">
-                    {{ item.student.highest_education|default:"" }}
-                </div>
-            </div>
-
             <div class="row full">
                 <div class="label">Institute Name</div>
 
                 <div class="value">
                     {{ item.student.institute_name|default:"" }}
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="label">Highest Qualification</div>
+
+                <div class="value">
+                    {{ item.student.highest_education|default:"" }}
                 </div>
             </div>
 
