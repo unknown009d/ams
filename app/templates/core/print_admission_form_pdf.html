@@ -104,7 +104,7 @@
             position:absolute;
             left:0;
             top:0;
-            width:120px;
+            width:150px;
             margin: auto 0;
             display:flex;
             align-items:center;
@@ -123,32 +123,25 @@
             position:absolute;
             right:0;
             top:0;
-            width: 101px;
-            height: 130px;
+            width: 108px;
+            height: 140px;
             border:1px solid #000;
-            overflow:hidden;
-            background:#fff;
             display:flex;
             align-items:center;
             justify-content:center;
-        }
-
-        .photo-box img{
-            width:100%;
-            height:100%;
-            object-fit:cover;
-        }
-
-        .photo-placeholder{
             text-align:center;
             font-size:10px;
             font-weight:bold;
-            line-height:1.4;
+            img{
+                height: 100%;
+                width: 100%;
+                object-fit: cover;
+                border: 5px solid white;
+            }
         }
 
         .header-center{
             text-align:center;
-            padding: 0 1rem;
         }
 
         .govt{
@@ -161,13 +154,13 @@
             font-size: 1.08rem;
             font-weight:bold;
             margin-top: 1.4rem;
-            text-align: left;
+            margin-right: 7rem;
         }
 
         .subtitle{
             font-size:14px;
             margin-top:2px;
-            text-align: left;
+            margin-right: 7rem;
         }
 
         .form-title{
@@ -352,6 +345,21 @@
                 print-color-adjust: exact !important;
             }
         }
+        .notes{
+            margin-top: 0.25rem;
+            margin: 0.5rem 1rem;
+            opacity: .9;
+            strong{
+                font-size: 0.95rem;
+            }
+            ol{
+                margin-left: 1.5rem;
+                margin-top: 0.25rem;
+                li{
+                    font-size: 0.9rem;
+                }
+            }
+        }
     </style>
 </head>
 
@@ -370,7 +378,7 @@
 </div>
 
 {% for item in batch_students %}
-
+{% if item.is_approved %}
 <div class="form-page">
 
     <div class="inner">
@@ -395,44 +403,44 @@
                 </div> -->
 
                 <div class="institute">
-                    National Institute of Electronics & Information Technology(NIELIT)-Agartala
+                    National Institute of Electronics & Information Technology(NIELIT) Agartala
                 </div>
 
                 <p class="subtitle">
-                    R.K.Nagar(Opposite to NEEPCO), Khayerpur, Agartala - 799008,
+                    R.K. Nagar (Opposite to NEEPCO), Khayerpur, Agartala - 799008,
                     <br>
                     https://www.nielit.gov.in/agartala/index.php
                 </p>
 
             </div>
 
-           <!-- PHOTO -->
+            <div class="photo-box">
+                {% if item.student.photo and item.student.photo.url %}
 
-        <div class="photo-box">
-        
-            {% if item.student.photo and item.student.photo.url %}
-        
-                <img
-                    src="{{ item.student.photo.url }}"
-                    alt="Student Photo"
-                >
-        
-            {% elif item.student.user.studentprofile.photo and item.student.user.studentprofile.photo.url %}
-        
-                <img
-                    src="{{ item.student.user.studentprofile.photo.url }}"
-                    alt="Student Photo"
-                >
-        
-            {% else %}
-        
-                <div class="photo-placeholder">
-                    Passport Size<br>Photo
-                </div>
+                    <img
+                        src="{{ item.student.photo.url }}"
+                        alt="Student Photo"
+                    >
             
-            {% endif %}
+                {% elif item.student.user.studentprofile.photo and item.student.user.studentprofile.photo.url %}
             
+                    <img
+                        src="{{ item.student.user.studentprofile.photo.url }}"
+                        alt="Student Photo"
+                    >
+            
+                {% else %}
+            
+                    <div class="photo-placeholder">
+                        Passport Size<br>Photo
+                    </div>
+                
+                {% endif %}
+            </div>
+
         </div>
+
+        <!-- TOP INFO -->
 
         <!-- TOP INFO -->
 
@@ -500,30 +508,6 @@
                         {{ batch.course.course_type.name }}
                     {% else %}
                         Not Assigned
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="label">Registration Type</div>
-
-                <div class="value">
-                    {% if item.registration_link %}
-                        PUBLIC LINK
-                    {% else %}
-                        MANUAL
-                    {% endif %}
-                </div>
-            </div>
-
-            <div class="row">
-                <div class="label">Approval Status</div>
-
-                <div class="value">
-                    {% if item.is_approved %}
-                        APPROVED
-                    {% else %}
-                        PENDING
                     {% endif %}
                 </div>
             </div>
@@ -704,13 +688,14 @@
                 </div>
             </div>
 
-            <div class="row full">
+            <br>
+            <!-- <div class="row full">
                 <div class="label">Full Address</div>
 
                 <div class="value">
                     {{ item.student.address|default:"" }}
                 </div>
-            </div>
+            </div> -->
 
         </div>
 
@@ -734,7 +719,7 @@
             </div>
 
             <div class="signature-box">
-                Authorized Signatory
+                Faculty Signature
             </div>
 
         </div>
@@ -770,8 +755,17 @@
         </div>
 
     </div>
+    
+    <div class="notes">
+        <strong>IMPORTANT:</strong>
+        <ol>
+            <li>All required documents must be attached to this form.</li>
+            <li>Ensure all mandatory fields are properly filled in (if any blank spaces exist).</li>
+        </ol>
+    </div>
 
 </div>
+{% endif %}
 
 {% empty %}
 
@@ -786,7 +780,6 @@
     </div>
 
 </div>
-
 {% endfor %}
 
 </body>

@@ -13,6 +13,7 @@ from batches.forms import TeacherBatchCreateForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 
+
 from django.utils import timezone
 
 from django.http import HttpResponse, HttpResponseForbidden
@@ -36,6 +37,9 @@ from attendance.models import Attendance
 
 from batches.forms import CentreForm
 from django.db.models import Q
+
+from students.utils import process_uploaded_photo
+from django.core.exceptions import ValidationError
 
 def index(request):
     return render(request, "core/index.html", status=403)
@@ -1452,7 +1456,11 @@ def edit_student_profile(request):
         # =========================
 
         if photo:
-            student_profile.photo = photo
+            try:
+                student_profile.photo = process_uploaded_photo(photo)
+            except ValidationError as e:
+                messages.error(request, e.message)
+                return redirect(request.path)
 
         # =========================
         # SAVE PROFILE
@@ -1800,7 +1808,11 @@ def edit_student_profile_admin(request, student_id):
         # =========================
 
         if photo:
-            student_profile.photo = photo
+            try:
+                student_profile.photo = process_uploaded_photo(photo)
+            except ValidationError as e:
+                messages.error(request, e.message)
+                return redirect(request.path)
 
         # =========================
         # SAVE PROFILE

@@ -7,6 +7,7 @@
     <title>Student Registration Form</title>
     <link rel="stylesheet" href="{% static 'extra.css' %}">
     <script src="{% static 'main.js' %}" defer></script>
+    <script src="{% static 'validator.js' %}" defer></script>
     <style>
         :root {
             --bg: #f3f6fb;
@@ -320,6 +321,25 @@
                 font-size: 13px;
             }
         }
+        .photo-upload{display:flex;flex-direction:column;gap:12px;}
+        .upload-btn{
+            display:inline-block;border: 1px solid var(--primary);color:var(--primary);
+            padding:10px 16px;border-radius:13px;font-weight:900;
+            font-size:14px;cursor:pointer;width:max-content;
+            margin-top: 1rem;
+        }
+        .upload-btn:hover{background:var(--primary-soft);}
+        .photo-filename{font-size:13px;color:var(--muted);}
+        .photo-error{color:var(--danger);font-size:13px;font-weight:800;margin-top:4px;}
+        .note{font-size:12px;color:var(--muted); margin-top: 1rem;}
+        .photo-preview{
+            width:120px;
+            height:120px;
+            border-radius:16px;
+            object-fit:cover;
+            border:1px solid var(--border);
+            background:#f8fafc;
+        }
     </style>
 </head>
 
@@ -368,12 +388,14 @@
                     type="email"
                     value="{{ email }}"
                     readonly
+                    disabled
                 >
 
                 <input
                     type="hidden"
                     name="email"
                     value="{{ email }}"
+                    disabled
                 >
             </div>
 
@@ -386,6 +408,7 @@
                         type="password"
                         name="password"
                         required
+                        disabled
                     >
                 </div>
 
@@ -396,6 +419,7 @@
                         type="password"
                         name="confirm_password"
                         required
+                        disabled
                     >
                 </div>
 
@@ -414,6 +438,7 @@
                     type="text"
                     name="full_name"
                     required
+                    disabled
                 >
             </div>
 
@@ -423,6 +448,7 @@
                 <input
                     type="text"
                     name="father_name"
+                    disabled
                 >
             </div>
 
@@ -432,22 +458,26 @@
                 <input
                     type="text"
                     name="mother_name"
+                    disabled
                 >
             </div>
 
             <div class="form-group">
-                <label>Date of Birth</label>
+                <label>Date of Birth <span class="required">*</span></label>
 
                 <input
                     type="date"
                     name="dob"
+                    disabled
+                    required
                 >
             </div>
 
             <div class="form-group">
-                <label>Gender</label>
+                <label>Gender <span class="required">*</span></label>
 
-                <select name="gender">
+                <select name="gender" required
+                disabled>
                     <option value="">Select Gender</option>
                     <option value="male">Male</option>
                     <option value="female">Female</option>
@@ -458,7 +488,8 @@
             <div class="form-group">
                 <label>Marital Status</label>
 
-                <select name="marital_status">
+                <select name="marital_status"
+                disabled>
                     <option value="">Select Marital Status</option>
                     <option value="single">Single</option>
                     <option value="married">Married</option>
@@ -468,9 +499,10 @@
             </div>
 
             <div class="form-group">
-                <label>Category</label>
+                <label>Category <span class="required">*</span></label>
 
-                <select name="category">
+                <select name="category" required
+                disabled>
                     <option value="">Select Category</option>
                     <option value="general">General</option>
                     <option value="sc">SC</option>
@@ -483,7 +515,8 @@
             <div class="form-group">
                 <label>Religion</label>
 
-                <select name="religion">
+                <select name="religion"
+                disabled>
                     <option value="">Select Religion</option>
                     <option value="hindu">Hindu</option>
                     <option value="muslim">Muslim</option>
@@ -506,41 +539,44 @@
                     type="text"
                     name="phone_number"
                     required
+                    disabled
                 >
             </div>
 
             <div class="form-group">
-                <label>Aadhaar Number</label>
+                <label>Aadhaar Number <span class="required">*</span></label>
 
                 <input
-                    type="text"
+                    type="tel"
                     name="aadhar_no"
                     maxlength="12"
                     pattern="\d{12}"
+                    id="aadhar"
+                    required
+                    disabled
                 >
 
-                <span class="hint">
-                    Optional. Student can add it later.
-                </span>
             </div>
 
             <div class="form-group">
-                <label>APAAR ID</label>
+                <label>APAAR/ABC ID <span class="required">*</span></label>
 
                 <input
-                    type="text"
+                    type="tel"
                     name="apaar_id"
+                    pattern="\d{12}"
+                    maxlength="12"
+                    required
+                    disabled
                 >
 
-                <span class="hint">
-                    Optional. Student can add it later.
-                </span>
             </div>
 
             <div class="form-group">
                 <label>Highest Education</label>
 
-                <select name="highest_education">
+                <select name="highest_education"
+                disabled>
                 
                     <option value="">
                         Select Qualification
@@ -583,6 +619,7 @@
                 <input
                     type="text"
                     name="institute_name"
+                    disabled
                 >
             </div>
 
@@ -594,11 +631,12 @@
                     name="year_of_passing"
                     min="1950"
                     max="2100"
+                    disabled
                 >
             </div>
 
             <div class="note-box">
-                Aadhaar number, APAAR ID, address, institute details, and other optional details can be updated later from the student profile.
+                Aadhaar number, APAAR ID, address, institute details, and other details can be updated later from the student profile later.
             </div>
 
             <!-- ADDRESS DETAILS -->
@@ -613,15 +651,18 @@
                 <input
                     type="text"
                     name="village"
+                    disabled
                 >
             </div>
 
             <div class="form-group">
-                <label>Post Office</label>
+                <label>Post Office <span class="required">*</span></label>
 
                 <input
                     type="text"
                     name="post_office"
+                    disabled
+                    required
                 >
             </div>
 
@@ -631,56 +672,75 @@
                 <input
                     type="text"
                     name="city"
+                    disabled
                 >
             </div>
 
             <div class="form-group">
-                <label>District</label>
+                <label>District <span class="required">*</span></label>
 
                 <input
                     type="text"
                     name="district"
+                    disabled
+                    required
                 >
             </div>
 
             <div class="form-group">
-                <label>State</label>
+                <label>State <span class="required">*</span></label>
 
                 <input
                     type="text"
                     name="state"
+                    disabled
+                    required
                 >
             </div>
 
             <div class="form-group">
-                <label>PIN Code</label>
+                <label>PIN Code <span class="required">*</span></label>
 
                 <input
                     type="text"
                     name="pin_code"
                     maxlength="6"
                     pattern="\d{6}"
+                    disabled
+                    required
                 >
             </div>
 
-            <div class="form-group full">
-                <label>Full Address</label>
-
-                <textarea name="address"></textarea>
-            </div>
-
         </div>
-        <div class="form-group">
-                
-            <label>Student Photo</label>
-                
-            <input
-                type="file"
-                name="photo"
-                accept="image/*"
-                required
-            >
-                
+        <br>
+
+        <div class="form-group full">
+            <label for="photo-input">Student Photo</label>
+
+            <div class="photo-upload">
+                <img
+                    id="photo-preview"
+                    class="photo-preview"
+                    src="{% if student_profile.photo %}{{ student_profile.photo.url }}{% else %}{% static 'who.png' %}{% endif %}"
+                    alt="Student photo preview"
+                >
+
+                {% if not student_profile.photo or user.role == "admin" or user.role == "teacher" %}
+                    <div class="photo-upload-controls">
+                        <label for="photo-input" class="upload-btn">Choose Photo</label>
+                        <input
+                            type="file"
+                            id="photo-input"
+                            name="photo"
+                            accept="image/jpeg,image/png,image/webp"
+                            hidden
+                        >
+                        <span id="photo-filename" class="photo-filename">No file selected</span>
+                        <p id="photo-error" class="photo-error"></p>
+                        <p class="note">JPG, PNG or WEBP. Max 10 MB. Large images are compressed automatically.</p>
+                    </div>
+                {% endif %}
+            </div>
         </div>
         <div class="actions">
             <button type="submit">

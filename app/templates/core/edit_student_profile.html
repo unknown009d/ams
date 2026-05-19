@@ -1,10 +1,11 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Student Profile</title>
-
+    <script src="{% static 'validator.js' %}" defer></script>
     <style>
         :root {
             --bg: #f3f6fb;
@@ -287,7 +288,17 @@
             }
 
         }
-
+        .photo-upload{display:flex;flex-direction:column;gap:12px;}
+        .upload-btn{
+            display:inline-block;background:var(--primary);color:#fff;
+            padding:10px 16px;border-radius:13px;font-weight:900;
+            font-size:14px;cursor:pointer;width:max-content;
+            margin-top: 1rem;
+        }
+        .upload-btn:hover{background:var(--primary-dark);}
+        .photo-filename{font-size:13px;color:var(--muted);}
+        .photo-error{color:var(--danger);font-size:13px;font-weight:800;margin-top:4px;}
+        .note{font-size:12px;color:var(--muted); margin-top: 1rem;}
     </style>
 </head>
 
@@ -339,21 +350,33 @@
                     <!-- Photo Upload -->
 
                     <div class="form-group full">
-                        <label>Student Photo</label>
+                        <label for="photo-input">Student Photo</label>
 
-                        {% if student_profile.photo %}
+                        <div class="photo-upload">
                             <img
-                                src="{{ student_profile.photo.url }}"
-                                alt="Student Photo"
+                                id="photo-preview"
                                 class="photo-preview"
+                                src="{% if student_profile.photo %}{{ student_profile.photo.url }}{% endif %}"
+                                alt="Student photo preview"
+                                {% if not student_profile.photo %}style="display:none"{% endif %}
                             >
-                        {% endif %}
 
-                        <input
-                            type="file"
-                            name="photo"
-                            accept="image/*"
-                        >
+                            {% if not student_profile.photo or user.role == "admin" or user.role == "teacher" %}
+                                <div class="photo-upload-controls">
+                                    <label for="photo-input" class="upload-btn">Choose Photo</label>
+                                    <input
+                                        type="file"
+                                        id="photo-input"
+                                        name="photo"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        hidden
+                                    >
+                                    <span id="photo-filename" class="photo-filename">No file selected</span>
+                                    <p id="photo-error" class="photo-error"></p>
+                                    <p class="note">JPG, PNG or WEBP. Max 10 MB. Large images are compressed automatically.</p>
+                                </div>
+                            {% endif %}
+                        </div>
                     </div>
 
                     <div class="form-group full">
@@ -363,6 +386,7 @@
                             type="email"
                             value="{{ edit_user.email }}"
                             readonly
+                            disabled
                         >
                     </div>
 
@@ -374,6 +398,7 @@
                             name="full_name"
                             value="{{ edit_user.full_name }}"
                             required
+                            disabled
                         >
                     </div>
 
@@ -384,6 +409,7 @@
                             type="text"
                             name="father_name"
                             value="{{ student_profile.father_name|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
@@ -394,6 +420,7 @@
                             type="text"
                             name="mother_name"
                             value="{{ student_profile.mother_name|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
@@ -404,13 +431,15 @@
                             type="date"
                             name="dob"
                             value="{{ student_profile.dob|date:'Y-m-d' }}"
+                            disabled
                         >
                     </div>
 
                     <div class="form-group">
                         <label>Gender</label>
 
-                        <select name="gender">
+                        <select name="gender"
+                        disabled>
 
                             <option value="">
                                 Select Gender
@@ -445,7 +474,8 @@
 
                         <select name="marital_status">
 
-                            <option value="">
+                            <option value=""
+                            disabled>
                                 Select Marital Status
                             </option>
 
@@ -469,7 +499,8 @@
                     <div class="form-group">
                         <label>Category</label>
 
-                        <select name="category">
+                        <select name="category"
+                        disabled>
 
                             <option value="">
                                 Select Category
@@ -526,6 +557,7 @@
                             name="phone_number"
                             value="{{ student_profile.phone_number|default_if_none:'' }}"
                             required
+                            disabled
                         >
                     </div>
 
@@ -537,13 +569,15 @@
                             name="aadhar_no"
                             maxlength="12"
                             value="{{ student_profile.aadhar_no|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
                     <div class="form-group">
                         <label>Highest Education</label>
 
-                        <select name="highest_education">
+                        <select name="highest_education"
+                        disabled>
 
                             <option value="">
                                 Select Qualification
@@ -594,6 +628,7 @@
                             type="number"
                             name="year_of_passing"
                             value="{{ student_profile.year_of_passing|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
@@ -604,6 +639,7 @@
                             type="text"
                             name="institute_name"
                             value="{{ student_profile.institute_name|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
@@ -614,6 +650,7 @@
                             type="text"
                             name="apaar_id"
                             value="{{ student_profile.apaar_id|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
@@ -636,6 +673,7 @@
                             type="text"
                             name="village"
                             value="{{ student_profile.village|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
@@ -646,6 +684,7 @@
                             type="text"
                             name="post_office"
                             value="{{ student_profile.post_office|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
@@ -656,6 +695,7 @@
                             type="text"
                             name="city"
                             value="{{ student_profile.city|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
@@ -666,6 +706,7 @@
                             type="text"
                             name="district"
                             value="{{ student_profile.district|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
@@ -676,6 +717,7 @@
                             type="text"
                             name="state"
                             value="{{ student_profile.state|default_if_none:'' }}"
+                            disabled
                         >
                     </div>
 
@@ -686,13 +728,8 @@
                             type="text"
                             name="pin_code"
                             value="{{ student_profile.pin_code|default_if_none:'' }}"
+                            disabled
                         >
-                    </div>
-
-                    <div class="form-group full">
-                        <label>Full Address</label>
-
-                        <textarea name="address">{{ student_profile.address|default_if_none:'' }}</textarea>
                     </div>
 
                 </div>
@@ -713,6 +750,7 @@
                             <input
                                 type="password"
                                 name="current_password"
+                                disabled
                             >
                         </div>
 
@@ -722,6 +760,7 @@
                             <input
                                 type="password"
                                 name="new_password"
+                                disabled
                             >
                         </div>
 
@@ -731,6 +770,7 @@
                             <input
                                 type="password"
                                 name="confirm_password"
+                                disabled
                             >
                         </div>
 
@@ -814,6 +854,5 @@
     </section>
 
 </div>
-
 </body>
 </html>

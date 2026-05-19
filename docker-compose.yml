@@ -9,7 +9,6 @@ services:
     user: "${UID}:${GID}"
     volumes:
       - ./app:/app:z
-      - mediafiles_data:/mediafiles
       - ./static_build:/app/static_build:z
       - ./static:/app/static:z
     ports:

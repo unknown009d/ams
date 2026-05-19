@@ -25,6 +25,8 @@ from .forms import (
     BatchEditForm
 )
 
+from students.utils import process_uploaded_photo
+from django.core.exceptions import ValidationError
 
 User = get_user_model()
 
@@ -567,17 +569,21 @@ def student_registration_form(request, token):
 
             student_profile.pin_code = pin_code
 
-            student_profile.address = request.POST.get(
-                "address",
-                ""
-            ).strip() 
+            # student_profile.address = request.POST.get(
+            #     "address",
+            #     ""
+            # ).strip() 
             photo = request.FILES.get("photo")
 
             # =========================
             # SAVE PROFILE
             # =========================
             if photo:
-                student_profile.photo = photo
+                try:
+                    student_profile.photo = process_uploaded_photo(photo)
+                except ValidationError as e:
+                    messages.error(request, e.message)
+                    return redirect(request.path)
 
             student_profile.save()
 
@@ -721,145 +727,160 @@ def manual_register_student(request, batch_id):
 @login_required
 def manual_register_student_form(request, batch_id):
     batch = get_object_or_404(
-        Batch.objects.select_related(
-            "assigned_teacher",
-            "assigned_teacher__user"
-        ),
+        Batch.objects.select_related("assigned_teacher", "assigned_teacher__user"),
         id=batch_id
     )
 
     if not can_manage_batch(request.user, batch):
-        return HttpResponseForbidden(
-            "You are not allowed to add students."
-        )
+        return HttpResponseForbidden("You are not allowed to add students.")
 
     if not batch.is_approved:
-        messages.error(
-            request,
-            "This batch is not approved yet."
-        )
+        messages.error(request, "This batch is not approved yet.")
         return redirect_dashboard(request.user)
 
-    session_batch_id = request.session.get(
-        "manual_reg_batch_id"
-    )
-
-    email = request.session.get(
-        "manual_reg_email"
-    )
-
-    existing_user_id = request.session.get(
-        "manual_existing_user_id"
-    )
+    session_batch_id = request.session.get("manual_reg_batch_id")
+    email = request.session.get("manual_reg_email")
 
     if email and is_batch_assigned_teacher_email(batch, email):
-
         clear_manual_registration_session(request)
-
-        messages.error(
-            request,
-            "Assigned teacher cannot be registered or linked as a student in this batch."
-        )
-
-        return redirect(
-            "manual_register_student",
-            batch_id=batch.id
-        )
+        messages.error(request, "Assigned teacher cannot be registered or linked as a student in this batch.")
+        return redirect("manual_register_student", batch_id=batch.id)
 
     if session_batch_id != batch.id or not email:
+        messages.error(request, "Manual registration session expired. Please enter email again.")
+        return redirect("manual_register_student", batch_id=batch.id)
 
-        messages.error(
-            request,
-            "Manual registration session expired. Please enter email again."
-        )
+    # ---- If a profile already exists, link to batch and go straight to the edit page ----
+    existing_profile = (
+        StudentProfile.objects
+        .select_related("user")
+        .filter(user__email=email)
+        .first()
+    )
 
-        return redirect(
-            "manual_register_student",
-            batch_id=batch.id
+    if existing_profile:
+        if batch.assigned_teacher and existing_profile.user == batch.assigned_teacher.user:
+            clear_manual_registration_session(request)
+            messages.error(request, "Assigned teacher cannot be linked as a student in this batch.")
+            return redirect("manual_register_student", batch_id=batch.id)
+
+        BatchStudent.objects.get_or_create(
+            batch=batch,
+            student=existing_profile,
+            defaults={"registration_link": None, "is_approved": True},
         )
+        clear_manual_registration_session(request)
+        messages.info(request, "This student already exists. You can update their details here.")
+        return redirect("edit_batch_student", batch_id=batch.id, student_id=existing_profile.id)
 
     if request.method == "POST":
 
-        full_name = request.POST.get(
-            "full_name",
-            ""
-        ).strip()
+        full_name    = request.POST.get("full_name", "").strip()
+        phone_number = request.POST.get("phone_number", "").strip()
+        aadhar_no    = request.POST.get("aadhar_no", "").strip() or None
+        pin_code     = request.POST.get("pin_code", "").strip() or None
+        photo        = request.FILES.get("photo")
 
-        phone_number = request.POST.get(
-            "phone_number",
-            ""
-        ).strip()
+        if not full_name or not phone_number:
+            messages.error(request, "Full name and phone number are required.")
+            return redirect("manual_register_student_form", batch_id=batch.id)
 
-        aadhar_no = request.POST.get(
-            "aadhar_no",
-            ""
-        ).strip()
+        if aadhar_no and (not aadhar_no.isdigit() or len(aadhar_no) != 12):
+            messages.error(request, "Aadhaar number must be 12 digits.")
+            return redirect("manual_register_student_form", batch_id=batch.id)
 
-        address = request.POST.get(
-            "address",
-            ""
-        ).strip()
+        if pin_code and (not pin_code.isdigit() or len(pin_code) != 6):
+            messages.error(request, "PIN code must be 6 digits.")
+            return redirect("manual_register_student_form", batch_id=batch.id)
 
-        # =========================
-        # PHOTO
-        # =========================
+        # Process photo BEFORE opening the transaction so a bad image doesn't abort it
+        processed_photo = None
+        if photo:
+            try:
+                processed_photo = process_uploaded_photo(photo)
+            except ValidationError as e:
+                messages.error(request, e.message)
+                return redirect("manual_register_student_form", batch_id=batch.id)
 
-        photo = request.FILES.get("photo")
+        random_password = get_random_string(length=10)
+        created_user = False
 
-        if not full_name or not phone_number or not aadhar_no:
+        try:
+            with transaction.atomic():
+                # Look up by email every time — never trust a stale session flag
+                user = User.objects.filter(email=email).first()
 
-            messages.error(
-                request,
-                "Full name, phone number and Aadhaar number are required."
-            )
+                if user is None:
+                    user = User.objects.create_user(
+                        email=email,
+                        password=random_password,
+                        full_name=full_name,
+                        role="student",
+                        is_active=True,
+                    )
+                    created_user = True
+                else:
+                    if batch.assigned_teacher and user == batch.assigned_teacher.user:
+                        messages.error(request, "Assigned teacher cannot be registered as a student in this batch.")
+                        return redirect("manual_register_student", batch_id=batch.id)
+                    user.full_name = full_name
+                    if user.role not in ["admin", "teacher"]:
+                        user.role = "student"
+                    user.save()
 
-            return redirect(
-                "manual_register_student_form",
-                batch_id=batch.id
-            )
+                student_profile, _ = StudentProfile.objects.get_or_create(user=user)
 
-        password_sent = False
+                student_profile.full_name      = full_name
+                student_profile.father_name    = request.POST.get("father_name", "").strip() or None
+                student_profile.mother_name    = request.POST.get("mother_name", "").strip() or None
+                student_profile.dob            = request.POST.get("dob") or None
+                student_profile.gender         = request.POST.get("gender") or None
+                student_profile.marital_status = request.POST.get("marital_status") or None
+                student_profile.category       = request.POST.get("category") or None
+                student_profile.religion       = request.POST.get("religion") or None
+                student_profile.phone_number   = phone_number
+                student_profile.aadhar_no      = aadhar_no
+                student_profile.apaar_id       = request.POST.get("apaar_id", "").strip() or None
+                student_profile.institute_name = request.POST.get("institute_name", "").strip() or None
+                student_profile.highest_education = request.POST.get("highest_education", "").strip() or None
 
-        if existing_user_id:
+                yop = request.POST.get("year_of_passing", "").strip()
+                student_profile.year_of_passing = int(yop) if yop else None
 
-            user = get_object_or_404(
-                User,
-                id=existing_user_id
-            )
+                student_profile.village     = request.POST.get("village", "").strip() or None
+                student_profile.post_office = request.POST.get("post_office", "").strip() or None
+                student_profile.city        = request.POST.get("city", "").strip() or None
+                student_profile.district    = request.POST.get("district", "").strip() or None
+                student_profile.state       = request.POST.get("state", "").strip() or None
+                student_profile.pin_code    = pin_code
 
-            if batch.assigned_teacher and user == batch.assigned_teacher.user:
+                if processed_photo is not None:
+                    student_profile.photo = processed_photo
 
-                clear_manual_registration_session(request)
+                student_profile.save()
 
-                messages.error(
-                    request,
-                    "Assigned teacher cannot be registered as a student in this batch."
+                if batch.assigned_teacher and student_profile.user == batch.assigned_teacher.user:
+                    messages.error(request, "Assigned teacher cannot be linked as a student in this batch.")
+                    return redirect("manual_register_student", batch_id=batch.id)
+
+                BatchStudent.objects.get_or_create(
+                    batch=batch,
+                    student=student_profile,
+                    defaults={"registration_link": None, "is_approved": True},
                 )
 
-                return redirect(
-                    "manual_register_student",
-                    batch_id=batch.id
-                )
+        except IntegrityError as e:
+            msg = str(e).lower()
+            if "aadhar" in msg or "aadhaar" in msg:
+                messages.error(request, "This Aadhaar number is already registered to another student.")
+            elif "email" in msg:
+                messages.error(request, "A user with this email already exists.")
+            else:
+                messages.error(request, "Could not save student. Please check the entered details.")
+            return redirect("manual_register_student_form", batch_id=batch.id)
 
-            if full_name:
-                user.full_name = full_name
-
-            user.save()
-
-        else:
-
-            random_password = get_random_string(
-                length=10
-            )
-
-            user = User.objects.create_user(
-                email=email,
-                password=random_password,
-                full_name=full_name,
-                role="student",
-                is_active=True
-            )
-
+        # Email only after the transaction has actually committed
+        if created_user:
             send_mail(
                 subject="Student Account Created",
                 message=(
@@ -871,84 +892,24 @@ def manual_register_student_form(request, batch_id):
                 ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[email],
-                fail_silently=False,
+                fail_silently=True,
             )
-
-            password_sent = True
-
-        # =========================
-        # STUDENT PROFILE
-        # =========================
-
-        student_profile, profile_created = StudentProfile.objects.get_or_create(
-            user=user
-        )
-
-        student_profile.address = address
-        student_profile.phone_number = phone_number
-        student_profile.aadhar_no = aadhar_no
-
-        # =========================
-        # SAVE PHOTO
-        # =========================
-
-        if photo:
-            student_profile.photo = photo
-
-        student_profile.save()
-
-        if batch.assigned_teacher and student_profile.user == batch.assigned_teacher.user:
-
-            clear_manual_registration_session(request)
-
-            messages.error(
-                request,
-                "Assigned teacher cannot be linked as a student in this batch."
-            )
-
-            return redirect(
-                "manual_register_student",
-                batch_id=batch.id
-            )
-
-        BatchStudent.objects.get_or_create(
-            batch=batch,
-            student=student_profile,
-            defaults={
-                "registration_link": None,
-                "is_approved": True,
-            }
-        )
 
         clear_manual_registration_session(request)
 
-        if password_sent:
-
-            messages.success(
-                request,
-                "Student profile created, linked with batch, and temporary password sent by email."
-            )
-
+        if created_user:
+            messages.success(request, "Student profile created, linked with batch, and temporary password sent by email.")
         else:
-
-            messages.success(
-                request,
-                "Student profile updated and linked with batch."
-            )
+            messages.success(request, "Student profile updated and linked with batch.")
 
         return redirect_dashboard(request.user)
 
-    return render(
-        request,
-        "batches/student_registration_form.html",
-        {
-            "batch": batch,
-            "email": email,
-            "manual_mode": True,
-            "public_mode": False,
-        }
-    )
-
+    return render(request, "batches/student_registration_form.html", {
+        "batch": batch,
+        "email": email,
+        "manual_mode": True,
+        "public_mode": False,
+    })
 @login_required
 def manual_add_student_to_batch(request, batch_id):
     batch = get_object_or_404(
@@ -1151,7 +1112,7 @@ def edit_batch_student(request, batch_id, student_id):
         student_profile.district = request.POST.get("district", "").strip() or None
         student_profile.state = request.POST.get("state", "").strip() or None
         student_profile.pin_code = pin_code
-        student_profile.address = request.POST.get("address", "").strip() or None
+        # student_profile.address = request.POST.get("address", "").strip() or None
 
         student_profile.save()
 
