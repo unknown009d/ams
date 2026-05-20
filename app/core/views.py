@@ -13,7 +13,11 @@ from batches.forms import TeacherBatchCreateForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 
+import os
 
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
+from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from django.http import HttpResponse, HttpResponseForbidden
@@ -1036,8 +1040,6 @@ def student_dashboard(request):
     })
 @login_required
 def student_batch_attendance(request, batch_id):
-    if request.user.role != "student":
-        return render(request, "core/unauthorized.html", status=403)
 
     student_profile = get_object_or_404(
         StudentProfile.objects.select_related("user"),
@@ -1240,6 +1242,7 @@ def take_attendance_for_today(request, batch_id):
         "take_attendance_session",
         session_id=session.id
     )
+
 @login_required
 def edit_student_profile(request):
 
@@ -1454,14 +1457,26 @@ def edit_student_profile(request):
         # =========================
         # SAVE PHOTO
         # =========================
-
         if photo:
             try:
-                student_profile.photo = process_uploaded_photo(photo)
-            except ValidationError as e:
-                messages.error(request, e.message)
-                return redirect(request.path)
+            
+                new_photo = process_uploaded_photo(
+                    photo=photo,
+                    full_name=full_name,
+                    aadhar_no=aadhar_no,
+                    old_photo=student_profile.photo
+                )
 
+                student_profile.photo = new_photo
+
+            except ValidationError as e:
+            
+                messages.error(
+                    request,
+                    e.message
+                )
+
+                return redirect(request.path)
         # =========================
         # SAVE PROFILE
         # =========================
@@ -1803,29 +1818,33 @@ def edit_student_profile_admin(request, student_id):
             ""
         ).strip() or None
 
+    
         # =========================
         # SAVE PHOTO
         # =========================
 
         if photo:
+        
             try:
-                student_profile.photo = process_uploaded_photo(photo)
+            
+                new_photo = process_uploaded_photo(
+                    photo=photo,
+                    full_name=full_name,
+                    aadhar_no=aadhar_no,
+                    old_photo=student_profile.photo
+                )
+                student_profile.photo = new_photo
+
             except ValidationError as e:
-                messages.error(request, e.message)
+            
+                messages.error(
+                    request,
+                    e.message
+                )
+
                 return redirect(request.path)
 
-        # =========================
-        # SAVE PROFILE
-        # =========================
-
-        student_profile.save()
-
-        messages.success(
-            request,
-            "Student profile updated successfully."
-        )
-
-        return redirect(next_url)
+    student_profile.save()
 
     # =========================
     # RENDER PAGE
@@ -1843,6 +1862,7 @@ def edit_student_profile_admin(request, student_id):
         "back_text": back_text,
 
     })
+    
 @login_required
 def remove_student_from_batch_admin(request, student_id, batch_student_id):
     if request.user.role != "admin":

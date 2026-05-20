@@ -11,7 +11,8 @@ from django.db.models import Prefetch
 from django.urls import reverse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.db import transaction, IntegrityError
-
+import os
+from django.core.files.storage import default_storage
 import random
 from attendance.models import ClassSession,Attendance
 from .models import Batch, BatchRegistrationLink, BatchStudent
@@ -19,6 +20,7 @@ from .forms import BatchEditForm
 from teachers.models import TeacherProfile
 from students.models import StudentProfile
 from students.forms import StudentProfileEditForm
+
 from .forms import (
     BatchCreateForm,
     BatchCreateForm,
@@ -579,20 +581,37 @@ def student_registration_form(request, token):
             #     "address",
             #     ""
             # ).strip() 
+            # =========================
+            # PHOTO
+            # =========================
+
             photo = request.FILES.get("photo")
 
             # =========================
-            # SAVE PROFILE
+            # SAVE PHOTO
             # =========================
             if photo:
                 try:
-                    student_profile.photo = process_uploaded_photo(photo)
+                
+                    new_photo = process_uploaded_photo(
+                        photo=photo,
+                        full_name=full_name,
+                        aadhar_no=aadhar_no,
+                        old_photo=student_profile.photo
+                    )
+
+                    student_profile.photo = new_photo
+
                 except ValidationError as e:
-                    messages.error(request, e.message)
+                
+                    messages.error(
+                        request,
+                        e.message
+                    )
+
                     return redirect(request.path)
 
             student_profile.save()
-
             # =========================
             # BATCH REGISTRATION
             # =========================
@@ -803,10 +822,22 @@ def manual_register_student_form(request, batch_id):
         processed_photo = None
         if photo:
             try:
-                processed_photo = process_uploaded_photo(photo)
+            
+                processed_photo = process_uploaded_photo(
+                    photo=photo,
+                    full_name=full_name,
+                    aadhar_no=aadhar_no,
+                )
+
+
             except ValidationError as e:
-                messages.error(request, e.message)
-                return redirect("manual_register_student_form", batch_id=batch.id)
+            
+                messages.error(
+                    request,
+                    e.message
+                )
+
+                return redirect(request.path)
 
         random_password = get_random_string(length=10)
         created_user = False
