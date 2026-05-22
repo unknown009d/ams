@@ -167,6 +167,6 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml exec django pyth
 You can also attach this to ~/.bashrc
 ```bash
 deploy() {
-    ENGINE=podman SCALE="${1:-4}" ./deploy.sh
+    ENGINE=podman SCALE="${2:-4}" BUNDLE="$1" /root/podman/projects/ams/deploy.sh
 }
 ```
