@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Detailed Attendance Report</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --bg: #f3f6fb;
+            --card: #ffffff;
+            --text: #111827;
+            --muted: #6b7280;
+            --green: #16a34a;
+            --red: #dc2626;
+            --blue: #2563eb;
+            --border: #e5e7eb;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --radius: 16px;
+            --export-to-excel: #1D6F42;
+            --export-to-excel-dark: #195e37;
+            --present-bg: #c6efce;
+            --present-text: #064e3b;
+            --absent-bg: #ffc7ce;
+            --absent-text: #7f1d1d;
+        }
+
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+        body { margin: 0; padding: 24px; background: var(--bg); color: var(--text); }
+
+        .container, .cont { max-width: 1280px; margin: auto; }
+        .container { background: var(--card); padding: 24px; border-radius: var(--radius); box-shadow: var(--shadow); }
+
+        .back-link {
+            display: inline-flex; align-items: center; gap: 8px;
+            color: var(--text); text-decoration: none;
+            font-size: 15px; font-weight: 700; margin-bottom: 18px;
+        }
+        .back-link:hover { color: var(--primary); }
+
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px; margin-bottom: 20px;
+        }
+        .title { font-size: 26px; font-weight: 900; }
+
+        .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+        .btn {
+            background: var(--primary); color: white;
+            padding: 10px 14px; border-radius: 11px;
+            font-weight: 900; font-size: 14px;
+            cursor: pointer; text-decoration: none; border: none;
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 40px; white-space: nowrap;
+        }
+        .btn:hover { background: var(--primary-dark); }
+        .btn-excel { background-color: var(--export-to-excel); color: white; transition: background-color 200ms ease-in-out; }
+        .btn-excel:hover { background-color: var(--export-to-excel-dark); }
+        .btnwithicon { display: flex; gap: 0.5rem; font-weight: 600; }
+
+        .meta {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-bottom: 18px; padding: 12px;
+            background: #f8fafc; border: 1px solid var(--border);
+            border-radius: 12px; font-size: 14px;
+        }
+
+        .info {
+            margin: 10px 0 20px; padding: 12px; border-radius: 10px;
+            color: var(--primary-dark); font-weight: bold; font-size: 1.2rem;
+        }
+
+        /* ---------- Matrix grid ---------- */
+        .table-wrap {
+            overflow: auto;
+            max-height: 70vh;
+            border: 1px solid var(--border);
+        }
+        table.attendance-grid {
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .attendance-grid th,
+        .attendance-grid td {
+            border: 1px solid #242424;
+            padding: 8px 10px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .attendance-grid thead th {
+            background: var(--primary-soft);
+            color: #242424;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            z-index: 2;
+        }
+        .attendance-grid .col-roll { min-width: 100px; }
+        .attendance-grid .col-name { text-align: left; min-width: 200px; font-weight: 600; }
+        .attendance-grid .col-date { min-width: 72px; }
+        .attendance-grid .col-summary { min-width: 90px; font-weight: 700; background: #f8fafc; }
+
+        /* Sticky first two columns (Roll No + Name) */
+        tbody td.col-roll,
+        tfoot td.col-roll {
+            position: sticky; background: white; z-index: 1;
+        }
+        
+        thead th.col-roll {
+            position: sticky; z-index: 3; background: var(--primary-soft);
+        }
+        .col-roll { left: 0; }
+        .col-name { left: 100px; }   /* must equal col-roll min-width */
+
+        .cell-present { background: var(--present-bg); color: var(--present-text); font-weight: 700; }
+        .cell-absent  { background: var(--absent-bg);  color: var(--absent-text);  font-weight: 700; }
+        .cell-empty   { background: white; color: #d1d5db; }
+
+        tfoot td { background: #f8fafc; font-weight: 700; }
+
+        /* ---------- Footer ---------- */
+        .footer {
+            margin-top: 50px;
+            display: flex; justify-content: space-between; align-items: flex-end;
+            flex-direction: row;
+        }
+        .footer-date { font-weight: 700; font-size: 14px; }
+        .signature-box { width: 260px; text-align: center; font-weight: 700; font-size: 14px; }
+        .line { border-top: 1px solid #000; margin-top: 40px; padding-top: 6px; }
+
+        /* ---------- Tablet ---------- */
+        @media (max-width: 768px) {
+            body { padding: 14px; }
+            .container { padding: 18px; border-radius: 12px; }
+
+            .title { font-size: 20px; }
+
+            .meta {
+                grid-template-columns: 1fr;
+                font-size: 13px;
+            }
+            .info { font-size: 1rem; padding: 10px; }
+
+            .attendance-grid { font-size: 12px; }
+            .attendance-grid th,
+            .attendance-grid td { padding: 6px; }
+            .attendance-grid .col-roll    { min-width: 80px; }
+            .attendance-grid .col-name    { min-width: 140px; }
+            .attendance-grid .col-date    { min-width: 54px; }
+            .attendance-grid .col-summary { min-width: 72px; }
+            .col-name { left: 80px; }  /* must match new col-roll min-width */
+
+            .footer { flex-direction: column; gap: 25px; align-items: center; }
+        }
+
+        /* ---------- Phone ---------- */
+        @media (max-width: 480px) {
+            body { padding: 8px; }
+            .container { padding: 14px; border-radius: 10px; }
+
+            .back-link { font-size: 14px; margin-bottom: 12px; }
+            .title { font-size: 17px; line-height: 1.3; }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 14px;
+            }
+            .actions { width: 100%; }
+            .actions .btn {
+                flex: 1;
+                padding: 10px 8px;
+                font-size: 13px;
+                border-radius: 9px;
+            }
+
+            .meta { font-size: 12px; padding: 10px; }
+            .info { font-size: 0.95rem; }
+
+            .table-wrap { max-height: 65vh; border-radius: 10px; }
+            .attendance-grid { font-size: 11px; }
+            .attendance-grid th,
+            .attendance-grid td { padding: 5px 4px; }
+            .attendance-grid .col-roll    { min-width: 68px; }
+            .attendance-grid .col-name    { min-width: 120px; }
+            .attendance-grid .col-date    { min-width: 44px; }
+            .attendance-grid .col-summary { min-width: 60px; }
+            .col-name { left: 68px; }  /* must match new col-roll min-width */
+        }
+        /* ---------- Print ---------- */
+        @media print {
+            @page { size: A4 landscape; margin: 10mm; }
+            * { font-family: "Times New Roman", serif !important; }
+
+            body { background: white; padding: 0; }
+            .cont { display: none; }
+            .container {
+                box-shadow: none; max-width: none;
+                padding: 0; border-radius: 0;
+            }
+            .actions { display: none; }
+
+            .table-wrap {
+                overflow: visible; max-height: none;
+                border: none; border-radius: 0;
+            }
+            .attendance-grid { font-size: 10px; width: 100%; }
+            .attendance-grid th, .attendance-grid td { padding: 3px 5px; }
+            .attendance-grid .col-roll,
+            .attendance-grid .col-name,
+            .attendance-grid .col-date,
+            .attendance-grid .col-summary { min-width: 0; }
+
+            /* Disable sticky in print so columns don't overlap */
+            .attendance-grid thead th,
+            tbody td.col-roll, tbody td.col-name,
+            tfoot td.col-roll, tfoot td.col-name,
+            thead th.col-roll, thead th.col-name {
+                position: static !important;
+            }
+
+            /* Keep fills when printing */
+            .cell-present, .cell-absent,
+            .attendance-grid th, tfoot td, .col-summary {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .footer {
+                display: flex !important; flex-direction: row !important;
+                justify-content: space-between !important;
+                align-items: flex-end !important; width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="cont">
+    <a href="javascript:history.back()" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg> Back
+    </a>
+</div>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <div class="title">{{ batch.name }} - Detailed Attendance</div>
+        </div>
+        <div class="actions">
+            <a href="{% url 'export_attendance_xlsx' batch.id %}" class="btn btn-excel btnwithicon">
+                Export Excel
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
+            </a>
+            <a href="javascript:void(0)" onclick="window.print()" class="btn btn-primary btnwithicon">
+                Print
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+            </a>
+        </div>
+    </div>
+
+    <div class="meta">
+        <div><b>Course:</b> {{ batch.course.name|default:"-" }}</div>
+        <div><b>Teacher:</b> {{ batch.assigned_teacher.user.full_name|default:"-" }}</div>
+        <div><b>Start Date:</b> {{ batch.start_date|date:"d-m-Y"|default:"-" }}</div>
+        <div><b>End Date:</b> {{ batch.end_date|date:"d-m-Y"|default:"-" }}</div>
+    </div>
+
+    <div class="info">
+        Total Classes: {{ total_sessions }} &nbsp;•&nbsp; Students: {{ total_students }}
+    </div>
+
+    <div class="table-wrap">
+        <table class="attendance-grid">
+            <thead>
+                <tr>
+                    <th class="col-roll">Roll No</th>
+                    <th class="col-name">Name</th>
+                    {% for s in sessions %}
+                        <th class="col-date">{{ s.session_date|date:"j/n/y" }}</th>
+                    {% endfor %}
+                    <th class="col-summary">Present</th>
+                    <th class="col-summary">Attendance %</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in matrix_rows %}
+                    <tr>
+                        <td class="col-roll">{{ row.roll }}</td>
+                        <td class="col-name">{{ row.name }}</td>
+                        {% for cell in row.cells %}
+                            <td class="cell-{{ cell.css }}">{{ cell.status }}</td>
+                        {% endfor %}
+                        <td class="col-summary">{{ row.present }}</td>
+                        <td class="col-summary">{{ row.percentage }}%</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="100" style="text-align:center; padding:30px; color:var(--muted);">
+                            No attendance data found
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="col-roll"><strong>Total</strong></td>
+                    <td class="col-name">{{ total_students }} students</td>
+                    {% for pct in session_stats %}
+                        <td>{{ pct }}%</td>
+                    {% endfor %}
+                    <td></td>
+                    <td></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="footer">
+        <div class="footer-date">
+            Date: {% now "d-m-Y" %}
+        </div>
+        <div class="signature-box">
+            <div class="line">Teacher Signature</div>
+        </div>
+    </div>
+
+</div>
+
+</body>
+</html>

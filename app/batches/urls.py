@@ -122,4 +122,17 @@ urlpatterns = [
         name="export_attendance_csv",
     ),
 
+    path(
+        "batch/<int:batch_id>/attendance/export-xlsx/",
+        views.export_attendance_xlsx,
+        name="export_attendance_xlsx",
+    ),
+
+    path(
+        "batch/<int:batch_id>/attendance-report-extended/",
+        views.batch_attendance_report_detailed,
+        name="batch_attendance_report_detailed"
+    ),
+
+
 ]

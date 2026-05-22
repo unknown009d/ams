@@ -35,6 +35,11 @@ import csv
 from batches.models import BatchStudent, Batch
 from django.utils.timezone import localtime
 
+from io import BytesIO
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.utils import get_column_letter
+
 
 User = get_user_model()
 
@@ -1712,3 +1717,224 @@ def export_attendance_csv(request, batch_id):
         ])
 
     return response
+
+@login_required
+def export_attendance_xlsx(request, batch_id):
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
+
+    batch = get_object_or_404(Batch, id=batch_id, is_approved=True)
+
+    if request.user.role == "teacher":
+        teacher = get_object_or_404(TeacherProfile, user=request.user)
+        if batch.assigned_teacher != teacher:
+            return render(request, "core/unauthorized.html", status=403)
+
+    # All sessions for this batch, in chronological order — these become columns.
+    sessions = list(
+        ClassSession.objects.filter(batch=batch).order_by("session_date", "session_time")
+    )
+
+    approved_students = list(
+        BatchStudent.objects
+        .filter(batch=batch, is_approved=True)
+        .select_related("student", "student__user")
+        .order_by("student__id")
+    )
+
+    # One query for everyone's attendance → O(1) lookups in the loop.
+    attendance_map = {
+        (a.student_id, a.session_id): a.status
+        for a in Attendance.objects.filter(
+            session__batch=batch,
+            student__in=[bs.student for bs in approved_students],
+        )
+    }
+
+    # ---------- workbook setup ----------
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Attendance"
+
+    bold = Font(bold=True)
+    center = Alignment(horizontal="center", vertical="center")
+    thin = Side(border_style="thin", color="242424")
+    border = Border(left=thin, right=thin, top=thin, bottom=thin)
+    present_fill = PatternFill("solid", fgColor="C6EFCE")  # light green
+    absent_fill  = PatternFill("solid", fgColor="FFC7CE")  # light red
+
+    # ---------- header row ----------
+    headers = (
+        ["Roll No", "Name"]
+        + [s.session_date.strftime("%-d/%-m/%y") for s in sessions]
+        + ["Present", "Attendance %"]
+    )
+    ws.append(headers)
+    for cell in ws[1]:
+        cell.font = bold
+        cell.alignment = center
+        cell.border = border
+
+    # ---------- per-student rows ----------
+    for row_idx, bs in enumerate(approved_students, start=2):
+        student = bs.student
+        user = getattr(student, "user", None)
+        roll = getattr(student, "roll_number", student.id)  # fall back to PK
+        name = user.full_name if user else ""
+
+        present_count = 0
+        ws.cell(row=row_idx, column=1, value=roll)
+        ws.cell(row=row_idx, column=2, value=name)
+
+        for col_offset, session in enumerate(sessions, start=3):
+            status = attendance_map.get((student.id, session.id))
+            cell = ws.cell(row=row_idx, column=col_offset)
+            if status == "present":
+                cell.value = "P"
+                cell.fill = present_fill
+                present_count += 1
+            elif status == "absent":
+                cell.value = "A"
+                cell.fill = absent_fill
+            cell.alignment = center
+            cell.border = border
+
+        total = len(sessions)
+        pct = round((present_count / total) * 100, 2) if total else 0
+        ws.cell(row=row_idx, column=3 + total, value=present_count).alignment = center
+        ws.cell(row=row_idx, column=4 + total, value=f"{pct}%").alignment = center
+
+    # ---------- footer rows ----------
+    total_row = len(approved_students) + 2
+    pct_row = total_row + 1
+    ws.cell(row=total_row, column=1, value="Total Students").font = bold
+    ws.cell(row=total_row, column=2, value=len(approved_students))
+
+    ws.cell(row=pct_row, column=1, value="Present %").font = bold
+    for col_offset, session in enumerate(sessions, start=3):
+        present_in_session = sum(
+            1 for bs in approved_students
+            if attendance_map.get((bs.student.id, session.id)) == "present"
+        )
+        n = len(approved_students)
+        pct = round((present_in_session / n) * 100) if n else 0
+        c = ws.cell(row=pct_row, column=col_offset, value=f"{pct}%")
+        c.alignment = center
+        c.font = bold
+
+    # ---------- column widths ----------
+    ws.column_dimensions["A"].width = 14   # Roll No
+    ws.column_dimensions["B"].width = 25   # Name
+    for i in range(3, 3 + len(sessions)):  # date columns: narrow
+        ws.column_dimensions[get_column_letter(i)].width = 9
+    ws.column_dimensions[get_column_letter(3 + len(sessions))].width = 10  # Present
+    ws.column_dimensions[get_column_letter(4 + len(sessions))].width = 14  # %
+
+    # Keep header row + Roll/Name visible while scrolling across dates.
+    ws.freeze_panes = "C2"
+
+    # ---------- response ----------
+    buf = BytesIO()
+    wb.save(buf)
+    response = HttpResponse(
+        buf.getvalue(),
+        content_type=(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        ),
+    )
+    response["Content-Disposition"] = (
+        f'attachment; filename="{batch.name}_attendance_detailed.xlsx"'
+    )
+    return response
+
+@login_required
+def batch_attendance_report_detailed(request, batch_id):
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
+
+    batch = get_object_or_404(
+        Batch.objects.select_related(
+            "course",
+            "course__course_type",
+            "assigned_teacher",
+            "assigned_teacher__user",
+        ),
+        id=batch_id,
+        is_approved=True,
+    )
+
+    if request.user.role == "teacher":
+        teacher = get_object_or_404(TeacherProfile, user=request.user)
+        if batch.assigned_teacher != teacher:
+            return render(request, "core/unauthorized.html", status=403)
+
+    sessions = list(
+        ClassSession.objects.filter(batch=batch).order_by("session_date", "session_time")
+    )
+
+    approved_students = list(
+        BatchStudent.objects
+        .filter(batch=batch, is_approved=True)
+        .select_related("student", "student__user")
+        .order_by("student__id")
+    )
+
+    attendance_map = {
+        (a.student_id, a.session_id): a.status
+        for a in Attendance.objects.filter(
+            session__batch=batch,
+            student__in=[bs.student for bs in approved_students],
+        )
+    }
+
+    matrix_rows = []
+    total_sessions = len(sessions)
+
+    for bs in approved_students:
+        student = bs.student
+        user = getattr(student, "user", None)
+
+        cells = []
+        present_count = 0
+        for session in sessions:
+            status = attendance_map.get((student.id, session.id))
+            if status == "present":
+                cells.append({"status": "P", "css": "present"})
+                present_count += 1
+            elif status == "absent":
+                cells.append({"status": "A", "css": "absent"})
+            else:
+                cells.append({"status": "", "css": "empty"})
+
+        percentage = round((present_count / total_sessions) * 100, 2) if total_sessions else 0
+        matrix_rows.append({
+            "roll": getattr(student, "roll_number", student.id),
+            "name": user.full_name if user else "",
+            "cells": cells,
+            "present": present_count,
+            "percentage": percentage,
+        })
+
+    # Per-session present % (footer)
+    n_students = len(approved_students)
+    session_stats = []
+    for session in sessions:
+        present_in_session = sum(
+            1 for bs in approved_students
+            if attendance_map.get((bs.student.id, session.id)) == "present"
+        )
+        pct = round((present_in_session / n_students) * 100) if n_students else 0
+        session_stats.append(pct)
+
+    return render(
+        request,
+        "batches/batch_attendance_report_extended.html",
+        {
+            "batch": batch,
+            "sessions": sessions,
+            "matrix_rows": matrix_rows,
+            "session_stats": session_stats,
+            "total_sessions": total_sessions,
+            "total_students": n_students,
+        },
+    )
