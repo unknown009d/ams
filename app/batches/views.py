@@ -1168,6 +1168,7 @@ def edit_batch_student(request, batch_id, student_id):
         "batch_student": batch_student,
         "next_url": next_url,
     })
+    
 @login_required
 def batch_attendance_report(request, batch_id):
 
@@ -1193,7 +1194,7 @@ def batch_attendance_report(request, batch_id):
 
     sessions = ClassSession.objects.filter(batch=batch)
 
-    total_sessions = sessions.count()   # ✅ ADD THIS
+    total_sessions = sessions.count()
 
     approved_students = BatchStudent.objects.filter(
         batch=batch,
@@ -1376,6 +1377,7 @@ def student_admission_form(request, batch_id, student_id):
         "edit_user": student_profile.user,
         "batch_student": batch_student,
     })
+
 @login_required
 def print_batch_student_forms(request, batch_id):
     batch = get_object_or_404(
@@ -1403,7 +1405,13 @@ def print_batch_student_forms(request, batch_id):
         "batch": batch,
         "batch_students": batch_students,
     })
+
+@login_required
 def export_attendance_report(request, batch_id):
+
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
+
     wb = Workbook()
     ws = wb.active
     ws.title = "Attendance Report"
@@ -1428,7 +1436,7 @@ def export_attendance_report(request, batch_id):
     wb.save(response)
     return response
 
-
+@login_required
 def export_batch_students_csv(request, batch_id):
 
     batch = get_object_or_404(Batch, id=batch_id)
@@ -1615,9 +1623,11 @@ INSERT INTO students (
 
     return response
 
-
-
+@login_required
 def export_attendance_csv(request, batch_id):
+
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
 
     batch = get_object_or_404(Batch, id=batch_id)
 
@@ -1640,7 +1650,7 @@ def export_attendance_csv(request, batch_id):
         present = Attendance.objects.filter(
             student=student,
             session__batch=batch,
-            status=True
+            status="present",
         ).count()
 
         absent = max(total_sessions - present, 0)

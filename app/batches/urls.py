@@ -97,7 +97,7 @@ urlpatterns = [
         name="batch_attendance_report"
     ),
 
-    # Attendance export (CSV/Excel/PDF)
+    # Attendance export
     path(
         "batch/<int:batch_id>/attendance-export/",
         views.export_attendance_report,
