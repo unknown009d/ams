@@ -12,7 +12,7 @@ TARGET_SIZE     = 2 * 1024 * 1024   # compress down to ~2 MB
 MAX_DIMENSION   = 1600              # px, longest side
 
 
-def process_uploaded_photo(uploaded_file):
+def compress_uploaded_photo(uploaded_file):
     """Validate size, then return a compressed (<=~2MB) JPEG file."""
     if uploaded_file.size > MAX_UPLOAD_SIZE:
         raise ValidationError(
@@ -64,6 +64,8 @@ def process_uploaded_photo(photo, full_name, aadhar_no, old_photo=None):
         raise ValidationError(
             "Only JPG, JPEG and PNG files are allowed."
         )
+
+    photo = compress_uploaded_photo(photo)
 
     # =========================
     # NEW FILE NAME
