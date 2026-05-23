@@ -215,6 +215,12 @@ urlpatterns = [
         name="centre_management"
     ),
 
+    path(
+        "attendance/session/<int:session_id>/edit/",
+        views.edit_attendance_session,
+        name="edit_attendance_session"
+    ),
+
 ]
 
 if settings.DEBUG:
