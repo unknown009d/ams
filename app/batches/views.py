@@ -2047,6 +2047,8 @@ def batch_attendance_report_detailed(request, batch_id):
         pct = round((present_in_session / n_students) * 100) if n_students else 0
         session_stats.append(pct)
 
+    
+
     return render(
         request,
         "batches/batch_attendance_report_extended.html",
