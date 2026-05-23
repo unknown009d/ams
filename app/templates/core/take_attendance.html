@@ -89,7 +89,7 @@
         .badge {
             background: var(--primary-soft);
             color: var(--primary);
-            ;
+            text-decoration: none;
             padding: 10px 14px;
             border-radius: 999px;
             font-weight: 600;
@@ -355,9 +355,16 @@
                 {% endif %}
             </div>
 
-            <div class="badge">
-                Date: {{ session.session_date|date:"d-m-Y" }}
-            </div>
+            <a
+                href="{% url 'edit_attendance_session' session.id %}"
+                class="badge btnwithicon"
+                id="editSessionLink"
+            >
+                {{ session.session_date|date:"d-m-Y" }}
+                •
+                {{ session.session_time|time:"h:i A" }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-pen-icon lucide-square-pen"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
+            </a>
 
         </section>
 
@@ -466,6 +473,63 @@
 
     </div>
 
+<script>
+
+    let formChanged = false;
+
+    const form = document.querySelector("form");
+
+    form.addEventListener("change", function () {
+
+        formChanged = true;
+
+    });
+
+    form.addEventListener("submit", function () {
+
+        formChanged = false;
+
+    });
+
+    // Edit session link protection
+    const editLink = document.getElementById("editSessionLink");
+
+    if (editLink) {
+
+        editLink.addEventListener("click", function (e) {
+
+            if (formChanged) {
+
+                const confirmed = confirm(
+                    "You have unsaved attendance changes. Continue?"
+                );
+
+                if (!confirmed) {
+
+                    e.preventDefault();
+
+                }
+
+            }
+
+        });
+
+    }
+
+    // Universal page leave protection
+    window.addEventListener("beforeunload", function (e) {
+
+        if (formChanged) {
+
+            e.preventDefault();
+
+            e.returnValue = "";
+
+        }
+
+    });
+
+</script>
 <script>
 
     let allPresentActive = false;

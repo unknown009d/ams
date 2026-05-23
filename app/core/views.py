@@ -44,6 +44,7 @@ from django.db.models import Q
 
 from students.utils import process_uploaded_photo
 from django.core.exceptions import ValidationError
+from .forms import AttendanceSessionEditForm
 
 def index(request):
     return render(request, "core/index.html", status=403)
@@ -1170,6 +1171,7 @@ def create_class_session(request, batch_id):
         "batch": batch,
         "today": timezone.now().date(),
     })
+
 @login_required
 def take_attendance_for_today(request, batch_id):
 
@@ -2019,6 +2021,7 @@ def take_attendance_session(request, session_id):
             "attendance_rows": attendance_rows,
         }
     )
+
 @login_required
 def delete_class_session(request, session_id):
     if request.user.role not in ["admin", "teacher"]:
@@ -2132,3 +2135,67 @@ def print_batch_student_forms(request, batch_id):
      
 def unauthorized(request):
     return render(request, "core/unauthorized.html", status=403)
+
+
+@login_required
+def edit_attendance_session(request, session_id):
+
+    session = get_object_or_404(
+        ClassSession.objects.select_related(
+            "batch"
+        ),
+        id=session_id
+    )
+
+    batch = session.batch
+
+    if request.user.role == "teacher":
+
+        teacher = get_object_or_404(
+            TeacherProfile,
+            user=request.user
+        )
+
+        if batch.assigned_teacher != teacher:
+
+            return render(
+                request,
+                "core/unauthorized.html",
+                status=403
+            )
+
+    if request.method == "POST":
+
+        form = AttendanceSessionEditForm(
+            request.POST,
+            instance=session
+        )
+
+        if form.is_valid():
+
+            form.save()
+
+            messages.success(
+                request,
+                "Session updated successfully."
+            )
+
+            return redirect(
+                "take_attendance_session",
+                session_id=session.id
+            )
+
+    else:
+
+        form = AttendanceSessionEditForm(
+            instance=session
+        )
+
+    return render(
+        request,
+        "core/edit_attendance_session.html",
+        {
+            "session": session,
+            "form": form,
+        }
+    )
