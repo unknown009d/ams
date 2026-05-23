@@ -1365,23 +1365,20 @@
     
 </script>
 <script>
-
     const aadharInput = document.getElementById("aadhar");
-
     const aadharError = document.getElementById("aadhar-error");
+
+    let timeout;
 
     async function validateAadhar() {
 
         const aadhar = aadharInput.value.trim();
 
-        // clear previous state
         aadharError.textContent = "";
         aadharError.classList.add("hidden");
 
-        // numeric only
         aadharInput.value = aadhar.replace(/\D/g, "");
 
-        // do nothing unless exactly 12 digits
         if (aadharInput.value.length !== 12) return;
 
         try {
@@ -1392,20 +1389,12 @@
 
             const data = await response.json();
 
-            if (data.invalid) {
-
-                aadharError.classList.remove("hidden");
-
-                aadharError.textContent = data.message;
-
-                return;
-            }
-
-            if (data.exists) {
+            if (data.invalid || data.exists) {
 
                 aadharError.classList.remove("hidden");
 
                 aadharError.textContent =
+                    data.message ||
                     "This Aadhaar number is already registered.";
             }
 
@@ -1422,10 +1411,9 @@
 
     aadharInput.addEventListener("input", () => {
 
-        if (aadharInput.value.length === 12) {
+        clearTimeout(timeout);
 
-            validateAadhar();
-        }
+        timeout = setTimeout(validateAadhar, 400);
     });
 
     aadharInput.addEventListener("blur", validateAadhar);

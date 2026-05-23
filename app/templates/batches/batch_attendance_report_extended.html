@@ -237,6 +237,10 @@
                 align-items: flex-end !important; width: 100%;
             }
         }
+        .btn-disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 
@@ -259,10 +263,38 @@
                 Export Excel
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
             </a>
-            <a href="javascript:void(0)" onclick="window.print()" class="btn btn-primary btnwithicon">
-                Print
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
-            </a>
+            <button
+                class="btn btn-primary btnwithicon {% if total_sessions > 25 %}btn-disabled{% endif %}"
+                
+                {% if total_sessions <= 25 %}
+                    onclick="window.print()"
+                {% else %}
+                    disabled
+                    title="Use Export Excel for large attendance reports"
+                {% endif %}
+            >
+
+                {% if total_sessions > 25 %}
+                    Too Large to Print
+                {% else %}
+                    Print
+                {% endif %}
+
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                    <path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/>
+                    <rect x="6" y="14" width="12" height="8" rx="1"/>
+                </svg>
+
+            </button>
         </div>
     </div>
 
