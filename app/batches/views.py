@@ -39,6 +39,7 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from django.http import JsonResponse
 
 
 User = get_user_model()
@@ -303,7 +304,8 @@ def student_email_otp_entry(request, token):
         "manual_mode": False
     })
 
-def student_registration_form(request, token):
+
+""" def student_registration_form(request, token):
 
     reg_link = get_object_or_404(
         BatchRegistrationLink.objects.select_related(
@@ -418,7 +420,16 @@ def student_registration_form(request, token):
                 "Full name and phone number are required."
             )
 
-            return redirect(request.path)
+            return render(
+                request,
+                "batches/student_registration_form.html",
+                {
+                    "batch": batch,
+                    "email": email,
+                    "public_mode": True,
+                    "manual_mode": False,
+                }
+            )
 
         if not password or not confirm_password:
 
@@ -427,7 +438,16 @@ def student_registration_form(request, token):
                 "Password and confirm password are required."
             )
 
-            return redirect(request.path)
+            return render(
+                request,
+                "batches/student_registration_form.html",
+                {
+                    "batch": batch,
+                    "email": email,
+                    "public_mode": True,
+                    "manual_mode": False,
+                }
+            )
 
         if password != confirm_password:
 
@@ -436,7 +456,16 @@ def student_registration_form(request, token):
                 "Password and confirm password do not match."
             )
 
-            return redirect(request.path)
+            return render(
+                request,
+                "batches/student_registration_form.html",
+                {
+                    "batch": batch,
+                    "email": email,
+                    "public_mode": True,
+                    "manual_mode": False,
+                }
+            )
 
         if aadhar_no:
 
@@ -447,7 +476,16 @@ def student_registration_form(request, token):
                     "Aadhaar number must be 12 digits."
                 )
 
-                return redirect(request.path)
+                return render(
+                    request,
+                    "batches/student_registration_form.html",
+                    {
+                        "batch": batch,
+                        "email": email,
+                        "public_mode": True,
+                        "manual_mode": False,
+                    }
+                )
 
         if pin_code:
 
@@ -458,7 +496,16 @@ def student_registration_form(request, token):
                     "PIN code must be 6 digits."
                 )
 
-                return redirect(request.path)
+                return render(
+                    request,
+                    "batches/student_registration_form.html",
+                    {
+                        "batch": batch,
+                        "email": email,
+                        "public_mode": True,
+                        "manual_mode": False,
+                    }
+                )
 
         # =========================
         # CREATE / UPDATE USER
@@ -614,7 +661,16 @@ def student_registration_form(request, token):
                         e.message
                     )
 
-                    return redirect(request.path)
+                    return render(
+                        request,
+                        "batches/student_registration_form.html",
+                        {
+                            "batch": batch,
+                            "email": email,
+                            "public_mode": True,
+                            "manual_mode": False,
+                        }
+                    )
 
             student_profile.save()
             # =========================
@@ -637,7 +693,16 @@ def student_registration_form(request, token):
                     "This student is already registered in this batch."
                 )
 
-                return redirect(request.path)
+                return render(
+                    request,
+                    "batches/student_registration_form.html",
+                    {
+                        "batch": batch,
+                        "email": email,
+                        "public_mode": True,
+                        "manual_mode": False,
+                    }
+                )
 
             clear_student_registration_session(request)
 
@@ -657,7 +722,16 @@ def student_registration_form(request, token):
                 "Aadhaar number already exists."
             )
 
-            return redirect(request.path)
+            return render(
+                request,
+                "batches/student_registration_form.html",
+                {
+                    "batch": batch,
+                    "email": email,
+                    "public_mode": True,
+                    "manual_mode": False,
+                }
+            )
 
     return render(
         request,
@@ -669,6 +743,7 @@ def student_registration_form(request, token):
             "manual_mode": False,
         }
     )
+ """
 
 @login_required
 def manual_register_student(request, batch_id):
@@ -754,7 +829,7 @@ def manual_register_student(request, batch_id):
     })
 
 
-@login_required
+""" @login_required
 def manual_register_student_form(request, batch_id):
     batch = get_object_or_404(
         Batch.objects.select_related("assigned_teacher", "assigned_teacher__user"),
@@ -813,15 +888,42 @@ def manual_register_student_form(request, batch_id):
 
         if not full_name or not phone_number:
             messages.error(request, "Full name and phone number are required.")
-            return redirect("manual_register_student_form", batch_id=batch.id)
+            return render(
+                request,
+                "batches/student_registration_form.html",
+                {
+                    "batch": batch,
+                    "email": email,
+                    "manual_mode": True,
+                    "public_mode": False,
+                }
+            )
 
         if aadhar_no and (not aadhar_no.isdigit() or len(aadhar_no) != 12):
             messages.error(request, "Aadhaar number must be 12 digits.")
-            return redirect("manual_register_student_form", batch_id=batch.id)
+            return render(
+                request,
+                "batches/student_registration_form.html",
+                {
+                    "batch": batch,
+                    "email": email,
+                    "manual_mode": True,
+                    "public_mode": False,
+                }
+            )
 
         if pin_code and (not pin_code.isdigit() or len(pin_code) != 6):
             messages.error(request, "PIN code must be 6 digits.")
-            return redirect("manual_register_student_form", batch_id=batch.id)
+            return render(
+                request,
+                "batches/student_registration_form.html",
+                {
+                    "batch": batch,
+                    "email": email,
+                    "manual_mode": True,
+                    "public_mode": False,
+                }
+            )
 
         # Process photo BEFORE opening the transaction so a bad image doesn't abort it
         processed_photo = None
@@ -842,7 +944,16 @@ def manual_register_student_form(request, batch_id):
                     e.message
                 )
 
-                return redirect(request.path)
+                return render(
+                    request,
+                    "batches/student_registration_form.html",
+                    {
+                        "batch": batch,
+                        "email": email,
+                        "manual_mode": True,
+                        "public_mode": False,
+                    }
+                )
 
         random_password = get_random_string(length=10)
         created_user = False
@@ -920,7 +1031,16 @@ def manual_register_student_form(request, batch_id):
                 messages.error(request, "A user with this email already exists.")
             else:
                 messages.error(request, "Could not save student. Please check the entered details.")
-            return redirect("manual_register_student_form", batch_id=batch.id)
+            return render(
+                request,
+                "batches/student_registration_form.html",
+                {
+                    "batch": batch,
+                    "email": email,
+                    "manual_mode": True,
+                    "public_mode": False,
+                }
+            )
 
         # Email only after the transaction has actually committed
         if created_user:
@@ -953,6 +1073,7 @@ def manual_register_student_form(request, batch_id):
         "manual_mode": True,
         "public_mode": False,
     })
+ """
 
 @login_required
 def manual_add_student_to_batch(request, batch_id):
@@ -1938,3 +2059,525 @@ def batch_attendance_report_detailed(request, batch_id):
             "total_students": n_students,
         },
     )
+
+
+""" ==== DRUBA UPDATED CODE ==== """
+REGISTRATION_TEMPLATE = "batches/student_registration_form.html"
+
+
+def _registration_context(*, batch, email, public_mode, manual_mode):
+    return {
+        "batch": batch,
+        "email": email,
+        "public_mode": public_mode,
+        "manual_mode": manual_mode,
+    }
+
+
+def _render_registration_form(request, *, batch, email, public_mode, manual_mode):
+    return render(
+        request,
+        REGISTRATION_TEMPLATE,
+        _registration_context(
+            batch=batch,
+            email=email,
+            public_mode=public_mode,
+            manual_mode=manual_mode,
+        ),
+    )
+
+
+def _registration_error(request, *, batch, email, public_mode, manual_mode, message):
+    messages.error(request, message)
+    return _render_registration_form(
+        request,
+        batch=batch,
+        email=email,
+        public_mode=public_mode,
+        manual_mode=manual_mode,
+    )
+
+
+def _extract_student_form_data(request, include_password=False):
+    data = {
+        "full_name": request.POST.get("full_name", "").strip(),
+        "phone_number": request.POST.get("phone_number", "").strip(),
+        "aadhar_no": request.POST.get("aadhar_no", "").strip() or None,
+        "pin_code": request.POST.get("pin_code", "").strip() or None,
+        "father_name": request.POST.get("father_name", "").strip() or None,
+        "mother_name": request.POST.get("mother_name", "").strip() or None,
+        "dob": request.POST.get("dob") or None,
+        "gender": request.POST.get("gender") or None,
+        "marital_status": request.POST.get("marital_status") or None,
+        "category": request.POST.get("category") or None,
+        "religion": request.POST.get("religion") or None,
+        "apaar_id": request.POST.get("apaar_id", "").strip() or None,
+        "institute_name": request.POST.get("institute_name", "").strip() or None,
+        "highest_education": request.POST.get("highest_education", "").strip() or None,
+        "year_of_passing": request.POST.get("year_of_passing", "").strip(),
+        "village": request.POST.get("village", "").strip() or None,
+        "post_office": request.POST.get("post_office", "").strip() or None,
+        "city": request.POST.get("city", "").strip() or None,
+        "district": request.POST.get("district", "").strip() or None,
+        "state": request.POST.get("state", "").strip() or None,
+        "photo": request.FILES.get("photo"),
+    }
+
+    if include_password:
+        data["password"] = request.POST.get("password", "")
+        data["confirm_password"] = request.POST.get("confirm_password", "")
+
+    return data
+
+
+def _apply_student_profile_from_data(student_profile, data):
+    student_profile.full_name = data["full_name"]
+    student_profile.father_name = data["father_name"]
+    student_profile.mother_name = data["mother_name"]
+    student_profile.dob = data["dob"]
+    student_profile.gender = data["gender"]
+    student_profile.marital_status = data["marital_status"]
+    student_profile.category = data["category"]
+    student_profile.religion = data["religion"]
+    student_profile.phone_number = data["phone_number"]
+    student_profile.aadhar_no = data["aadhar_no"]
+    student_profile.apaar_id = data["apaar_id"]
+    student_profile.institute_name = data["institute_name"]
+    student_profile.highest_education = data["highest_education"]
+    student_profile.year_of_passing = int(data["year_of_passing"]) if data["year_of_passing"] else None
+    student_profile.village = data["village"]
+    student_profile.post_office = data["post_office"]
+    student_profile.city = data["city"]
+    student_profile.district = data["district"]
+    student_profile.state = data["state"]
+    student_profile.pin_code = data["pin_code"]
+
+
+def _batch_student_exists_for_email(batch, email):
+    return BatchStudent.objects.filter(
+        batch=batch,
+        student__user__email=email
+    ).exists()
+
+@login_required
+def manual_register_student_form(request, batch_id):
+    batch = get_object_or_404(
+        Batch.objects.select_related("assigned_teacher", "assigned_teacher__user"),
+        id=batch_id
+    )
+
+    if not can_manage_batch(request.user, batch):
+        return HttpResponseForbidden("You are not allowed to add students.")
+
+    if not batch.is_approved:
+        messages.error(request, "This batch is not approved yet.")
+        return redirect_dashboard(request.user)
+
+    session_batch_id = request.session.get("manual_reg_batch_id")
+    email = request.session.get("manual_reg_email")
+
+    if email and is_batch_assigned_teacher_email(batch, email):
+        clear_manual_registration_session(request)
+        messages.error(request, "Assigned teacher cannot be registered or linked as a student in this batch.")
+        return redirect("manual_register_student", batch_id=batch.id)
+
+    if session_batch_id != batch.id or not email:
+        messages.error(request, "Manual registration session expired. Please enter email again.")
+        return redirect("manual_register_student", batch_id=batch.id)
+
+    existing_profile = (
+        StudentProfile.objects
+        .select_related("user")
+        .filter(user__email=email)
+        .first()
+    )
+
+    if existing_profile:
+        if batch.assigned_teacher and existing_profile.user == batch.assigned_teacher.user:
+            clear_manual_registration_session(request)
+            messages.error(request, "Assigned teacher cannot be linked as a student in this batch.")
+            return redirect("manual_register_student", batch_id=batch.id)
+
+        BatchStudent.objects.get_or_create(
+            batch=batch,
+            student=existing_profile,
+            defaults={"registration_link": None, "is_approved": True},
+        )
+        clear_manual_registration_session(request)
+        messages.info(request, "This student already exists. You can update their details here.")
+        return redirect("edit_batch_student", batch_id=batch.id, student_id=existing_profile.id)
+
+    if request.method == "POST":
+        data = _extract_student_form_data(request)
+
+        if not data["full_name"] or not data["phone_number"]:
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=False,
+                manual_mode=True,
+                message="Full name and phone number are required.",
+            )
+
+        if data["aadhar_no"] and (not data["aadhar_no"].isdigit() or len(data["aadhar_no"]) != 12):
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=False,
+                manual_mode=True,
+                message="Aadhaar number must be 12 digits.",
+            )
+
+        if data["pin_code"] and (not data["pin_code"].isdigit() or len(data["pin_code"]) != 6):
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=False,
+                manual_mode=True,
+                message="PIN code must be 6 digits.",
+            )
+
+        if _batch_student_exists_for_email(batch, email):
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=False,
+                manual_mode=True,
+                message="This student is already registered in this batch.",
+            )
+
+        processed_photo = None
+        if data["photo"]:
+            try:
+                processed_photo = process_uploaded_photo(
+                    photo=data["photo"],
+                    full_name=data["full_name"],
+                    aadhar_no=data["aadhar_no"],
+                )
+            except ValidationError as e:
+                return _registration_error(
+                    request,
+                    batch=batch,
+                    email=email,
+                    public_mode=False,
+                    manual_mode=True,
+                    message=e.message,
+                )
+
+        random_password = get_random_string(length=10)
+        created_user = False
+
+        try:
+            with transaction.atomic():
+                user = User.objects.filter(email=email).first()
+
+                if user is None:
+                    user = User.objects.create_user(
+                        email=email,
+                        password=random_password,
+                        full_name=data["full_name"],
+                        role="student",
+                        is_active=True,
+                    )
+                    created_user = True
+                else:
+                    if batch.assigned_teacher and user == batch.assigned_teacher.user:
+                        raise ValidationError("Assigned teacher cannot be registered as a student in this batch.")
+
+                    user.full_name = data["full_name"]
+                    if user.role not in ["admin", "teacher"]:
+                        user.role = "student"
+                    user.save()
+
+                student_profile, _ = StudentProfile.objects.get_or_create(user=user)
+                _apply_student_profile_from_data(student_profile, data)
+
+                if processed_photo is not None:
+                    student_profile.photo = processed_photo
+
+                student_profile.save()
+
+                BatchStudent.objects.create(
+                    batch=batch,
+                    student=student_profile,
+                    registration_link=None,
+                    is_approved=True,
+                )
+
+        except ValidationError as e:
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=False,
+                manual_mode=True,
+                message=e.message,
+            )
+
+        except IntegrityError as e:
+            msg = str(e).lower()
+            if "aadhar" in msg or "aadhaar" in msg:
+                error_message = "This Aadhaar number is already registered to another student."
+            elif "email" in msg:
+                error_message = "A user with this email already exists."
+            else:
+                error_message = "Could not save student. Please check the entered details."
+
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=False,
+                manual_mode=True,
+                message=error_message,
+            )
+
+        if created_user:
+            send_mail(
+                subject="Student Account Created",
+                message=(
+                    f"Dear {data['full_name']},\n\n"
+                    f"Your student account has been created.\n\n"
+                    f"Email: {email}\n"
+                    f"Temporary Password: {random_password}\n\n"
+                    f"Please login and change your password after first login."
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[email],
+                fail_silently=True,
+            )
+
+        clear_manual_registration_session(request)
+
+        if created_user:
+            messages.success(request, "Student profile created, linked with batch, and temporary password sent by email.")
+        else:
+            messages.success(request, "Student profile updated and linked with batch.")
+
+        return redirect_dashboard(request.user)
+
+    return _render_registration_form(
+        request,
+        batch=batch,
+        email=email,
+        public_mode=False,
+        manual_mode=True,
+    )
+
+
+def student_registration_form(request, token):
+    reg_link = get_object_or_404(
+        BatchRegistrationLink.objects.select_related(
+            "batch",
+            "batch__assigned_teacher",
+            "batch__assigned_teacher__user"
+        ),
+        token=token,
+        is_active=True
+    )
+
+    batch = reg_link.batch
+
+    if not batch.is_approved:
+        return render(
+            request,
+            "batches/link_closed.html",
+            {"batch": batch}
+        )
+
+    email = request.session.get("student_reg_email")
+    verified = request.session.get("student_reg_verified")
+    saved_token = request.session.get("student_reg_token")
+
+    if not email or not verified or saved_token != str(token):
+        messages.error(request, "Email OTP verification is required before registration.")
+        return redirect("student_email_otp_entry", token=token)
+
+    if is_batch_assigned_teacher_email(batch, email):
+        clear_student_registration_session(request)
+        messages.error(request, "Assigned teacher email cannot be registered as a student in this batch.")
+        return redirect("student_email_otp_entry", token=token)
+
+    if request.method == "POST":
+        data = _extract_student_form_data(request, include_password=True)
+
+        if not data["full_name"] or not data["phone_number"]:
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=True,
+                manual_mode=False,
+                message="Full name and phone number are required.",
+            )
+
+        if not data["password"] or not data["confirm_password"]:
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=True,
+                manual_mode=False,
+                message="Password and confirm password are required.",
+            )
+
+        if data["password"] != data["confirm_password"]:
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=True,
+                manual_mode=False,
+                message="Password and confirm password do not match.",
+            )
+
+        if data["aadhar_no"] and (not data["aadhar_no"].isdigit() or len(data["aadhar_no"]) != 12):
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=True,
+                manual_mode=False,
+                message="Aadhaar number must be 12 digits.",
+            )
+
+        if data["pin_code"] and (not data["pin_code"].isdigit() or len(data["pin_code"]) != 6):
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=True,
+                manual_mode=False,
+                message="PIN code must be 6 digits.",
+            )
+
+        if _batch_student_exists_for_email(batch, email):
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=True,
+                manual_mode=False,
+                message="This student is already registered in this batch.",
+            )
+
+        try:
+            with transaction.atomic():
+                user = User.objects.filter(email=email).first()
+
+                if user is None:
+                    user = User.objects.create_user(
+                        email=email,
+                        password=data["password"],
+                        full_name=data["full_name"],
+                        role="student",
+                        is_active=True,
+                    )
+                else:
+                    user.full_name = data["full_name"]
+                    if user.role not in ["admin", "teacher"]:
+                        user.role = "student"
+                    user.set_password(data["password"])
+                    user.save()
+
+                student_profile, _ = StudentProfile.objects.get_or_create(user=user)
+                _apply_student_profile_from_data(student_profile, data)
+
+                photo = data["photo"]
+                if photo:
+                    try:
+                        new_photo = process_uploaded_photo(
+                            photo=photo,
+                            full_name=data["full_name"],
+                            aadhar_no=data["aadhar_no"],
+                            old_photo=student_profile.photo
+                        )
+                        student_profile.photo = new_photo
+                    except ValidationError as e:
+                        raise ValidationError(e.message)
+
+                student_profile.save()
+
+                BatchStudent.objects.create(
+                    batch=batch,
+                    student=student_profile,
+                    registration_link=reg_link,
+                    is_approved=False,
+                )
+
+        except ValidationError as e:
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=True,
+                manual_mode=False,
+                message=e.message,
+            )
+
+        except IntegrityError as e:
+            msg = str(e).lower()
+            if "aadhar" in msg or "aadhaar" in msg:
+                error_message = "This Aadhaar number is already registered to another student."
+            elif "email" in msg:
+                error_message = "A user with this email already exists."
+            else:
+                error_message = "Could not save student. Please check the entered details."
+
+            return _registration_error(
+                request,
+                batch=batch,
+                email=email,
+                public_mode=True,
+                manual_mode=False,
+                message=error_message,
+            )
+
+        clear_student_registration_session(request)
+
+        return render(
+            request,
+            "batches/registration_success.html",
+            {
+                "batch": batch,
+                "message": "Registration submitted. Approval is pending."
+            }
+        )
+
+    return _render_registration_form(
+        request,
+        batch=batch,
+        email=email,
+        public_mode=True,
+        manual_mode=False,
+    )
+
+
+@login_required
+def check_aadhar_exists(request):
+
+    aadhar_no = request.GET.get("aadhar_no", "").strip()
+
+    if not aadhar_no:
+        return JsonResponse({
+            "exists": False
+        })
+
+    if not aadhar_no.isdigit() or len(aadhar_no) != 12:
+        return JsonResponse({
+            "exists": False,
+            "invalid": True,
+            "message": "Aadhaar number must be 12 digits."
+        })
+
+    exists = StudentProfile.objects.filter(
+        aadhar_no=aadhar_no
+    ).exists()
+
+    return JsonResponse({
+        "exists": exists
+    })

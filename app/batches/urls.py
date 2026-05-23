@@ -134,5 +134,10 @@ urlpatterns = [
         name="batch_attendance_report_detailed"
     ),
 
+    path(
+        "ajax/check-aadhar/",
+        views.check_aadhar_exists,
+        name="check_aadhar_exists",
+    ),
 
 ]
