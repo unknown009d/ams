@@ -1,10 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Batch Approval Requests</title>
+{% extends "core/dashboard/common.html" %}
 
+{% block title %}Batch approval {% endblock %}
+{% block maincontent %}
     <style>
         :root {
             --bg: #f4f6f8;
@@ -21,17 +18,9 @@
             --table-head: #f9fafb;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: Arial, sans-serif;
-        }
-
         body {
             background: var(--bg);
             color: var(--text);
-            padding: 24px;
         }
 
         .page {
@@ -139,6 +128,12 @@
             border-bottom: none;
         }
 
+        @media only screen and (max-width: 560px) {
+            tr td {
+                border-bottom: none;
+            }
+        }
+
         tr:hover td {
             background: #f9fafb;
         }
@@ -169,26 +164,6 @@
             cursor: pointer;
         }
 
-        .btn-approve {
-            background: var(--primary);
-            color: white;
-        }
-
-        .btn-approve:hover {
-            background: var(--primary-dark);
-        }
-
-        .btn-reject {
-            background: #fff;
-            color: var(--danger);
-            border: 1px solid #fecaca;
-        }
-
-        .btn-reject:hover {
-            background: #fef2f2;
-            color: var(--danger-dark);
-        }
-
         .empty {
             text-align: center;
             color: var(--muted);
@@ -197,9 +172,6 @@
         }
 
         @media (max-width: 700px) {
-            body {
-                padding: 14px;
-            }
 
             .header {
                 padding: 18px;
@@ -219,16 +191,6 @@
             }
         }
     </style>
-</head>
-
-<body>
-
-<div class="page">
-
-    <a href="{% url 'admin_dashboard' %}" class="back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg> Back to Admin Dashboard
-    </a>
-
     <section class="header">
         <h1>Batch Approval Requests</h1>
         <p>Review all pending batch creation requests before they become active in the system.</p>
@@ -252,6 +214,8 @@
                     <th>Batch Name</th>
                     <th>Requested By</th>
                     <th>Created At</th>
+                    <th>Date</th>
+                    <th>Timing</th>
                     <th>Status</th>
                     <th>Action</th>
                 </tr>
@@ -261,6 +225,7 @@
                 {% for batch in pending_batches %}
                     <tr>
                         <td>
+                            <p class="table-label">Course:</p>
                             {% if batch.course %}
                                 {{ batch.course.course_type.name }}
                             {% endif %}
@@ -271,9 +236,13 @@
                             )
                         </td>
 
-                        <td>{{ batch.name }}</td>
-
                         <td>
+                            <p class="table-label">Batch:</p>
+                            {{ batch.name }}
+                        </td>
+
+                        <td class="no-spread">
+                            <p class="table-label">Teacher:</p>
                             {% if batch.assigned_teacher %}
                                 {{ batch.assigned_teacher.user.full_name }}
                             {% else %}
@@ -281,7 +250,22 @@
                             {% endif %}
                         </td>
 
-                        <td>{{ batch.created_at|date:"d-m-Y h:i A" }}</td>
+                        <td>
+                            <p class="table-label">Created at:</p>
+                            {{ batch.created_at|date:"d-m-y (h:iA)" }}
+                        </td>
+
+                        <td>
+                            <p class="table-label">Date:</p>
+                            {{ batch.start_date|date:"d M"|default:"N/A" }} -
+                            {{ batch.end_date|date:"d M"|default:"N/A" }}
+                        </td>
+
+                        <td>
+                            <p class="table-label">Timing:</p>
+                            {{ batch.start_time|date:"h:iA"|default:"N/A" }} -
+                            {{ batch.end_time|date:"h:iA"|default:"N/A" }}
+                        </td>
 
                         <td>
                             <span class="status">Pending</span>
@@ -291,12 +275,16 @@
                             <div class="approval-actions">
                                 <form method="post" action="{% url 'approve_batch' batch.id %}">
                                     {% csrf_token %}
-                                    <button type="submit" class="btn-approve">Approve</button>
+                                    <button type="submit" class="btn-approve" title="Approve">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-icon lucide-check"><path d="M20 6 9 17l-5-5"/></svg>
+                                    </button>
                                 </form>
 
                                 <form method="post" action="{% url 'reject_batch' batch.id %}">
                                     {% csrf_token %}
-                                    <button type="submit" class="btn-reject">Reject</button>
+                                    <button type="submit" class="btn-reject" title="Reject">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                                    </button>
                                 </form>
                             </div>
                         </td>
@@ -313,8 +301,4 @@
         </div>
 
     </section>
-
-</div>
-
-</body>
-</html>
+{% endblock %}

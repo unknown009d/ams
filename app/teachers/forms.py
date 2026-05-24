@@ -10,6 +10,27 @@ class TeacherCreateForm(forms.Form):
     employee_id = forms.CharField(max_length=50, required=False)
     department = forms.CharField(max_length=100, required=False)
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["full_name"].widget.attrs.update({
+            "placeholder": "eg. Ronit Paul"
+        })
+        self.fields["email"].widget.attrs.update({
+            "placeholder": "eg. ronit.nielitagt@gmail.com"
+        })
+        self.fields["password"].widget.attrs.update({
+            "placeholder": "Enter a strong password"
+        })
+        self.fields["confirm_password"].widget.attrs.update({
+            "placeholder": "Re-enter the same password"
+        })
+        self.fields["employee_id"].widget.attrs.update({
+            "placeholder": "eg. NA-120/C"
+        })
+        self.fields["department"].widget.attrs.update({
+            "placeholder": "eg. Technical"
+        })
+
     def clean(self):
         cleaned_data = super().clean()
         password = cleaned_data.get("password")

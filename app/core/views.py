@@ -40,14 +40,188 @@ from class_sessions.models import ClassSession
 from attendance.models import Attendance
 
 from batches.forms import CentreForm
-from django.db.models import Q
+from django.db.models import Count, Q
 
 from students.utils import process_uploaded_photo
 from django.core.exceptions import ValidationError
 from .forms import AttendanceSessionEditForm
 
 def index(request):
-    return render(request, "core/index.html", status=403)
+    return render(request, "core/index.html", {"enable_output_css": True})
+
+@login_required
+def create_course_type(request):
+    if request.user.role != "admin":
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
+    
+    if request.method == "POST":
+        name = request.POST.get("name", "").strip()
+        is_active = request.POST.get("is_active") == "on"
+        if name:
+            CourseType.objects.create(
+                name=name,
+                is_active=is_active
+            )
+            messages.success(
+                request,
+                "Course type created successfully."
+            )
+            return redirect("create_course_type")
+        else:
+            messages.error(
+                request,
+                "Course type name is required."
+            )
+
+    return render(request, "core/create_course_type.html")
+
+@login_required
+def create_course(request):
+    if request.user.role != "admin":
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
+    
+    course_form = CourseCreateForm()
+    if request.method == "POST":
+        course_form = CourseCreateForm(request.POST)
+        if course_form.is_valid():
+            course_form.save()
+            messages.success(
+                request,
+                "Course created successfully."
+            )
+            return redirect("create_course")
+
+        else:
+            messages.error(
+                request,
+                "Please correct the course form errors."
+            )
+            
+    context = {
+        "course_form": course_form,
+    }
+    return render(request, "core/create_course.html", context)
+
+@login_required
+def create_batch(request):
+
+    # ---------- FORM SELECTION ----------
+    if request.user.role == "admin":
+        batch_form = BatchCreateForm()
+
+    elif request.user.role == "teacher":
+        batch_form = TeacherBatchCreateForm()
+
+    else:
+
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
+
+    # ---------- POST ----------
+    if request.method == "POST":
+
+        # ADMIN
+        if request.user.role == "admin":
+
+            batch_form = BatchCreateForm(request.POST)
+
+            if batch_form.is_valid():
+
+                batch = batch_form.save(commit=False)
+
+                if not batch.assigned_teacher:
+
+                    messages.error(
+                        request,
+                        "Please assign a teacher."
+                    )
+
+                    return redirect("create_batch")
+
+                if batch.assigned_teacher.user.role != "teacher":
+
+                    messages.error(
+                        request,
+                        "Invalid teacher selected."
+                    )
+
+                    return redirect("create_batch")
+
+                batch.is_approved = True
+
+                batch.save()
+
+                messages.success(
+                    request,
+                    "Batch created successfully."
+                )
+
+                return redirect("admin_dashboard")
+
+            else:
+
+                messages.error(
+                    request,
+                    "Please correct the batch form errors."
+                )
+
+
+        # TEACHER
+        elif request.user.role == "teacher":
+
+            teacher = get_object_or_404(
+                TeacherProfile,
+                user=request.user
+            )
+
+            batch_form = TeacherBatchCreateForm(request.POST)
+
+            if batch_form.is_valid():
+
+                batch = batch_form.save(commit=False)
+
+                batch.assigned_teacher = teacher
+
+                batch.is_approved = False
+
+                batch.save()
+
+                messages.success(
+                    request,
+                    "Batch request submitted for admin approval."
+                )
+
+                return redirect("teacher_dashboard")
+
+            else:
+
+                messages.error(
+                    request,
+                    "Please correct the batch form errors."
+                )
+
+
+    # ---------- FALLBACK ----------
+    context = {
+        "batch_form": batch_form,
+    }
+
+    return render(
+        request,
+        "core/create_batch.html",
+        context
+    )
 
 def can_manage_batch(user, batch):
     if not user.is_authenticated:
@@ -121,104 +295,6 @@ def admin_dashboard(request):
     if request.user.role != "admin":
         return render(request, "core/unauthorized.html", status=403)
 
-    admin_batch_form = BatchCreateForm()
-
-    course_form = CourseCreateForm()
-
-    if request.method == "POST":
-
-        form_type = request.POST.get("form_type")
-
-        if form_type == "create_course_type":
-
-            name = request.POST.get("name", "").strip()
-
-            is_active = request.POST.get("is_active") == "on"
-
-            if name:
-
-                CourseType.objects.create(
-                    name=name,
-                    is_active=is_active
-                )
-
-                messages.success(
-                    request,
-                    "Course type created successfully."
-                )
-
-                return redirect("admin_dashboard")
-
-            else:
-
-                messages.error(
-                    request,
-                    "Course type name is required."
-                )
-        elif form_type == "create_course":
-
-            course_form = CourseCreateForm(request.POST)
-
-            if course_form.is_valid():
-
-                course_form.save()
-
-                messages.success(
-                    request,
-                    "Course created successfully."
-                )
-
-                return redirect("admin_dashboard")
-
-            else:
-
-                messages.error(
-                    request,
-                    "Please correct the course form errors."
-                )
-        elif form_type == "create_batch":
-        
-            admin_batch_form = BatchCreateForm(request.POST)
-        
-            if admin_batch_form.is_valid():
-            
-                batch = admin_batch_form.save(commit=False)
-        
-                if not batch.assigned_teacher:
-                
-                    messages.error(
-                        request,
-                        "Please assign a teacher."
-                    )
-        
-                    return redirect("admin_dashboard")
-        
-                if batch.assigned_teacher.user.role != "teacher":
-                
-                    messages.error(
-                        request,
-                        "Invalid teacher selected."
-                    )
-        
-                    return redirect("admin_dashboard")
-        
-                batch.is_approved = True
-        
-                batch.save()
-        
-                messages.success(
-                    request,
-                    "Batch created successfully."
-                )
-        
-                return redirect("admin_dashboard")
-        
-            else:
-            
-                messages.error(
-                    request,
-                    "Please correct the batch form errors."
-                )
     batches = Batch.objects.filter(
         is_approved=True,
         ended_at__isnull=True
@@ -227,7 +303,13 @@ def admin_dashboard(request):
         "course__course_type",
         "assigned_teacher",
         "assigned_teacher__user",
+    ).annotate(
+        student_count=Count(
+            "batch_students",
+            filter=Q(batch_students__is_approved=True)
+        )
     ).order_by("-created_at")[:5]
+
 
     for batch in batches:
 
@@ -270,6 +352,7 @@ def admin_dashboard(request):
         "batches__course",
         "batches__course__course_type",
     ).order_by("-id")[:3]
+
     summary = {
 
         "total_courses": Course.objects.count(),
@@ -297,13 +380,10 @@ def admin_dashboard(request):
     has_student_profile = StudentProfile.objects.filter(
         user=request.user
     ).exists()
+
     context = {
 
         "summary": summary,
-
-        "course_form": course_form,
-
-        "admin_batch_form": admin_batch_form,
 
         "batches": batches,
 
@@ -317,6 +397,7 @@ def admin_dashboard(request):
         "core/admin_dashboard.html",
         context
     )
+
 @login_required
 def admin_batch_approvals(request):
     if request.user.role != "admin":
@@ -844,44 +925,6 @@ def teacher_dashboard(request):
         user=request.user
     )
 
-    # INITIAL FORM
-    batch_form = TeacherBatchCreateForm()
-
-    # CREATE BATCH REQUEST
-    if request.method == "POST":
-
-        form_type = request.POST.get("form_type")
-
-        if form_type == "create_batch":
-
-            batch_form = TeacherBatchCreateForm(request.POST)
-
-            if batch_form.is_valid():
-
-                batch = batch_form.save(commit=False)
-
-                # AUTO ASSIGN LOGGED-IN TEACHER
-                batch.assigned_teacher = teacher
-
-                # SEND FOR ADMIN APPROVAL
-                batch.is_approved = False
-
-                batch.save()
-
-                messages.success(
-                    request,
-                    "Batch request submitted for admin approval."
-                )
-
-                return redirect("teacher_dashboard")
-
-            else:
-
-                messages.error(
-                    request,
-                    batch_form.errors
-                )
-
     # APPROVED BATCHES
     approved_batches_qs = Batch.objects.filter(
         assigned_teacher=teacher,
@@ -894,13 +937,18 @@ def teacher_dashboard(request):
         "assigned_teacher__user"
     ).prefetch_related(
         "registration_links"
+    ).annotate(
+        student_count=Count(
+            "batch_students",
+            filter=Q(batch_students__is_approved=True)
+        )
     ).order_by(
         "-created_at"
     )
 
     approved_batches_count = approved_batches_qs.count()
 
-    batches = list(approved_batches_qs[:3])
+    batches = list(approved_batches_qs[:5])
 
     attach_batch_link_and_qr(
         request,
@@ -952,11 +1000,10 @@ def teacher_dashboard(request):
 
         "pending_students": pending_students,
 
-        "batch_form": batch_form,
-
         "has_student_profile": has_student_profile,
 
     })
+
 @login_required
 def teacher_approved_batches(request):
     if request.user.role != "teacher":
@@ -1563,6 +1610,7 @@ def edit_student_profile(request):
         "is_admin_edit": False,
 
     })
+
 @login_required
 def edit_student_profile_admin(request, student_id):
 
@@ -1586,6 +1634,9 @@ def edit_student_profile_admin(request, student_id):
         request.GET.get("source_batch_id")
         or request.POST.get("source_batch_id")
     )
+
+    if source_batch_id in ["", "None", None]:
+        source_batch_id = None
 
     back_text = "Back"
 
@@ -1625,7 +1676,7 @@ def edit_student_profile_admin(request, student_id):
         "batch__assigned_teacher__user",
     )
 
-    if source_batch_id:
+    if source_batch_id is not None:
         enrolled_batches = enrolled_batches.filter(
             batch_id=source_batch_id
         )
@@ -1846,7 +1897,7 @@ def edit_student_profile_admin(request, student_id):
 
                 return redirect(request.path)
 
-    student_profile.save()
+        student_profile.save()
 
     # =========================
     # RENDER PAGE

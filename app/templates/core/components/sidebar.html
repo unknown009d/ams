@@ -1,0 +1,60 @@
+<aside class="sidebar">
+    <div class="brand">
+        <h2>AMS</h2>
+        <p>Attendance Management System</p>
+    </div>
+
+    <nav class="nav">
+        <a href="{% if user.role == 'admin' %}{% url 'admin_dashboard' %}{% elif user.role == 'teacher' %}{% url 'teacher_dashboard' %}{% endif %}">Dashboard</a>
+            
+        <div class="nav-title">Create</div>
+
+        {% if user.role == 'admin' %}
+            <a href="{% url 'centre_management' %}">Centres</a>
+            <a href="{% url 'create_course_type' %}">Course Type</a>
+            <a href="{% url 'create_course' %}">Course</a>
+            <a href="{% url 'teacher_create' %}">Teacher</a>
+        {% endif %}
+        <a href="{% url 'create_batch' %}">Batch</a>
+
+        {% if user.role == "teacher" %}
+            <div class="nav-title">Manage</div>
+            <a href="{% url 'teacher_dashboard' %}#batches">Assigned Batches</a>
+        {% endif %}
+
+        <div class="nav-title">Approvals</div>
+        
+        {% if user.role == 'admin' %}
+            <a href="{% url 'admin_batch_approvals' %}">
+                <span>Batch Approvals</span>
+                {% if summary.total_pending_batches > 0 %}
+                    <span class="nav-badge">{{ summary.total_pending_batches }}</span>
+                {% endif %}
+            </a>
+        {% elif user.role == "teacher" %}
+            <a href="{% url 'teacher_dashboard' %}#pending-batches">
+                <span>Pending Batches</span>
+                {% if pending_batches|length > 0 %}
+                    <span class="nav-badge">{{ pending_batches|length }}</span>
+                {% endif %}
+            </a>
+        {% endif %}
+
+        <a href="{% url 'admin_student_approvals' %}">
+            <span>Student Approvals</span>
+            {% if summary.total_pending_students > 0 %}
+                <span class="nav-badge">{{ summary.total_pending_students }}</span>
+            {% endif %}
+        </a>
+
+
+        {% if has_student_profile %}
+            <div class="nav-title">Views</div>
+            <a href="{% url 'student_dashboard' %}">Student View</a>
+        {% endif %}
+
+
+        <div class="nav-title">Account</div>
+        <a href="/signout/" class="danger">Sign Out</a>
+    </nav>
+</aside>

@@ -14,6 +14,24 @@ urlpatterns = [
         name="index"
     ),
 
+    path(
+        "course_type",
+        views.create_course_type,
+        name="create_course_type"
+    ),
+
+    path(
+        "course",
+        views.create_course,
+        name="create_course"
+    ),
+
+    path(
+        "create_batch",
+        views.create_batch,
+        name="create_batch"
+    ),
+
     # =========================
     # DASHBOARDS
     # =========================

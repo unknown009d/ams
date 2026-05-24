@@ -39,6 +39,7 @@ class BatchCreateForm(forms.ModelForm):
             "start_time": "Start Time",
             "end_time": "End Time",
         }
+        
 
         widgets = {
 
@@ -58,6 +59,7 @@ class BatchCreateForm(forms.ModelForm):
                 "type": "time"
             }),
         }
+
 
     def __init__(self, *args, **kwargs):
 
@@ -92,6 +94,14 @@ class BatchCreateForm(forms.ModelForm):
         self.fields["name"].widget.attrs.update({
             "placeholder": "Enter unique batch name"
         })
+
+        required_fields = [
+            "name",
+            "assigned_teacher",
+        ]
+
+        for field_name in required_fields:
+            self.fields[field_name].required = True
 
 
 class TeacherBatchCreateForm(forms.ModelForm):
@@ -164,7 +174,8 @@ class TeacherBatchCreateForm(forms.ModelForm):
             })
 
         self.fields["name"].widget.attrs.update({
-            "placeholder": "Enter unique batch name"
+            "placeholder": "Enter unique batch name",
+            "class": "fill-space"
         })
 
 

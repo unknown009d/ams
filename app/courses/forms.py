@@ -23,6 +23,7 @@ class CourseCreateForm(forms.ModelForm):
 
         self.fields["course_type"].queryset = CourseType.objects.all()
         self.fields["course_type"].empty_label = "Select Course Type"
+        
 class CourseTypeCreateForm(forms.ModelForm):
     class Meta:
         model = CourseType

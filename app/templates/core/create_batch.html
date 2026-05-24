@@ -1,0 +1,32 @@
+{% extends "core/dashboard/common.html" %}
+{% block title %}Create Batch {% endblock %}
+{% block maincontent %}
+<section id="create-batch" class="card">
+    <h2>Create Batch</h2>
+
+    <form method="post" action="{% url 'create_batch' %}">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="create_batch">
+        <div class="batchform teacher-form {% if user.role == 'teacher' %}teacher-batch{% endif %}">
+                {% for field in batch_form %}
+                    <div class="form-group form-group-{{ field.name }}">
+                        {{ field.label_tag }}
+                        {{ field }}
+
+                        {% if field.errors %}
+                            <div class="field-errors">
+                                {{ field.errors }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+        </div>
+        <div class="actions">
+            <button type="submit" class="btnwithicon mt-2">
+                Create
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus-icon lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}
