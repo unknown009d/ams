@@ -245,7 +245,7 @@ def signin_view(request):
                 "login_method": "otp",
                 "email": email,
                 "show_otp": True,
-                "message": "OTP has been sent to your email.",
+                "message": "OTP has been sent to your email. Please check spam (if not recieved)",
                 "otp_remaining_seconds": OTP_EXPIRY_SECONDS,
                 "otp_send_count": request.session["login_otp_send_count"],
                 "max_otp_sends": MAX_OTP_SENDS,
