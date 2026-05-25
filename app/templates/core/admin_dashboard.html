@@ -77,18 +77,18 @@
 
                         <td>
                             <p class="table-label">Course:</p>
-                            {{ batch.course.name }} ({{ batch.course.course_type.name }})
+                            <p class="truncate">{{ batch.course.name }} ({{ batch.course.course_type.name }})</p>
                         </td>
 
                         <td>
                             <p class="table-label">Batch:</p>
-                            {{ batch.name }}
+                            <p class="truncate">{{ batch.name }}</p>
                         </td>
 
                         <td class="no-spread">
                             <p class="table-label">Teacher:</p>
                             {% if batch.assigned_teacher %}
-                                <span title="{{ batch.assigned_teacher.user.full_name }}">
+                                <span class="truncate" title="{{ batch.assigned_teacher.user.full_name }}">
                                     {{ batch.assigned_teacher.user.full_name }}
                                 </span>
                             {% else %}
@@ -98,17 +98,17 @@
 
                         <td>
                             <p class="table-label">Students:</p>
-                            {{ batch.student_count }}
+                            <p>{{ batch.student_count }}</p>
                         </td>
 
                         <td>
                             <p class="table-label">Start Date:</p>
-                            <p>{{ batch.start_date|date:"d-m-Y" }}</p>
+                            <p class="truncate">{{ batch.start_date|date:"d-m-Y" }}</p>
                         </td>
 
                         <td>
                             <p class="table-label">End Date:</p>
-                            <p>{{ batch.end_date|date:"d-m-Y" }}</p>
+                            <p class="truncate">{{ batch.end_date|date:"d-m-Y" }}</p>
                         </td>
 
                         <td>
@@ -253,16 +253,16 @@
                                 <td>
                                     <p class="table-label">Course Type:</p>
                                     {% if batch.course and batch.course.course_type %}
-                                        {{ batch.course.course_type.name }}
+                                        <p class="truncate">{{ batch.course.course_type.name }}</p>
                                     {% else %}
-                                        No Course Type
+                                        No Type
                                     {% endif %}
                                 </td>
 
                                 <td>
                                     <p class="table-label">Course Name:</p>
                                     {% if batch.course %}
-                                        {{ batch.course.name }}
+                                        <p class="truncate">{{ batch.course.name }}</p>
                                     {% else %}
                                         No Course
                                     {% endif %}
@@ -270,11 +270,11 @@
 
                                 <td>
                                     <p class="table-label">Batch Name:</p>
-                                    {{ batch.name }}
+                                    <p class="truncate">{{ batch.name }}</p>
                                 </td>
                                 <td>
                                     <p class="table-label">Created At:</p>
-                                    {{ batch.created_at|date:"d-m-Y h:i A" }}
+                                    <p class="truncate">{{ batch.created_at|date:"d-m-Y h:i A" }}</p>
                                 </td>
                             </tr>
                         {% empty %}
