@@ -217,7 +217,7 @@ def student_email_otp_entry(request, token):
                 "show_otp": True,
                 "email": email,
                 "manual_mode": False,
-                "message": "OTP has been sent to your email."
+                "message": "OTP has been sent to your email. Please check spam (if not recieved)"
             })
 
         if action == "verify_otp":

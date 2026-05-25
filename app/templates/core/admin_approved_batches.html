@@ -626,6 +626,77 @@
                 height: 210px;
             }
         }
+        .menu-wrapper{
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .qr-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            .menu-button{
+                width: 52px;
+                border-radius: 8px;
+            }
+        }
+
+        .qr-modal.show {
+            display: flex;
+        }
+
+        .qr-modal-box {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .qr-modal-img {
+            width: 240px;
+            height: 240px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            background: white;
+        }
+
+        .qr-close {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f3f4f6;
+            color: #111827;
+            border-radius: 50%;
+            font-size: 22px;
+            cursor: pointer;
+            padding: 0;
+        }
+        .qr-inside-link{
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+        .btn-together{
+            display: flex;
+            gap: 0.2rem;
+        }
     </style>
 </head>
 
@@ -763,6 +834,45 @@
                 </div>
 
                 <div class="menu-wrapper">
+
+                    {% if batch.active_link %}
+                    <button
+                        type="button"
+                        class="open-qr-btn btnwithicon menu-button"
+                        onclick="openQR('{{ batch.id }}')"
+                        title="Show QR Link"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-qr-code-icon lucide-qr-code"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+                    </button>
+                    <div id="qr-modal-{{ batch.id }}" class="qr-modal">
+                        <div class="qr-modal-box">
+                            <button
+                                type="button"
+                                class="qr-close"
+                                onclick="closeQR('{{ batch.id }}')"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                            </button>
+
+                            <h3>{{ batch.name }}</h3>
+
+                            <img
+                                src="data:image/png;base64,{{ batch.qr_code }}"
+                                alt="QR Code for {{ batch.name }}"
+                                class="qr-modal-img"
+                            >
+
+                            <div class="btn-together">
+                                <input type="text" value="{{ batch.registration_url }}" class="qr-inside-link">
+                                <button type="button" onclick="copytoclipboard(this,'{{ batch.registration_url }}')" title="Copy Public Link" class="menu-button" copy-text>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-icon lucide-clipboard"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                                </button>
+                            </div>
+
+                            <p>Scan this QR code to open the registration form.</p>
+                        </div>
+                    </div>
+                    {% endif %}
 
                     <button type="button" class="menu-button"
                         onclick="toggleMenu(event, '{{ batch.id }}')">⋮</button>
@@ -902,7 +1012,48 @@ document.querySelectorAll(".dropdown-menu").forEach(menu => {
 
 });
 
+    
+        
+function openQR(batchId) {
+    const modal = document.getElementById("qr-modal-" + batchId);
+
+    if (modal) {
+        modal.classList.add("show");
+    }
+}
+
+function closeQR(batchId) {
+    const modal = document.getElementById("qr-modal-" + batchId);
+
+    if (modal) {
+        modal.classList.remove("show");
+    }
+}
+
 </script>
 
+
+<script>
+    function copytoclipboard(el, input) {
+    const previous = el.innerHTML;
+
+    if (!input) {
+        return;
+    }
+
+    navigator.clipboard.writeText(input)
+        .then(() => {
+            el.disabled = true;
+            el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-icon lucide-check"><path d="M20 6 9 17l-5-5"/></svg>`;
+            setTimeout(() => {
+                el.disabled = false;
+                el.innerHTML = previous;
+            }, 3000);
+        })
+        .catch(() => {
+            el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+        });
+}
+</script>
 </body>
 </html>
