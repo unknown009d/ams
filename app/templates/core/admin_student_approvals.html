@@ -84,7 +84,6 @@
                         <th>Email</th>
                         <th>Teacher</th>
                         <th>Requested At</th>
-                        <th>Status</th>
                         <th>Action</th>
 
                     </tr>
@@ -98,6 +97,7 @@
                         <tr>
 
                             <td>
+                                <p class="table-label">Name:</p>
                                 <strong class="truncate">
                                     {{ approval.student.user.full_name }}
                                 </strong>
@@ -105,25 +105,29 @@
 
                             
                             <td>
+                                <p class="table-label">Batch:</p>
                                 <p class="truncate">{{ approval.batch.name }}</p>
                             </td>
 
                             <td class="no-spread">
+                                <p class="table-label">Email:</p>
                                 <p class="truncate">{{ approval.student.user.email }}</p>
                             </td>
 
 
                             <td>
+                                <p class="table-label">Teacher:</p>
                                 <p class="truncate">{{ approval.batch.assigned_teacher.user.full_name }}</p>
                             </td>
 
                             <td>
+                                <p class="table-label">Created at:</p>
                                 <p class="truncate">{{ approval.created_at|date:"d-m-Y @ h:i A" }}</p>
                             </td>
 
                             <td>
 
-                                <div class="actions">
+                                <div class="actions action-menu-wrapper">
 
                                     <form
                                         method="post"
@@ -132,8 +136,8 @@
 
                                         {% csrf_token %}
 
-                                        <button type="submit">
-                                            Approve
+                                        <button type="submit" class="btn-approve" title="Approve">
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-icon lucide-check"><path d="M20 6 9 17l-5-5"/></svg>
                                         </button>
 
                                     </form>
@@ -144,14 +148,10 @@
                                     >
 
                                         {% csrf_token %}
-
-                                        <button
-                                            type="submit"
-                                            class="btn-danger"
-                                        >
-                                            Reject
+                                        
+                                        <button type="submit" class="btn-reject" title="Reject">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                                         </button>
-
                                     </form>
 
                                 </div>
