@@ -1,11 +1,11 @@
+{% extends "../base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if page_mode == "signin" %}Sign In{% else %}Student Registration{% endif %}</title>
+{% block title %}
+{% if page_mode == "signin" %}Sign In{% else %}Student Registration{% endif %}
+{% endblock %}
+
+{% block head %}
     <link rel="stylesheet" href="{% static 'extra.css' %}">
     <script src="{% static 'main.js' %}" defer></script>
     <style>
@@ -51,6 +51,11 @@
             align-items: center;
             justify-content: center;
             padding: 28px 16px;
+        }
+
+        main{
+            width: 100%;
+            max-width: 550px;
         }
 
         .top-title {
@@ -324,10 +329,9 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-
+{% block content %}
 <div class="top-title">
     <img class="logo_img"
          src="{% static 'nielitagartala.jpg' %}"
@@ -335,7 +339,6 @@
 
     <p>Attendance Management System</p>
 </div>
-
 <div class="page">
 
     <div class="card">
@@ -629,6 +632,4 @@
 
     </div>
 </div>
-
-</body>
-</html>
+{% endblock %}

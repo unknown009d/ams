@@ -1,0 +1,163 @@
+{% extends "../../base.html" %}
+{% load static %}
+
+{% block title %}
+{% if user.role == "teacher" %}Teacher{% else %}Admin{% endif %} Dashboard
+{% endblock %}
+
+{% block head %}
+<style>
+    {% include "core/static/admin_dashboard.css" %}
+</style>
+{% endblock %}
+
+
+{% block header %}
+    <label for="sidebar-toggle" class="hamburger">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu-icon lucide-menu"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></svg>
+    </label>
+    <div class="mobile-title">AMS</div>
+
+    <a href="{% if user.role == 'admin' %}{% url 'admin_batch_approvals' %}{% else %}#student-approvals{%endif%}" class="notification-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell-icon lucide-bell"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
+        {% if user.role == "admin" %}
+            {% if summary.total_pending_batches > 0 %}
+                <span class="notification-count">{{ summary.total_pending_batches }}</span>
+            {% endif %}
+        {% elif user.role == "teacher" %}
+            {% if pending_students|length > 0 %}
+                <span class="notification-count">{{ pending_students|length }}</span>
+            {% endif %}
+        {% endif %}
+    </a>
+{% endblock %}
+
+{% block content %}
+<input type="checkbox" id="sidebar-toggle">
+
+<label for="sidebar-toggle" class="overlay"></label>
+
+<div class="layout">
+
+    {% include "core/components/sidebar.html" %}
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="main">
+    {% block maincontent %}{% endblock %}
+    </div>
+
+</div>
+
+<script>
+    function copyLink(el, batchId) {
+        const previous = el.innerHTML;
+        const input = document.getElementById("link-" + batchId);
+
+        if (!input) {
+            return;
+        }
+
+        input.select();
+        input.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(input.value)
+            .then(() => {
+                el.disabled = true;
+                el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-icon lucide-check"><path d="M20 6 9 17l-5-5"/></svg>`;
+                setTimeout(() => {
+                    el.disabled = false;
+                    el.innerHTML = previous;
+                }, 3000);
+            })
+            .catch(() => {
+                el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+            });
+        
+    }
+
+    function openQR(batchId) {
+        const modal = document.getElementById("qr-modal-" + batchId);
+
+        if (modal) {
+            modal.classList.add("show");
+        }
+    }
+
+    function closeQR(batchId) {
+        const modal = document.getElementById("qr-modal-" + batchId);
+
+        if (modal) {
+            modal.classList.remove("show");
+        }
+    }
+
+    function toggleActionMenu(event, batchId) {
+        event.stopPropagation();
+
+        document.querySelectorAll(".action-modal").forEach(function(menu) {
+            menu.classList.remove("show");
+        });
+
+        const menu = document.getElementById("action-menu-" + batchId);
+
+        if (menu) {
+            menu.classList.add("show");
+        }
+    }
+
+    function closeActionMenu(batchId) {
+        const menu = document.getElementById("action-menu-" + batchId);
+
+        if (menu) {
+            menu.classList.remove("show");
+        }
+    }
+
+    document.addEventListener("click", function(event) {
+        if (event.target.classList.contains("qr-modal")) {
+            event.target.classList.remove("show");
+        }
+
+        if (event.target.classList.contains("action-modal")) {
+            event.target.classList.remove("show");
+        }
+    });
+
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            document.querySelectorAll(".qr-modal, .action-modal").forEach(function(modal) {
+                modal.classList.remove("show");
+            });
+        }
+    });
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const messages = document.querySelectorAll(".message");
+
+    messages.forEach((msg) => {
+
+        setTimeout(() => {
+
+            msg.remove();
+
+            const container = document.querySelector(".messages");
+
+            if (container && container.children.length === 0) {
+                container.remove();
+            }
+
+        }, 5000);
+
+    });
+
+});
+</script>
+{% endblock %}

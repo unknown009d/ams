@@ -1,729 +1,42 @@
+{% extends "core/dashboard/common.html" %}
 {% load custom_filters %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Student Management</title>
 
-    <style>
-
-        :root{
-
-            --primary:#2563eb;
-            --primary-dark:#1e40af;
-            --primary-light:#eff6ff;
-
-            --success:#16a34a;
-
-            --warning:#d97706;
-            --warning-bg:#fef3c7;
-
-            --danger:#dc2626;
-            --danger-dark:#b91c1c;
-
-            --text:#0f172a;
-            --muted:#64748b;
-
-            --border:#e2e8f0;
-
-            --bg:#f1f5f9;
-            --card:#ffffff;
-
-            --shadow:
-                0 10px 35px rgba(15,23,42,0.06);
-
-            --shadow-hover:
-                0 20px 45px rgba(15,23,42,0.10);
-
-            --radius:26px;
-        }
-
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:Arial,sans-serif;
-        }
-
-        body{
-
-            min-height:100vh;
-
-            background:
-                radial-gradient(circle at top left, rgba(37,99,235,0.08), transparent 28%),
-                radial-gradient(circle at bottom right, rgba(99,102,241,0.08), transparent 25%),
-                linear-gradient(to bottom,#f8fbff,#f1f5f9);
-
-            color:var(--text);
-            padding:22px;
-        }
-
-        .page{
-            max-width:1650px;
-            margin:auto;
-        }
-
-        /* ===================================
-           TOPBAR
-        =================================== */
-
-        .topbar{
-
-            background:rgba(255,255,255,0.88);
-
-            backdrop-filter:blur(16px);
-
-            border:1px solid rgba(255,255,255,0.8);
-
-            border-radius:32px;
-
-            padding:26px;
-
-            box-shadow:var(--shadow);
-
-            margin-bottom:24px;
-        }
-
-        .topbar-head{
-
-            display:flex;
-            justify-content:space-between;
-            align-items:center;
-            gap:20px;
-            flex-wrap:wrap;
-
-            margin-bottom:24px;
-        }
-
-        .left-head{
-
-            display:flex;
-            align-items:center;
-            gap:18px;
-            flex-wrap:wrap;
-        }
-
-        .back-link{
-
-            width:48px;
-            height:48px;
-
-            border-radius:16px;
-
-            background:#fff;
-
-            border:1px solid var(--border);
-
-            display:flex;
-            align-items:center;
-            justify-content:center;
-
-            color:var(--text);
-
-            transition:0.2s;
-
-            text-decoration:none;
-        }
-
-        .back-link:hover{
-
-            background:var(--primary);
-            color:#fff;
-
-            border-color:var(--primary);
-
-            transform:translateY(-2px);
-        }
-
-        .topbar-head h1{
-
-            font-size:34px;
-            font-weight:900;
-
-            letter-spacing:-1px;
-        }
-
-        /* ===================================
-           SEARCH BAR
-        =================================== */
-
-        .search-form{
-
-            display:flex;
-            gap:14px;
-            align-items:center;
-            flex-wrap:wrap;
-        }
-
-        .search-box{
-
-            flex:1;
-            position:relative;
-
-            min-width:280px;
-        }
-
-        .search-box svg{
-
-            position:absolute;
-
-            left:18px;
-            top:50%;
-
-            transform:translateY(-50%);
-
-            color:#94a3b8;
-        }
-
-        .search-box input{
-
-            width:100%;
-            height:62px;
-
-            border:none;
-
-            border-radius:22px;
-
-            background:#f8fafc;
-
-            padding:0 20px 0 52px;
-
-            font-size:15px;
-
-            outline:none;
-
-            transition:0.2s;
-
-            border:1px solid transparent;
-        }
-
-        .search-box input:focus{
-
-            background:#fff;
-
-            border-color:#bfdbfe;
-
-            box-shadow:
-                0 0 0 5px rgba(37,99,235,0.10);
-        }
-
-        /* ===================================
-           BUTTONS
-        =================================== */
-
-        .btn,
-        button{
-
-            border:none;
-            cursor:pointer;
-
-            min-height:62px;
-
-            padding:0 24px;
-
-            border-radius:20px;
-
-            font-size:14px;
-            font-weight:900;
-
-            text-decoration:none;
-
-            display:inline-flex;
-            align-items:center;
-            justify-content:center;
-
-            transition:0.2s;
-        }
-
-        button{
-
-            background:linear-gradient(
-                135deg,
-                var(--primary),
-                #3b82f6
-            );
-
-            color:#fff;
-
-            box-shadow:
-                0 10px 25px rgba(37,99,235,0.20);
-        }
-
-        button:hover{
-
-            transform:translateY(-2px);
-
-            background:var(--primary-dark);
-        }
-
-        .btn-soft{
-
-            background:#fff;
-
-            color:#334155;
-
-            border:1px solid var(--border);
-        }
-
-        .btn-soft:hover{
-
-            background:#f8fafc;
-        }
-
-        .btn-danger{
-
-            background:linear-gradient(
-                135deg,
-                #ef4444,
-                #dc2626
-            );
-
-            color:#fff;
-        }
-
-        .btn-danger:hover{
-            background:var(--danger-dark);
-        }
-
-        /* ===================================
-           TABS
-        =================================== */
-
-        .tabs{
-
-            display:flex;
-            gap:14px;
-
-            margin-top:24px;
-        }
-
-        .tab-btn{
-
-            flex:1;
-
-            background:#f8fafc;
-
-            color:#475569;
-
-            border:1px solid transparent;
-
-            min-height:58px;
-
-            border-radius:20px;
-
-            font-size:14px;
-            font-weight:900;
-
-            transition:0.2s;
-        }
-
-        .tab-btn:hover{
-
-            background:#eef2ff;
-        }
-
-        .tab-btn.active{
-
-            background:linear-gradient(
-                135deg,
-                var(--primary),
-                #3b82f6
-            );
-
-            color:#fff;
-
-            box-shadow:
-                0 14px 28px rgba(37,99,235,0.20);
-        }
-
-        /* ===================================
-           MESSAGES
-        =================================== */
-
-        .messages{
-            margin-bottom:18px;
-        }
-
-        .message{
-
-            background:#ecfdf5;
-
-            color:#166534;
-
-            border:1px solid #bbf7d0;
-
-            padding:15px 18px;
-
-            border-radius:18px;
-
-            font-size:14px;
-            font-weight:800;
-
-            margin-bottom:10px;
-        }
-
-        /* ===================================
-           SECTION
-        =================================== */
-
-        .section{
-
-            background:rgba(255,255,255,0.90);
-
-            backdrop-filter:blur(10px);
-
-            border:1px solid rgba(255,255,255,0.8);
-
-            border-radius:32px;
-
-            overflow:hidden;
-
-            box-shadow:var(--shadow);
-        }
-
-        .section-head{
-
-            padding:24px 28px;
-
-            border-bottom:1px solid #edf2f7;
-
-            background:
-                linear-gradient(
-                    to right,
-                    rgba(37,99,235,0.03),
-                    transparent
-                );
-        }
-
-        .section-head h2{
-
-            font-size:24px;
-            margin-bottom:6px;
-        }
-
-        .section-head p{
-
-            color:var(--muted);
-            font-size:14px;
-        }
-
-        /* ===================================
-           TABLE
-        =================================== */
-
-        .table-wrap{
-
-            width:100%;
-            overflow-x:auto;
-        }
-
-        table{
-
-            width:100%;
-            min-width:1250px;
-
-            border-collapse:separate;
-            border-spacing:0;
-        }
-
-        thead{
-
-            background:#f8fafc;
-        }
-
-        th{
-
-            padding:18px 16px;
-
-            text-align:left;
-
-            font-size:12px;
-            font-weight:900;
-
-            color:#64748b;
-
-            text-transform:uppercase;
-
-            letter-spacing:0.5px;
-
-            white-space:nowrap;
-
-            border-bottom:1px solid #e2e8f0;
-        }
-
-        td{
-
-            padding:20px 16px;
-
-            border-bottom:1px solid #f1f5f9;
-
-            font-size:14px;
-
-            vertical-align:top;
-        }
-
-        tbody tr{
-
-            transition:0.2s;
-        }
-
-        tbody tr:hover{
-
-            background:#f8fbff;
-        }
-
-        /* ===================================
-           BADGE
-        =================================== */
-
-        .badge{
-
-            display:inline-flex;
-            align-items:center;
-            justify-content:center;
-
-            padding:8px 14px;
-
-            border-radius:999px;
-
-            font-size:12px;
-            font-weight:900;
-        }
-
-        .badge-warning{
-
-            background:var(--warning-bg);
-            color:var(--warning);
-        }
-
-        /* ===================================
-           ACTIONS
-        =================================== */
-
-        .actions{
-
-            display:flex;
-            gap:10px;
-            flex-wrap:wrap;
-        }
-
-        /* ===================================
-           BATCHES
-        =================================== */
-
-        .student-batches{
-
-            display:flex;
-            flex-wrap:wrap;
-            gap:8px;
-        }
-
-        .student-batches span{
-
-            background:var(--primary-light);
-
-            color:#1d4ed8;
-
-            border:1px solid #bfdbfe;
-
-            border-radius:999px;
-
-            padding:8px 13px;
-
-            font-size:12px;
-            font-weight:900;
-        }
-
-        /* ===================================
-           EMPTY
-        =================================== */
-
-        .empty{
-
-            text-align:center;
-
-            padding:50px 20px;
-
-            color:var(--muted);
-
-            font-size:15px;
-            font-weight:800;
-        }
-
-        /* ===================================
-           TAB PANEL
-        =================================== */
-
-        .tab-panel{
-            display:none;
-        }
-
-        .tab-panel.active{
-            display:block;
-        }
-
-        /* ===================================
-           MOBILE
-        =================================== */
-
-        @media(max-width:900px){
-
-            body{
-                padding:14px;
-            }
-
-            .topbar{
-
-                padding:18px;
-                border-radius:24px;
-            }
-
-            .topbar-head{
-
-                flex-direction:column;
-                align-items:flex-start;
-            }
-
-            .topbar-head h1{
-
-                font-size:28px;
-            }
-
-            .search-form{
-
-                flex-direction:column;
-            }
-
-            .search-box{
-                width:100%;
-            }
-
-            .btn,
-            button{
-                width:100%;
-            }
-
-            .tabs{
-
-                flex-direction:column;
-            }
-
-            .tab-btn{
-                width:100%;
-            }
-
-            .section{
-
-                border-radius:24px;
-            }
-
-            table{
-                min-width:1150px;
-            }
-
-        }
-
-    </style>
-</head>
-
-<body>
-
-<div class="page">
-
+{% block title %}Add Teacher {% endblock %}
+{% block maincontent %}
     <!-- TOPBAR -->
-
     <section class="topbar">
 
         <div class="topbar-head">
 
             <div class="left-head">
 
-                <a href="javascript:history.back()" class="back-link">
-
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                         width="22"
-                         height="22"
-                         viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="2"
-                         stroke-linecap="round"
-                         stroke-linejoin="round">
-
-                        <path d="m15 18-6-6 6-6"/>
-
-                    </svg>
-
-                </a>
-
                 <h1>Student Management</h1>
 
             </div>
 
         </div>
-
+        <br>
         <!-- SEARCH -->
 
         <form method="GET" class="search-form">
 
             <div class="search-box">
 
-                <svg xmlns="http://www.w3.org/2000/svg"
-                     width="18"
-                     height="18"
-                     viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="2"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <path d="m21 21-4.3-4.3"></path>
-
-                </svg>
-
                 <input
-                    type="text"
+                    type="search"
                     name="search"
                     value="{{ search }}"
-                    placeholder="Search students, email, roll number, batches..."
+                    placeholder="Search students, email, roll number"
                 >
 
             </div>
 
-            <button type="submit">
+            <button type="submit" class="btnwithicon btnsearch">
                 Search
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search-icon lucide-search"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
             </button>
-
-            <a href="{% url 'admin_student_approvals' %}" class="btn btn-soft">
-                Reset
-            </a>
 
         </form>
-
-        <!-- TABS -->
-
-        <div class="tabs">
-
-            <button
-                type="button"
-                class="tab-btn active"
-                onclick="openTab('pending-tab', this)"
-            >
-                Pending Requests
-            </button>
-
-            <button
-                type="button"
-                class="tab-btn"
-                onclick="openTab('students-tab', this)"
-            >
-                All Students
-            </button>
-
-        </div>
 
     </section>
 
@@ -747,6 +60,7 @@
 
     <!-- PENDING -->
 
+    {% if pending_students.count > 0 %}
     <section id="pending-tab" class="tab-panel active">
 
         <div class="section">
@@ -754,10 +68,6 @@
             <div class="section-head">
 
                 <h2>Pending Student Requests</h2>
-
-                <p>
-                    Approve or reject registration requests.
-                </p>
 
             </div>
 
@@ -770,10 +80,8 @@
                     <tr>
 
                         <th>Student</th>
-                        <th>Email</th>
                         <th>Batch</th>
-                        <th>Course Type</th>
-                        <th>Course</th>
+                        <th>Email</th>
                         <th>Teacher</th>
                         <th>Requested At</th>
                         <th>Status</th>
@@ -795,54 +103,22 @@
                                 </strong>
                             </td>
 
-                            <td>
-                                {{ approval.student.user.email }}
-                            </td>
-
+                            
                             <td>
                                 {{ approval.batch.name }}
                             </td>
 
+                            <td class="no-spread">
+                                {{ approval.student.user.email }}
+                            </td>
+
+
                             <td>
-
-                                {% if approval.batch.course %}
-                                    {{ approval.batch.course.course_type.name }}
-                                {% else %}
-                                    No Course Type
-                                {% endif %}
-
+                                {{ approval.batch.assigned_teacher.user.full_name }}
                             </td>
 
                             <td>
-
-                                {% if approval.batch.course %}
-                                    {{ approval.batch.course.name }}
-                                {% else %}
-                                    No Course
-                                {% endif %}
-
-                            </td>
-
-                            <td>
-
-                                {% if approval.batch.assigned_teacher %}
-                                    {{ approval.batch.assigned_teacher.user.full_name }}
-                                {% else %}
-                                    Not Assigned
-                                {% endif %}
-
-                            </td>
-
-                            <td>
-                                {{ approval.created_at|date:"d-m-Y h:i A" }}
-                            </td>
-
-                            <td>
-
-                                <span class="badge badge-warning">
-                                    Pending
-                                </span>
-
+                                {{ approval.created_at|date:"d-m-Y @ h:i A" }}
                             </td>
 
                             <td>
@@ -905,6 +181,7 @@
         </div>
 
     </section>
+    {% endif %}
 
     <!-- ALL STUDENTS -->
 
@@ -916,10 +193,6 @@
 
                 <h2>All Students</h2>
 
-                <p>
-                    View all students and enrolled batches.
-                </p>
-
             </div>
 
             <div class="table-wrap">
@@ -930,11 +203,11 @@
 
                     <tr>
 
+                        <th>Sl.no.</th>
                         <th>Student Name</th>
-                        <th>Email</th>
                         <th>Roll Number</th>
+                        <th>Email</th>
                         <th>Phone</th>
-                        <th>Enrolled Batches / Courses</th>
                         <th>Action</th>
 
                     </tr>
@@ -943,63 +216,69 @@
 
                     <tbody>
 
-                    {% for student in all_students %}
+                    {% for student in all_students reversed %}
 
                         <tr>
-
+                            <td class="sm-hidden">{{forloop.counter}}</td>
                             <td>
-                                <strong>
-                                    {{ student.user.full_name }}
-                                </strong>
+                                <p class="table-label">Name:</p>
+                                {{ student.user.full_name }}
+                            </td>
+
+                            <td class="no-spread">
+                                <p class="table-label">Roll no.:</p>
+                                {{ student.id }}
                             </td>
 
                             <td>
-                                {{ student.user.email }}
+                                <p class="table-label">Email:</p>
+                                <p class="truncate">{{ student.user.email }}</p>
                             </td>
 
-                            <td>
-                                {{ student.roll_number }}
-                            </td>
-
-                            <td>
+                            <td class="no-spread">
+                                <p class="table-label">Phone:</p>
                                 {{ student.phone_number }}
                             </td>
 
-                            <td>
+                            <td class="btn-together fill-space">
 
-                                <div class="student-batches">
-
-                                    {% for batch_student in student_batch_map|get_item:student.id %}
-
-                                        <span>
-
-                                            {{ batch_student.batch.name }}
-
-                                            {% if batch_student.batch.course %}
-                                                — {{ batch_student.batch.course.name }}
-                                            {% endif %}
-
-                                        </span>
-
-                                    {% empty %}
-
-                                        <span>
-                                            No Batch Linked
-                                        </span>
-
-                                    {% endfor %}
-
-                                </div>
-
-                            </td>
-
-                            <td>
-
+                                {% if user.role == "admin" %}
                                 <a
                                     href="{% url 'edit_student_profile_admin' student.id %}?next={{ request.get_full_path|urlencode }}"
-                                    class="btn btn-soft"
+                                    class="btn btn-edit-soft btnwithicon btn-fit-content" title="Edit Profile"
+
                                 >
-                                    Edit Student
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-pen-icon lucide-square-pen"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>
+                                </a>
+                                {% endif %}
+
+                                <a
+                                    href="https://wa.me/+91{{ student.phone_number }}"
+                                    target="_blank"
+                                    class="btn btn-success-soft btnwithicon btn-fit-content" title="Open Whatsapp"
+
+                                >
+                                    <svg fill="currentColor" width="16px" height="16px" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg"><path d="M11.42 9.49c-.19-.09-1.1-.54-1.27-.61s-.29-.09-.42.1-.48.6-.59.73-.21.14-.4 0a5.13 5.13 0 0 1-1.49-.92 5.25 5.25 0 0 1-1-1.29c-.11-.18 0-.28.08-.38s.18-.21.28-.32a1.39 1.39 0 0 0 .18-.31.38.38 0 0 0 0-.33c0-.09-.42-1-.58-1.37s-.3-.32-.41-.32h-.4a.72.72 0 0 0-.5.23 2.1 2.1 0 0 0-.65 1.55A3.59 3.59 0 0 0 5 8.2 8.32 8.32 0 0 0 8.19 11c.44.19.78.3 1.05.39a2.53 2.53 0 0 0 1.17.07 1.93 1.93 0 0 0 1.26-.88 1.67 1.67 0 0 0 .11-.88c-.05-.07-.17-.12-.36-.21z"/><path d="M13.29 2.68A7.36 7.36 0 0 0 8 .5a7.44 7.44 0 0 0-6.41 11.15l-1 3.85 3.94-1a7.4 7.4 0 0 0 3.55.9H8a7.44 7.44 0 0 0 5.29-12.72zM8 14.12a6.12 6.12 0 0 1-3.15-.87l-.22-.13-2.34.61.62-2.28-.14-.23a6.18 6.18 0 0 1 9.6-7.65 6.12 6.12 0 0 1 1.81 4.37A6.19 6.19 0 0 1 8 14.12z"/></svg>
+                                </a>
+
+                                <span class="onlyonmobile">
+                                <a
+                                    href="tel:+91{{ student.phone_number }}"
+                                    target="_blank"
+                                    class="btn btn-soft btnwithicon btn-fit-content" title="Call"
+
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone-icon lucide-phone"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
+                                </a>
+                                </span>
+
+                                <a
+                                    href="tel:+91{{ student.phone_number }}"
+                                    target="_blank"
+                                    class="btn btn-danger-soft btnwithicon btn-fit-content" title="Send mail"
+
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail-icon lucide-mail"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
                                 </a>
 
                             </td>
@@ -1028,8 +307,6 @@
 
     </section>
 
-</div>
-
 <script>
 
     function openTab(tabId, button){
@@ -1051,5 +328,4 @@
 
 </script>
 
-</body>
-</html>
+{% endblock %}

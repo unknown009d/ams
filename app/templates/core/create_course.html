@@ -1,0 +1,31 @@
+{% extends "core/dashboard/common.html" %}
+{% block title %}Create Course {% endblock %}
+{% block maincontent %}
+<section id="create-course" class="card">
+    <h2>Create Course</h2>
+
+    <form method="post" action="{% url 'create_course' %}" class="course_form">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="create_course">
+        <div class="input-form">
+
+            <div class="field">
+                {{ course_form.course_type.label_tag }}
+                {{ course_form.course_type }}
+                {{ course_form.course_type.errors }}
+            </div>
+
+            <div class="field">
+                {{ course_form.name.label_tag }}
+                {{ course_form.name }}
+                {{ course_form.name.errors }}
+            </div>
+
+        </div>
+        <button type="submit" class="btnwithicon">
+            Create
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus-icon lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </button>
+    </form>
+</section>
+{% endblock %}
