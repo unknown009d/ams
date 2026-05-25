@@ -1346,9 +1346,10 @@ def batch_attendance_report(request, batch_id):
             student=student
         )
 
-        total_classes = attendance_qs.count()
+        total_classes = total_sessions
         present_count = attendance_qs.filter(status="present").count()
-        absent_count = attendance_qs.filter(status="absent").count()
+        """ absent_count = attendance_qs.filter(status="absent").count() """
+        absent_count = total_classes - present_count
 
         percentage = round((present_count / total_classes) * 100, 2) if total_classes else 0
 
