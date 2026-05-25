@@ -2025,7 +2025,7 @@ def batch_attendance_report_detailed(request, batch_id):
             elif status == "absent":
                 cells.append({"status": "A", "css": "absent"})
             else:
-                cells.append({"status": "", "css": "empty"})
+                cells.append({"status": "A", "css": "absent"})
 
         percentage = round((present_count / total_sessions) * 100, 2) if total_sessions else 0
         matrix_rows.append({
