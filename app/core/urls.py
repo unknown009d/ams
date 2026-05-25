@@ -241,6 +241,17 @@ urlpatterns = [
 
     path("preview/otp-email/", views.preview_otp_email, name="preview_otp_email"),
 
+    path(
+        "teacher/pending-students/",
+        views.pending_students_partial,
+        name="pending_students_partial"
+    ),
+
+    path(
+        "student-approvals/live/",
+        views.live_student_approvals,
+        name="live_student_approvals"
+    ),
 
 ]
 

@@ -1,0 +1,105 @@
+{% extends "core/dashboard/common.html" %}
+
+{% block maincontent %}
+{% if has_active_links %}
+<section class="section warning-section">
+    <h1>Realtime Student Registrations</h1>
+
+    <p class="mt-1">
+        Students are updated automatically every 5 seconds.
+        You can close this page when not actively monitoring approvals.
+    </p>
+</section>
+{% endif %}
+
+<section class="section">
+    <div class="section-title-row">
+        <h2>Pending Student Registrations</h2>
+    </div>
+    <div class="table-wrap">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Batch</th>
+                    <th>Email</th>
+                    <th>Registered At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody id="pending-students-body">
+                {% include "core/partials/pending_students_rows.html" %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% if has_active_links %}
+<script>
+const hasActiveLinks =
+    "{{ has_active_links }}" === "True";
+
+let lastPendingCount =
+    {{ pending_students.count }};
+
+async function refreshPendingStudents() {
+
+    try {
+
+        const response = await fetch(
+            "{% url 'pending_students_partial' %}"
+        );
+
+        const data = await response.json();
+
+        if (!data.success) {
+            return;
+        }
+
+        if (data.count !== lastPendingCount) {
+
+            document.getElementById(
+                "pending-students-body"
+            ).innerHTML = data.html;
+
+            lastPendingCount = data.count;
+
+            updatePageTitle(data.count);
+
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+    }
+
+}
+
+function updatePageTitle(count) {
+
+    document.title =
+        `(${count}) Live Registrations`;
+
+}
+
+if (hasActiveLinks) {
+
+    refreshPendingStudents();
+
+    setInterval(
+        refreshPendingStudents,
+        5000
+    );
+
+}
+</script>
+{% endif %}
+
+{% endblock %}

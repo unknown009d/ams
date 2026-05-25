@@ -50,13 +50,17 @@ from django.core.mail import EmailMultiAlternatives
 from django.utils.html import strip_tags
 from django.conf import settings
 
+from django.core.paginator import Paginator
+from django.http import JsonResponse
+
+
 def preview_otp_email(request):
     if not settings.DEBUG:
         from django.http import Http404
         raise Http404()
 
     context = {
-        "otp": "482917",
+        "otp": "000000",
         "email": "student@example.com",
         "valid_minutes": 0,
         "site_name": "AMS - NIELIT Agartala",
@@ -536,6 +540,7 @@ def admin_approved_batches(request):
     )
 def unauthorized(request):
     return render(request, "core/unauthorized.html", status=403)
+
 @login_required
 def admin_student_approvals(request):
 
@@ -684,6 +689,36 @@ def admin_student_approvals(request):
             row.student_id,
             []
         ).append(row)
+
+    all_students = all_students.order_by("-id")
+    
+    # =========================
+    # PAGINATION
+    # =========================
+    page = request.GET.get("page", 1)
+
+    paginator = Paginator(all_students, 20)
+
+    all_students = paginator.get_page(page)
+
+    # =========================
+    # AJAX REQUEST
+    # =========================
+    if request.headers.get("x-requested-with") == "XMLHttpRequest":
+
+        html = render_to_string(
+            "core/partials/student_rows.html",
+            {
+                "all_students": all_students,
+                "student_batch_map": student_batch_map,
+                "request": request
+            }
+        )
+
+        return JsonResponse({
+            "html": html,
+            "has_next": all_students.has_next()
+        })
 
     return render(
         request,
@@ -856,6 +891,7 @@ def reject_batch(request, batch_id):
 
 @login_required
 def approve_student_registration(request, batch_student_id):
+    is_live = request.GET.get("live") == "1"
     if request.user.role not in ["admin", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
@@ -892,11 +928,14 @@ def approve_student_registration(request, batch_student_id):
     mark_previous_sessions_absent(batch_student)
 
     messages.success(request, "Student registration approved successfully.")
-
-    return redirect(request.META.get("HTTP_REFERER", "teacher_dashboard"))
+    if is_live:
+        return redirect("live_student_approvals")
+    else:
+        return redirect(request.META.get("HTTP_REFERER", "teacher_dashboard"))
 
 @login_required
 def reject_student_registration(request, batch_student_id):
+    is_live = request.GET.get("live") == "1"
     if request.user.role not in ["admin", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
@@ -926,7 +965,10 @@ def reject_student_registration(request, batch_student_id):
     batch_student.delete()
 
     messages.success(request, "Student registration rejected successfully.")
-    return redirect("teacher_dashboard")
+    if is_live:
+        return redirect("live_student_approvals")
+    else:
+        return redirect("teacher_dashboard")
     
 @login_required
 def teacher_dashboard(request):
@@ -967,6 +1009,13 @@ def teacher_dashboard(request):
     approved_batches_count = approved_batches_qs.count()
 
     batches = list(approved_batches_qs[:5])
+
+    has_active_links = any(
+        batch.registration_links.filter(
+            is_active=True
+        ).exists()
+        for batch in batches
+    )
 
     attach_batch_link_and_qr(
         request,
@@ -1020,7 +1069,96 @@ def teacher_dashboard(request):
 
         "has_student_profile": has_student_profile,
 
+        "has_active_links": has_active_links,
+
     })
+
+@login_required
+def pending_students_partial(request):
+
+    if request.user.role != "teacher":
+        return JsonResponse(
+            {"success": False},
+            status=403
+        )
+
+    teacher = get_object_or_404(
+        TeacherProfile,
+        user=request.user
+    )
+
+    pending_students = BatchStudent.objects.filter(
+        batch__assigned_teacher=teacher,
+        batch__is_approved=True,
+        is_approved=False
+    ).select_related(
+        "student",
+        "student__user",
+        "batch"
+    ).order_by(
+        "-created_at"
+    )
+
+    html = render_to_string(
+        "core/partials/pending_students_rows.html",
+        {
+            "pending_students": pending_students
+        },
+        request=request
+    )
+
+    return JsonResponse({
+
+        "success": True,
+
+        "count": pending_students.count(),
+
+        "html": html,
+
+    })
+
+@login_required
+def live_student_approvals(request):
+
+    if request.user.role != "teacher":
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
+
+    teacher = get_object_or_404(
+        TeacherProfile,
+        user=request.user
+    )
+
+    has_active_links = BatchRegistrationLink.objects.filter(
+        batch__assigned_teacher=teacher,
+        batch__is_approved=True,
+        batch__ended_at__isnull=True,
+        is_active=True
+    ).exists()
+
+    pending_students = BatchStudent.objects.filter(
+        batch__assigned_teacher=teacher,
+        batch__is_approved=True,
+        is_approved=False
+    ).select_related(
+        "student",
+        "student__user",
+        "batch"
+    ).order_by(
+        "-created_at"
+    )
+
+    return render(
+        request,
+        "core/live_student_approvals.html",
+        {
+            "pending_students": pending_students,
+            "has_active_links": has_active_links,
+        }
+    )
 
 @login_required
 def teacher_approved_batches(request):

@@ -702,7 +702,7 @@
             </div>
 
             <div class="note-box">
-                Aadhaar number, APAAR ID, address, institute details, and other details can be updated later from the student profile later.
+                Suggestions are provided to make filling the form easier. If yours is missing/incorrect, feel free to type it manually.
             </div>
 
             <!-- ADDRESS DETAILS -->
@@ -737,48 +737,6 @@
                     required
                 >
                 <datalist id="tripura-pincodes">
-                    <option value="799001">
-                    <option value="799002">
-                    <option value="799003">
-                    <option value="799004">
-                    <option value="799005">
-                    <option value="799006">
-                    <option value="799007">
-                    <option value="799008">
-                    <option value="799009">
-                    <option value="799010">
-                    <option value="799013">
-                    <option value="799014">
-                    <option value="799035">
-                    <option value="799045">
-                    <option value="799101">
-                    <option value="799102">
-                    <option value="799103">
-                    <option value="799104">
-                    <option value="799105">
-                    <option value="799115">
-                    <option value="799131">
-                    <option value="799141">
-                    <option value="799142">
-                    <option value="799143">
-                    <option value="799144">
-                    <option value="799145">
-                    <option value="799150">
-                    <option value="799153">
-                    <option value="799155">
-                    <option value="799201">
-                    <option value="799202">
-                    <option value="799203">
-                    <option value="799205">
-                    <option value="799207">
-                    <option value="799210">
-                    <option value="799211">
-                    <option value="799212">
-                    <option value="799273">
-                    <option value="799275">
-                    <option value="799284">
-                    <option value="799285">
-                    <option value="799289">
                 </datalist>
             </div>
 
@@ -1319,8 +1277,13 @@
 
     };
 
+    Object.keys(tripuraPostalData).forEach(pin => {
+        pinoption = document.createElement("option");
+        pinoption.value = pin;
+        document.getElementById("tripura-pincodes").appendChild(pinoption);
+    })
     const pincodeInput = document.getElementById("pincode");
-
+    
     pincodeInput.addEventListener("input", () => {
 
         const pin = pincodeInput.value;

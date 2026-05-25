@@ -8,7 +8,7 @@
                     <p>Welcome, {{ request.user.full_name }}</p>
                 </div>
 
-                <a href="#student-approvals" class="notification-link nf-disable">
+                <a href="{% url 'live_student_approvals' %}" class="notification-link nf-disable">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bell-icon lucide-bell"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg>
                     {% if pending_students|length > 0 %}
                         <span class="notification-count">{{ pending_students|length }}</span>
@@ -71,83 +71,6 @@
                     {% empty %}
                         <tr>
                             <td colspan="5" class="empty">No pending batch request.</td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </section>
-        {% endif %}
-
-        {% if pending_students.count > 0 %}
-        <section id="student-approvals" class="section">
-            <div class="section-title-row">
-                <h2>Pending Student Registrations</h2>
-            </div>
-
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Student Name</th>
-                        <th>Batch</th>
-                        <th>Email</th>
-                        <th>Registered At</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-
-                    <tbody>
-                    {% for approval in pending_students %}
-                        <tr>
-                            <td>
-                                <p class="table-label">Name:</p>
-                                <p class="truncate">{{ approval.student.user.full_name }}</p>
-                            </td>
-                            <td>
-                                <p class="table-label">Batch:</p>
-                                <p class="truncate">{{ approval.batch.name }}</p>
-                            </td>
-                            <td>
-                                <p class="table-label">Email:</p>
-                                <p class="truncate">{{ approval.student.user.email }}</p>
-                            </td>
-
-                            <td class="fill-space">
-                                <p class="table-label">Registered at:</p>
-                                <p class="truncate">{{ approval.created_at|date:"d-m-Y @ h:i A" }}</p>
-                            </td>
-                            <td class="mt-approve-student">
-                                <div class="action-menu-wrapper">
-                                    <form
-                                        method="post"
-                                        action="{% url 'approve_student_registration' approval.id %}"
-                                        class="inline-form"
-                                    >
-                                        {% csrf_token %}
-
-                                        <button type="submit" class="btn-approve" title="Approve">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-icon lucide-check"><path d="M20 6 9 17l-5-5"/></svg>
-                                        </button>
-                                    </form>
-
-                                    <form
-                                        method="post"
-                                        action="{% url 'reject_student_registration' approval.id %}"
-                                        class="inline-form"
-                                    >
-                                        {% csrf_token %}
-
-                                        <button type="submit" class="btn-reject" title="Reject">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr>
-                            <td colspan="8" class="empty">No pending student registrations.</td>
                         </tr>
                     {% endfor %}
                     </tbody>
@@ -332,4 +255,5 @@
                 </table>
             </div>
         </section>
+
 {% endblock %}
