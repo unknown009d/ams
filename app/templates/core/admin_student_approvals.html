@@ -98,27 +98,27 @@
                         <tr>
 
                             <td>
-                                <strong>
+                                <strong class="truncate">
                                     {{ approval.student.user.full_name }}
                                 </strong>
                             </td>
 
                             
                             <td>
-                                {{ approval.batch.name }}
+                                <p class="truncate">{{ approval.batch.name }}</p>
                             </td>
 
                             <td class="no-spread">
-                                {{ approval.student.user.email }}
+                                <p class="truncate">{{ approval.student.user.email }}</p>
                             </td>
 
 
                             <td>
-                                {{ approval.batch.assigned_teacher.user.full_name }}
+                                <p class="truncate">{{ approval.batch.assigned_teacher.user.full_name }}</p>
                             </td>
 
                             <td>
-                                {{ approval.created_at|date:"d-m-Y @ h:i A" }}
+                                <p class="truncate">{{ approval.created_at|date:"d-m-Y @ h:i A" }}</p>
                             </td>
 
                             <td>
@@ -222,12 +222,12 @@
                             <td class="sm-hidden">{{forloop.counter}}</td>
                             <td>
                                 <p class="table-label">Name:</p>
-                                {{ student.user.full_name }}
+                                <p class="truncate">{{ student.user.full_name }}</p>
                             </td>
 
                             <td class="no-spread">
                                 <p class="table-label">Roll no.:</p>
-                                {{ student.id }}
+                                <p class="truncate">{{ student.id }}</p>
                             </td>
 
                             <td>
@@ -237,12 +237,12 @@
 
                             <td class="no-spread">
                                 <p class="table-label">Phone:</p>
-                                {{ student.phone_number }}
+                                <p class="truncate">{{ student.phone_number }}</p>
                             </td>
 
                             <td class="btn-together fill-space">
 
-                                {% if user.role == "admin" %}
+                                {% if user.role == "admin" or user.role == "teacher" %}
                                 <a
                                     href="{% url 'edit_student_profile_admin' student.id %}?next={{ request.get_full_path|urlencode }}"
                                     class="btn btn-edit-soft btnwithicon btn-fit-content" title="Edit Profile"

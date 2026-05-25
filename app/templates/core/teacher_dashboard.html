@@ -41,29 +41,29 @@
                         <tr>
                             <td>
                                 <p class="table-label">Course:</p>
-                                {{ batch.course.course_type.name }} ({{ batch.course.name }})
+                                <p class="truncate">{{ batch.course.course_type.name }} ({{ batch.course.name }})</p>
                             </td>
 
                             <td>
                                 <p class="table-label">Batch:</p>
-                                {{ batch.name }}
+                                <p class="truncate">{{ batch.name }}</p>
                             </td>
 
                             <td>
                                 <p class="table-label">Created at:</p>
-                                {{ batch.created_at|date:"d-m-Y @ h:i A" }}
+                                <p class="truncate">{{ batch.created_at|date:"d-m-Y @ h:i A" }}</p>
                             </td>
 
                             <td class="no-spread">
                                 <p class="table-label">Date:</p>
-                                {{ batch.start_date|date:"d M"|default:"N/A" }} -
-                                {{ batch.end_date|date:"d M"|default:"N/A" }}
+                                <p class="truncate">{{ batch.start_date|date:"d M"|default:"N/A" }} -
+                                {{ batch.end_date|date:"d M"|default:"N/A" }}</p>
                             </td>
 
                             <td class="no-spread">
                                 <p class="table-label">Timing:</p>
-                                {{ batch.start_time|date:"h:iA"|default:"N/A" }} -
-                                {{ batch.end_time|date:"h:iA"|default:"N/A" }}
+                                <p class="truncate">{{ batch.start_time|date:"h:iA"|default:"N/A" }} -
+                                {{ batch.end_time|date:"h:iA"|default:"N/A" }}</p>
                             </td>
 
                             <td><span class="badge badge-pending status-warning" title="Ask admin to approve this batch">Pending</span></td>
@@ -102,20 +102,20 @@
                         <tr>
                             <td>
                                 <p class="table-label">Name:</p>
-                                {{ approval.student.user.full_name }}
+                                <p class="truncate">{{ approval.student.user.full_name }}</p>
                             </td>
                             <td>
                                 <p class="table-label">Batch:</p>
-                                {{ approval.batch.name }}
+                                <p class="truncate">{{ approval.batch.name }}</p>
                             </td>
                             <td>
                                 <p class="table-label">Email:</p>
-                                {{ approval.student.user.email }}
+                                <p class="truncate">{{ approval.student.user.email }}</p>
                             </td>
 
                             <td class="fill-space">
                                 <p class="table-label">Registered at:</p>
-                                {{ approval.created_at|date:"d-m-Y @ h:i A" }}
+                                <p class="truncate">{{ approval.created_at|date:"d-m-Y @ h:i A" }}</p>
                             </td>
                             <td class="mt-approve-student">
                                 <div class="action-menu-wrapper">
@@ -185,33 +185,33 @@
                         <tr>
                             <td>
                                 <p class="table-label">Course:</p>
-                                {{ batch.course.name }} ({{ batch.course.course_type.name }})
+                                <p class="truncate">{{ batch.course.name }} ({{ batch.course.course_type.name }})</p>
                             </td>
 
 
                             <td>
                                 <p class="table-label">Batch:</p>
-                                {{ batch.name }}
+                                <p class="truncate">{{ batch.name }}</p>
                             </td>
 
                             <td class="no-spread">
                                 <p class="table-label">Timing:</p>
-                                <p>{{ batch.start_time|date:"h:i A" }} - {{ batch.end_time|date:"h:i A" }}</p>
+                                <p class="truncate">{{ batch.start_time|date:"h:i A" }} - {{ batch.end_time|date:"h:i A" }}</p>
                             </td>
 
                             <td>
                                 <p class="table-label">Students:</p>
-                                {{ batch.student_count }}
+                                <p class="truncate">{{ batch.student_count }}</p>
                             </td>
 
                             <td>
                                 <p class="table-label">Start Date:</p>
-                                <p>{{ batch.start_date|date:"d-m-y" }}</p>
+                                <p class="truncate">{{ batch.start_date|date:"d-m-y" }}</p>
                             </td>
 
                             <td>
                                 <p class="table-label">End Date:</p>
-                                <p>{{ batch.end_date|date:"d-m-y" }}</p>
+                                <p class="truncate">{{ batch.end_date|date:"d-m-y" }}</p>
                             </td>
 
                             <td>
