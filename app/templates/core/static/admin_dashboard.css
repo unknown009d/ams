@@ -1168,6 +1168,11 @@ th {
     text-overflow: ellipsis;
     @media only screen and (max-width: 560px) {
         width: 120px;
+        &:hover{
+            position: absolute;
+            width: fit-content;
+            background-color: white;
+        }
     }
 }
 .onlyonmobile{
