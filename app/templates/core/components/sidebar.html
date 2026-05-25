@@ -38,6 +38,10 @@
                     <span class="nav-badge">{{ pending_batches|length }}</span>
                 {% endif %}
             </a>
+            <a href="{% url 'live_student_approvals' %}">
+                <span>Pending Students</span>
+            </a>
+            
         {% endif %}
 
         <a href="{% url 'admin_student_approvals' %}">
