@@ -351,6 +351,13 @@
             border:1px solid var(--border);
             background:#f8fafc;
         }
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
     </style>
 </head>
 
@@ -916,7 +923,7 @@
         <br>
 
         <div class="form-group full">
-            <label for="photo-input">Student Photo</label>
+            <label for="photo-input">Student Photo <span class="required">*</span></label>
 
             <div class="photo-upload">
                 <img
@@ -936,7 +943,7 @@
                             accept="image/*"
                             capture="user"
                             required
-                            hidden
+                            class="visually-hidden"
                         >
                         <span id="photo-filename" class="photo-filename">No file selected</span>
                         <p id="photo-error" class="photo-error"></p>
@@ -1400,13 +1407,7 @@
             }
 
         } catch (err) {
-
             console.error(err);
-
-            aadharError.classList.remove("hidden");
-
-            aadharError.textContent =
-                "Could not verify Aadhaar right now.";
         }
     }
 

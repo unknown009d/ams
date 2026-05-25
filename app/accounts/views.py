@@ -9,6 +9,9 @@ from django.utils import timezone
 
 from .models import User
 
+from core.utils.email import send_html_email
+
+
 
 AUTH_BACKEND = "django.contrib.auth.backends.ModelBackend"
 
@@ -230,14 +233,13 @@ def signin_view(request):
             request.session["login_otp_attempts"] = 0
             request.session["login_otp_send_count"] = otp_send_count + 1
 
-            send_mail(
+            send_html_email(
                 subject="Your Login OTP",
-                message=f"Your login OTP is: {otp}. It will expire in 2 minutes.",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[email],
-                fail_silently=False,
+                template="emails/otp_login.html",
+                context={"otp": otp, "valid_minutes": 2},
+                recipient=email,
             )
-
+            
             return render(request, "batches/student_email_otp.html", {
                 "page_mode": "signin",
                 "login_method": "otp",

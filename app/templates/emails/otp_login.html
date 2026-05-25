@@ -1,0 +1,18 @@
+{% extends "emails/base_email.html" %}
+
+{% block content %}
+  <h2 style="margin:0 0 12px; color:#111827; font-size: 22px; font-weight: 600;">
+    Your login code
+  </h2>
+  <p style="margin:0 0 24px; color:#4b5563; font-size: 15px; line-height: 1.6;">
+    Hi there,<br>
+    Use the One-Time Password (OTP) below to sign in to your account.
+    This code expires in <strong>{{ valid_minutes }} minutes</strong>.
+  </p>
+
+  {% include "emails/_otp_box.html" %}
+
+  <p style="margin:24px 0 0; color:#6b7280; font-size: 13px; line-height: 1.6;">
+    If you didn't try to log in, you can safely ignore this email. Your account is still secure.
+  </p>
+{% endblock %}

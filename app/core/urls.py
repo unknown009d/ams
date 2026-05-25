@@ -239,6 +239,9 @@ urlpatterns = [
         name="edit_attendance_session"
     ),
 
+    path("preview/otp-email/", views.preview_otp_email, name="preview_otp_email"),
+
+
 ]
 
 if settings.DEBUG:

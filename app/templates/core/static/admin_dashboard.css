@@ -1230,3 +1230,11 @@ th {
         grid-column: 1 / -1;
     }
 }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}

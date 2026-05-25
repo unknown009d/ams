@@ -41,6 +41,8 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from django.http import JsonResponse
 
+from core.utils.email import send_html_email
+
 
 User = get_user_model()
 
@@ -195,14 +197,21 @@ def student_email_otp_entry(request, token):
             request.session["student_reg_token"] = str(token)
             request.session["student_reg_verified"] = False
 
-            send_mail(
-                subject="Your OTP for Student Registration",
-                message=f"Your OTP is: {otp}",
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[email],
-                fail_silently=False,
-            )
+            # send_mail(
+            #     subject="Your OTP for Student Registration",
+            #     message=f"Your OTP is: {otp}",
+            #     from_email=settings.DEFAULT_FROM_EMAIL,
+            #     recipient_list=[email],
+            #     fail_silently=False,
+            # )
 
+            send_html_email(
+                subject="Your OTP for Student Registration",
+                template="emails/otp_registration.html",
+                context={"otp": otp, "valid_minutes": 2},
+                recipient=email,
+            )
+            
             return render(request, "batches/student_email_otp.html", {
                 "batch": reg_link.batch,
                 "show_otp": True,
@@ -2339,17 +2348,15 @@ def manual_register_student_form(request, batch_id):
             )
 
         if created_user:
-            send_mail(
+            send_html_email(
                 subject="Student Account Created",
-                message=(
-                    f"Dear {data['full_name']},\n\n"
-                    f"Your student account has been created.\n\n"
-                    f"Email: {email}\n"
-                    f"Temporary Password: {random_password}\n\n"
-                    f"Please login and change your password after first login."
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[email],
+                template="emails/account_created.html",
+                context={
+                    "full_name": data["full_name"],
+                    "email": email,
+                    "temporary_password": random_password,
+                },
+                recipient=email,
                 fail_silently=True,
             )
 

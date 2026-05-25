@@ -1,0 +1,24 @@
+{% extends "emails/base_email.html" %}
+
+{% block content %}
+  <h2 style="margin:0 0 12px; color:#111827; font-size: 22px; font-weight: 600;">
+    Welcome, {{ full_name }}
+  </h2>
+  <p style="margin:0 0 24px; color:#4b5563; font-size: 15px; line-height: 1.6;">
+    Your student account has been created successfully. You can sign in using the credentials below.
+  </p>
+
+  <!-- Credentials box -->
+  <div style="background-color: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 10px; padding: 20px 24px; margin: 24px 0;">
+    <p style="margin:0 0 10px; color:#374151; font-size: 14px;">
+      <strong>Email:</strong> <span>{{ email }}</span>
+    </p>
+    <p style="margin:0; color:#374151; font-size: 14px;">
+      <strong>Temporary Password:</strong> <span>{{ temporary_password }}</span>
+    </p>
+  </div>
+
+  <p style="margin:24px 0 0; color:#b91c1c; font-size: 13px; line-height: 1.6;">
+    <strong>Important:</strong> Change your password immediately after your first sign-in.
+  </p>
+{% endblock %}

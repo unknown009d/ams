@@ -46,6 +46,24 @@ from students.utils import process_uploaded_photo
 from django.core.exceptions import ValidationError
 from .forms import AttendanceSessionEditForm
 
+from django.core.mail import EmailMultiAlternatives
+from django.utils.html import strip_tags
+from django.conf import settings
+
+def preview_otp_email(request):
+    if not settings.DEBUG:
+        from django.http import Http404
+        raise Http404()
+
+    context = {
+        "otp": "482917",
+        "email": "student@example.com",
+        "valid_minutes": 0,
+        "site_name": "AMS - NIELIT Agartala",
+        "site": "https://ams.nielitagt.in",
+    }
+    return render(request, "emails/otp_registration.html", context)
+
 def index(request):
     return render(request, "core/index.html", {"enable_output_css": True})
 

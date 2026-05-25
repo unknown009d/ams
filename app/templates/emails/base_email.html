@@ -1,0 +1,60 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0; padding:0; background-color:#f4f6f8; font-family: 'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f6f8; padding: 40px 0;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 560px; background-color:#ffffff; border-radius: 12px; border: 1px solid #11182725; overflow: hidden;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#1f2937; padding: 28px 32px; text-align: left;">
+              <h1 style="margin:0; color:#ffffff; font-size: 20px; font-weight: 600;">
+                {{ site_name }}
+              </h1>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding: 36px 32px 24px;">
+              {% block content %}{% endblock %}
+
+              <p style="margin:24px 0 0; color:#6b7280; font-size: 13px; line-height: 1.6; width: 100%; text-align: center;">
+                <a href="{{ site }}">{{ site }}</a>
+              </p>
+            </td>
+          </tr>
+
+          <!-- Divider -->
+          <tr>
+            <td style="padding: 0 32px;">
+              <hr style="border:none; border-top: 1px solid #e5e7eb; margin: 0;">
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 20px 32px 28px; text-align: center;">
+              <img src="https://ams.nielitagt.in/static/nielitagartala.jpg" width="120px" alt="NIELIT Logo">
+              <p style="margin:15px 0 0; color:#9ca3af; font-size: 12px; line-height: 1.6;">
+                &copy; {% now "Y" %} {{ site_name }}. All rights reserved.
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
