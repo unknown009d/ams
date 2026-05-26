@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Batch Students</title>
 
     <style>
@@ -22,9 +22,7 @@
             --shadow: 0 18px 45px rgba(15, 23, 42, 0.09);
             --radius: 22px;
             --warning: #f59e0b;
-            --warning-dark: #b45309;
             --warning-soft: #fef3c7;
-            --warning-border: #fcd34d;
             --warning-text: #92400e;
             --warning-bg: #fff7ed;
             --export-to-excel: #1D6F42;
@@ -53,6 +51,21 @@
         .page {
             max-width: 1250px;
             margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
         }
 
         .topbar {
@@ -93,7 +106,7 @@
 
         .meta-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 14px;
         }
 
@@ -118,6 +131,21 @@
             font-weight: 900;
             color: var(--text);
             line-height: 1.4;
+        }
+
+        .stats-scroll {
+            width:100%;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .stats-grid .meta-card {
+            min-width: 100px
         }
 
         .card {
@@ -147,6 +175,13 @@
             font-size: 14px;
         }
 
+        .btn-together {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
         .count-badge {
             background: var(--primary-soft);
             color: var(--primary);
@@ -168,7 +203,6 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 1050px;
         }
 
         th {
@@ -188,6 +222,7 @@
             border-bottom: 1px solid var(--border);
             font-size: 14px;
             vertical-align: middle;
+            white-space: nowrap;
         }
 
         tr:last-child td {
@@ -209,16 +244,6 @@
             color: var(--text);
         }
 
-        .student-sub {
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .email {
-            color: var(--muted);
-            word-break: break-word;
-        }
-
         .pill {
             display: inline-flex;
             background: #f9fafb;
@@ -229,18 +254,6 @@
             color: #374151;
             font-weight: 800;
             white-space: nowrap;
-        }
-
-        .pill-success {
-            background: var(--success-soft);
-            color: var(--success);
-            border-color: #bbf7d0;
-        }
-
-        .pill-warning {
-            background: var(--warning-soft);
-            color: var(--warning);
-            border-color: #fde68a;
         }
 
         .row-actions {
@@ -264,56 +277,54 @@
             justify-content: center;
             min-height: 40px;
             white-space: nowrap;
+            gap: 6px;
         }
 
         .btn:hover {
             background: var(--primary-dark);
         }
 
-        .btn-excel{
+        .btn-excel {
             background-color: var(--export-to-excel);
-            color: white;
-            transition: background-color 200ms ease-in-out;
-            &:hover{
-                background-color: var(--export-to-excel-dark);
-            }
         }
 
-        .btn-sql{
+        .btn-excel:hover {
+            background-color: var(--export-to-excel-dark);
+        }
+
+        .btn-sql {
             background-color: var(--export-to-sql);
-            color: white;
-            transition: background-color 200ms ease-in-out;
-            &:hover{
-                background-color: var(--export-to-sql-dark);
-            }
         }
 
-        .btn-soft {
-            background: white;
-            color: var(--text);
-            border: 1px solid var(--border);
+        .btn-sql:hover {
+            background-color: var(--export-to-sql-dark);
         }
 
-        .btn-soft:hover {
-            background: #f8fafc;
-        }
-
-        .btn-preview {
-            background: var(--success-soft);
-            color: var(--success);
-            border: 1px solid #bbf7d0;
-        }
-
-        .btn-preview:hover {
-            background: #dcfce7;
-        }
-
-        .btn-edit{
+        .btn-edit {
             background-color: var(--warning-bg);
             color: var(--warning-text);
-            &:hover{
-                background-color: var(--warning-soft);
-            }
+        }
+
+        .btn-edit:hover {
+            background-color: var(--warning-soft);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 2rem;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        .btnwithicon {
+            display: flex;
+            gap: 0.5rem;
+            font-weight: 600;
         }
 
         .empty {
@@ -323,14 +334,6 @@
             font-weight: 800;
         }
 
-        .footer-actions {
-            margin-top: 20px;
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
         @media (max-width: 900px) {
             .meta-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -338,6 +341,7 @@
         }
 
         @media (max-width: 768px) {
+
             body {
                 padding: 12px;
             }
@@ -359,73 +363,35 @@
 
             .top-actions {
                 margin-top: 14px;
-                display: grid;
-                grid-template-columns: 1fr;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .top-actions .btn {
+                flex-shrink: 0;
+                width: auto;
             }
 
             .meta-grid {
                 grid-template-columns: 1fr;
             }
 
-            .count-badge {
-                display: inline-flex;
-                margin-top: 12px;
-                width: 100%;
-                justify-content: center;
+            .btn-together {
+                margin-top: 14px;
+                overflow-x: auto;
+                flex-wrap: nowrap;
             }
 
-            .footer-actions {
-                display: grid;
-                grid-template-columns: 1fr;
+            .btn-together > * {
+                flex-shrink: 0;
             }
 
-            .btn {
-                width: 100%;
+            .table-wrap {
+                overflow-x: auto;
             }
-        }
-        
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--text);
-            text-decoration: none;
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 18px;
-        }
 
-        .back-link:hover {
-            color: var(--primary);
-        }
-
-        .btnwithicon{
-            display: flex;
-            gap: 0.5rem;
-            font-weight: 600;
-        }
-        .btn-together{
-            display: flex;
-            gap: 0.8rem;
-            align-items: end;
-        }
-        .btn-outline{
-            background-color: transparent;
-            border: 1px solid var(--primary);
-            color: var(--primary);
-            border-radius: 2rem;
-            transition: background-color 200ms, color 200ms;
-            &:hover{
-                background-color: var(--primary);
-                color: #fff;
-            }
-        }
-        .card{
-            .section-header{
-                .btn{
-                    font-size: 13px;
-                    height: fit-content;
-                }
+            table {
+                min-width: 1050px;
             }
         }
     </style>
@@ -436,11 +402,16 @@
 <div class="page">
 
     <a href="javascript:history.back()" class="back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg> Back
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m15 18-6-6 6-6"/>
+        </svg>
+        Back
     </a>
 
     <section class="topbar">
+
         <div class="topbar-head">
+
             <div>
                 <h1>Students in Batch</h1>
                 <p class="subtitle">
@@ -449,29 +420,25 @@
             </div>
 
             <div class="top-actions">
-                <a
-                    href="{% url 'export_batch_students_sql' batch.id %}"
-                    class="btn btn-sql btnwithicon"
-                >
+
+                <a href="{% url 'export_batch_students_sql' batch.id %}" class="btn btn-sql btnwithicon">
                     Export SQL
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-database-icon lucide-database"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg>
                 </a>
-                <a
-                    href="{% url 'export_batch_students_csv' batch.id %}"
-                    class="btn btn-excel btnwithicon"
-                >
+
+                <a href="{% url 'export_batch_students_csv' batch.id %}" class="btn btn-excel btnwithicon">
                     Export CSV
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-spreadsheet-icon lucide-file-spreadsheet"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>
                 </a>
+
                 <a href="{% url 'print_batch_student_forms' batch.id %}" class="btn btnwithicon" target="_blank">
                     Print All Forms
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-printer-icon lucide-printer"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
                 </a>
 
             </div>
+
         </div>
 
         <div class="meta-grid">
+
             <div class="meta-card">
                 <div class="meta-label">Batch</div>
                 <div class="meta-value">{{ batch.name }}</div>
@@ -503,31 +470,82 @@
                 <div class="meta-label">Created At</div>
                 <div class="meta-value">{{ batch.created_at|date:"d-m-Y h:i A" }}</div>
             </div>
+
         </div>
+
     </section>
 
     <section class="card">
+
         <div class="section-header">
+
             <div>
                 <h2>Registered Students</h2>
                 <p>Only approved students linked with this batch are listed below.</p>
             </div>
 
             <div class="btn-together">
+
                 <a href="{% url 'batch_attendance_report' batch.id %}" class="btn btn-outline btnwithicon">
                     Attendance Report
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sheet-icon lucide-sheet"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><line x1="3" x2="21" y1="9" y2="9"/><line x1="3" x2="21" y1="15" y2="15"/><line x1="9" x2="9" y1="9" y2="21"/><line x1="15" x2="15" y1="9" y2="21"/></svg>
                 </a>
-                <div class="count-badge">
-                    Total Students: {{ batch_students|length }}
-                </div>
+
             </div>
+
         </div>
 
+        <!-- SCROLLABLE SECTION ADDED HERE -->
+        <div class="stats-scroll">
+
+            <div class="stats-grid">
+
+                <div class="meta-card">
+                    <div class="meta-label">Total</div>
+                    <div class="meta-value">{{ total_students }}</div>
+                </div>
+
+                <div class="meta-card">
+                    <div class="meta-label">Male</div>
+                    <div class="meta-value">{{ total_male }}</div>
+                </div>
+
+                <div class="meta-card">
+                    <div class="meta-label">Female</div>
+                    <div class="meta-value">{{ total_female }}</div>
+                </div>
+
+                <div class="meta-card">
+                    <div class="meta-label">SC</div>
+                    <div class="meta-value">{{ total_sc }}</div>
+                </div>
+
+                <div class="meta-card">
+                    <div class="meta-label">ST</div>
+                    <div class="meta-value">{{ total_st }}</div>
+                </div>
+
+                <div class="meta-card">
+                    <div class="meta-label">OBC</div>
+                    <div class="meta-value">{{ total_obc }}</div>
+                </div>
+
+                <div class="meta-card">
+                    <div class="meta-label">General</div>
+                    <div class="meta-value">{{ total_general }}</div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <br>
+
         <div class="table-wrap">
+
             <table>
+
                 <thead>
-                  <tr>
+                    <tr>
                         <th>Sl no.</th>
                         <th>Roll Number</th>
                         <th>Student</th>
@@ -536,8 +554,6 @@
                         <th>Mobile</th>
                         <th>Gender</th>
                         <th>Caste</th>
-                        
-                        
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -549,10 +565,10 @@
                         {% if item.is_approved %}
 
                             <tr>
+
+                                <td>{{ forloop.counter }}.</td>
+
                                 <td>
-                                <p>{{ forloop.counter }}.</p>
-                            </td>
-                            <td>
                                     <span class="pill">
                                         {{ item.student.id }}
                                     </span>
@@ -565,21 +581,25 @@
                                         </span>
                                     </div>
                                 </td>
+
                                 <td>
                                     <span class="pill">
                                         {{ item.student.aadhar_no|default:"Not Added" }}
                                     </span>
                                 </td>
-                                 <td>
+
+                                <td>
                                     <span class="pill">
                                         {{ item.student.apaar_id|default:"Not Added" }}
                                     </span>
                                 </td>
-                                 <td>
+
+                                <td>
                                     <span class="pill">
                                         {{ item.student.phone_number|default:"Not Added" }}
                                     </span>
                                 </td>
+
                                 <td>
                                     <span class="pill">
                                         {{ item.student.gender|upper|default:"Not Added" }}
@@ -591,19 +611,23 @@
                                         {{ item.student.category|upper|default:"Not Added" }}
                                     </span>
                                 </td>
+
                                 <td>
+
                                     <div class="row-actions">
 
                                         <a
                                             href="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}"
                                             class="btn btn-edit"
                                             title="Edit Student"
-                                    >
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-pen-icon lucide-square-pen"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"></path></svg>
+                                        >
+                                            Edit
                                         </a>
 
                                     </div>
+
                                 </td>
+
                             </tr>
 
                         {% endif %}
@@ -611,7 +635,7 @@
                     {% empty %}
 
                         <tr>
-                            <td colspan="7" class="empty">
+                            <td colspan="9" class="empty">
                                 No students found in this batch.
                             </td>
                         </tr>
@@ -619,9 +643,10 @@
                     {% endfor %}
 
                 </tbody>
-            </table>
-        </div>
 
+            </table>
+
+        </div>
 
     </section>
 

@@ -1441,7 +1441,6 @@ def end_batch(request, batch_id):
 
     return redirect("admin_approved_batches")
 
-
 @login_required
 def batch_student_list(request, batch_id):
     batch = get_object_or_404(
@@ -1462,25 +1461,73 @@ def batch_student_list(request, batch_id):
     )
 
     if not can_manage_batch(request.user, batch):
-        return HttpResponseForbidden("You are not allowed to view students of this batch.")
+        return HttpResponseForbidden(
+            "You are not allowed to view students of this batch."
+        )
 
     if request.user.role == "admin":
         back_url = reverse("admin_dashboard")
         back_text = "Back to Admin Dashboard"
+
     elif request.user.role == "teacher":
         back_url = reverse("teacher_dashboard")
         back_text = "Back to Teacher Dashboard"
+
     else:
         back_url = reverse("student_dashboard")
         back_text = "Back to Student Dashboard"
+
+    approved_students = [
+        item for item in batch.batch_students.all()
+        if item.is_approved
+    ]
+
+    total_students = len(approved_students)
+
+    total_male = sum(
+        1 for item in approved_students
+        if item.student.gender and item.student.gender.lower() == "male"
+    )
+
+    total_female = sum(
+        1 for item in approved_students
+        if item.student.gender and item.student.gender.lower() == "female"
+    )
+
+    total_sc = sum(
+        1 for item in approved_students
+        if item.student.category and item.student.category.lower() == "sc"
+    )
+
+    total_st = sum(
+        1 for item in approved_students
+        if item.student.category and item.student.category.lower() == "st"
+    )
+
+    total_obc = sum(
+        1 for item in approved_students
+        if item.student.category and item.student.category.lower() == "obc"
+    )
+
+    total_general = sum(
+        1 for item in approved_students
+        if item.student.category and item.student.category.lower() == "general"
+    )
 
     return render(request, "batches/batch_student_list.html", {
         "batch": batch,
         "batch_students": batch.batch_students.all(),
         "back_url": back_url,
         "back_text": back_text,
-    })
 
+        "total_students": total_students,
+        "total_male": total_male,
+        "total_female": total_female,
+        "total_sc": total_sc,
+        "total_st": total_st,
+        "total_obc": total_obc,
+        "total_general": total_general,
+    })
 @login_required
 def student_admission_form(request, batch_id, student_id):
     batch = get_object_or_404(
