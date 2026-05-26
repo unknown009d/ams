@@ -347,7 +347,8 @@
             width:120px;
             height:120px;
             border-radius:16px;
-            object-fit:cover;
+            object-fit:cover !important;
+            object-position: center !important;
             border:1px solid var(--border);
             background:#f8fafc;
         }
@@ -899,7 +900,6 @@
                             id="photo-input"
                             name="photo"
                             accept="image/*"
-                            capture="user"
                             required
                             class="visually-hidden"
                         >
@@ -1310,8 +1310,7 @@
         }
 
     });
-</script>
-<script>
+
     let formDirty = false;
 
     const form = document.querySelector("form");
@@ -1333,9 +1332,7 @@
         e.returnValue = "";
     });
 
-    
-</script>
-<script>
+
     const aadharInput = document.getElementById("aadhar");
     const aadharError = document.getElementById("aadhar-error");
 
@@ -1385,6 +1382,94 @@
 
     validateAadhar();
 
+    const photoInput = document.getElementById("photo-input");
+    const photoPreview = document.getElementById("photo-preview");
+    const photoFilename = document.getElementById("photo-filename");
+    const photoError = document.getElementById("photo-error");
+
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB hard ceiling
+    const TARGET_MAX_DIM = 1280;            // longest side after resize
+    const JPEG_QUALITY = 0.82;
+
+    let currentObjectUrl = null;
+
+    photoInput.addEventListener("change", async (e) => {
+        photoError.textContent = "";
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        if (file.size > MAX_FILE_SIZE) {
+            photoError.textContent =
+                "Photo is too large. Please retake at a lower camera resolution.";
+            photoInput.value = "";
+            return;
+        }
+
+        photoFilename.textContent = file.name;
+
+        try {
+            const compressed = await compressImage(file);
+
+            // Swap the original (huge) file for the compressed one
+            const dt = new DataTransfer();
+            dt.items.add(compressed);
+            photoInput.files = dt.files;
+
+            if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+            currentObjectUrl = URL.createObjectURL(compressed);
+            photoPreview.src = currentObjectUrl;
+        } catch (err) {
+            console.error(err);
+            photoError.textContent =
+                "Could not process the photo on this device. " +
+                "Try a smaller image or pick one from your gallery.";
+            photoInput.value = "";
+        }
+    });
+
+    async function compressImage(file) {
+        let bitmap;
+        try {
+            // Only ONE resize dimension → aspect ratio is preserved automatically
+            bitmap = await createImageBitmap(file, {
+                resizeWidth: TARGET_MAX_DIM,
+                resizeQuality: "medium",
+                imageOrientation: "from-image", // respect EXIF rotation
+            });
+        } catch {
+            bitmap = await createImageBitmap(file);
+        }
+
+        // For portrait images, height may still exceed TARGET_MAX_DIM after the
+        // resizeWidth-only decode. Constrain the longest side here, aspect preserved.
+        const scale = Math.min(
+            TARGET_MAX_DIM / bitmap.width,
+            TARGET_MAX_DIM / bitmap.height,
+            1
+        );
+        const w = Math.round(bitmap.width * scale);
+        const h = Math.round(bitmap.height * scale);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
+        bitmap.close?.();
+
+        const blob = await new Promise((resolve, reject) => {
+            canvas.toBlob(
+                b => b ? resolve(b) : reject(new Error("toBlob failed")),
+                "image/jpeg",
+                JPEG_QUALITY
+            );
+        });
+
+        canvas.width = 0;
+        canvas.height = 0;
+
+        return new File([blob], "photo.jpg", { type: "image/jpeg" });
+    }
+    
 </script>
 </body>
 </html>
