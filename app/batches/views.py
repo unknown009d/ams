@@ -27,7 +27,7 @@ from .forms import (
     BatchEditForm
 )
 
-from students.utils import process_uploaded_photo
+from students.utils import process_uploaded_document
 from django.core.exceptions import ValidationError
 
 
@@ -42,6 +42,7 @@ from openpyxl.utils import get_column_letter
 from django.http import JsonResponse
 
 from core.utils.email import send_html_email
+import time
 
 
 User = get_user_model()
@@ -169,8 +170,33 @@ def student_email_otp_entry(request, token):
     if request.method == "POST":
         action = request.POST.get("action")
 
+        if action == "reset_email":
+            clear_student_registration_session(request)
+
+            return render(request, "batches/student_email_otp.html", {
+                "batch": reg_link.batch,
+                "show_otp": False,
+                "email": "",
+                "manual_mode": False,
+            })
+        
         if action == "send_otp":
             email = request.POST.get("email", "").strip().lower()
+            last_sent = request.session.get("student_reg_otp_sent_at")
+
+            if last_sent:
+                elapsed = time.time() - last_sent
+
+                if elapsed < 60:
+                    remaining = int(60 - elapsed)
+
+                    return render(request, "batches/student_email_otp.html", {
+                        "batch": reg_link.batch,
+                        "show_otp": True,
+                        "email": email,
+                        "manual_mode": False,
+                        "error": f"Please wait {remaining}s before requesting another OTP."
+                    })
 
             if not email:
                 return render(request, "batches/student_email_otp.html", {
@@ -192,26 +218,29 @@ def student_email_otp_entry(request, token):
 
             otp = str(random.randint(100000, 999999))
 
+            try:
+                send_html_email(
+                    subject="Your OTP for Student Registration",
+                    template="emails/otp_registration.html",
+                    context={"otp": otp, "valid_minutes": 10},
+                    recipient=email,
+                )
+
+            except Exception:
+                return render(request, "batches/student_email_otp.html", {
+                    "batch": reg_link.batch,
+                    "show_otp": False,
+                    "email": email,
+                    "manual_mode": False,
+                    "error": "Failed to send OTP email. Please try again."
+                })
+
             request.session["student_reg_email"] = email
             request.session["student_reg_otp"] = otp
             request.session["student_reg_token"] = str(token)
             request.session["student_reg_verified"] = False
+            request.session["student_reg_otp_sent_at"] = time.time()
 
-            # send_mail(
-            #     subject="Your OTP for Student Registration",
-            #     message=f"Your OTP is: {otp}",
-            #     from_email=settings.DEFAULT_FROM_EMAIL,
-            #     recipient_list=[email],
-            #     fail_silently=False,
-            # )
-
-            send_html_email(
-                subject="Your OTP for Student Registration",
-                template="emails/otp_registration.html",
-                context={"otp": otp, "valid_minutes": 2},
-                recipient=email,
-            )
-            
             return render(request, "batches/student_email_otp.html", {
                 "batch": reg_link.batch,
                 "show_otp": True,
@@ -304,7 +333,10 @@ def student_email_otp_entry(request, token):
             return redirect("student_registration_form", token=token)
 
     email_value = request.session.get("student_reg_email", "")
-    show_otp = bool(email_value)
+    show_otp = bool(
+        request.session.get("student_reg_email")
+        and request.session.get("student_reg_otp")
+    )
 
     return render(request, "batches/student_email_otp.html", {
         "batch": reg_link.batch,
@@ -1971,7 +2003,7 @@ def export_attendance_xlsx(request, batch_id):
                 cell.value = "P"
                 cell.fill = present_fill
                 present_count += 1
-            elif status == "absent":
+            else:
                 cell.value = "A"
                 cell.fill = absent_fill
             cell.alignment = center
@@ -2179,7 +2211,6 @@ def _extract_student_form_data(request, include_password=False):
         "city": request.POST.get("city", "").strip() or None,
         "district": request.POST.get("district", "").strip() or None,
         "state": request.POST.get("state", "").strip() or None,
-        "photo": request.FILES.get("photo"),
     }
 
     if include_password:
@@ -2309,24 +2340,6 @@ def manual_register_student_form(request, batch_id):
                 message="This student is already registered in this batch.",
             )
 
-        processed_photo = None
-        if data["photo"]:
-            try:
-                processed_photo = process_uploaded_photo(
-                    photo=data["photo"],
-                    full_name=data["full_name"],
-                    aadhar_no=data["aadhar_no"],
-                )
-            except ValidationError as e:
-                return _registration_error(
-                    request,
-                    batch=batch,
-                    email=email,
-                    public_mode=False,
-                    manual_mode=True,
-                    message=e.message,
-                )
-
         random_password = get_random_string(length=10)
         created_user = False
 
@@ -2354,9 +2367,6 @@ def manual_register_student_form(request, batch_id):
 
                 student_profile, _ = StudentProfile.objects.get_or_create(user=user)
                 _apply_student_profile_from_data(student_profile, data)
-
-                if processed_photo is not None:
-                    student_profile.photo = processed_photo
 
                 student_profile.save()
 
@@ -2544,19 +2554,6 @@ def student_registration_form(request, token):
                 student_profile, _ = StudentProfile.objects.get_or_create(user=user)
                 _apply_student_profile_from_data(student_profile, data)
 
-                photo = data["photo"]
-                if photo:
-                    try:
-                        new_photo = process_uploaded_photo(
-                            photo=photo,
-                            full_name=data["full_name"],
-                            aadhar_no=data["aadhar_no"],
-                            old_photo=student_profile.photo
-                        )
-                        student_profile.photo = new_photo
-                    except ValidationError as e:
-                        raise ValidationError(e.message)
-
                 student_profile.save()
 
                 BatchStudent.objects.create(
@@ -2638,3 +2635,55 @@ def check_aadhar_exists(request):
     return JsonResponse({
         "exists": exists
     })
+
+COMPLETE_PROFILE_TEMPLATE = "batches/complete_profile.html"
+DOC_FIELDS = ("photo", "signature", "aadhar_card", "apaar_card")
+
+@login_required
+def complete_profile(request):
+    if request.user.role != "student":
+        return redirect_dashboard(request.user)
+
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+
+    if request.method == "POST":
+        errors = []
+
+        for field_name in DOC_FIELDS:
+            uploaded = request.FILES.get(field_name)
+            if not uploaded:
+                continue
+            try:
+                saved_path = process_uploaded_document(
+                    uploaded_file=uploaded,
+                    doc_type=field_name,
+                    full_name=profile.full_name or request.user.full_name,
+                    aadhar_no=profile.aadhar_no,
+                    old_file=getattr(profile, field_name) or None,
+                )
+                setattr(profile, field_name, saved_path)
+            except ValidationError as e:
+                errors.append(f"{field_name.replace('_', ' ').title()}: {e.message}")
+
+        profile.save()  # persist whichever uploads succeeded
+
+        for err in errors:
+            messages.error(request, err)
+
+        if errors:
+            return render(request, COMPLETE_PROFILE_TEMPLATE, {"profile": profile})
+
+        if profile.is_profile_complete():
+            messages.success(request, "Profile completed!")
+            return redirect_dashboard(request.user)
+
+        messages.info(request, "Please upload the remaining documents.")
+        
+    return render(request, COMPLETE_PROFILE_TEMPLATE, {"profile": profile})
+
+def media_auth(request):
+
+    if not request.user.is_authenticated:
+        return HttpResponse(status=401)
+
+    return HttpResponse(status=200)

@@ -236,6 +236,15 @@
             border-radius: 14px;
             font-size: 13px;
             line-height: 1.5;
+            display: flex;
+            align-items: center;
+            @media only screen and (max-width: 560px) {
+                align-items: flex-start;
+                svg{
+                    transform: scale(1.4);
+                }
+            }
+            gap: 0.8rem;
         }
 
         .actions {
@@ -347,7 +356,8 @@
             width:120px;
             height:120px;
             border-radius:16px;
-            object-fit:cover;
+            object-fit:cover !important;
+            object-position: center !important;
             border:1px solid var(--border);
             background:#f8fafc;
         }
@@ -357,6 +367,58 @@
             height: 1px;
             opacity: 0;
             pointer-events: none;
+        }
+        .consent-check {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 12px;
+
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+
+            background: #f8fafc;
+
+            margin-top: 6px;
+            border-radius: 6px;
+        }
+
+        .consent-check input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+
+            margin-top: 2px;
+
+            accent-color: var(--primary);
+
+            cursor: pointer;
+
+            flex-shrink: 0;
+        }
+
+        .consent-check label {
+            font-size: 14px;
+            line-height: 1.6;
+            font-weight: 600;
+            color: #374151;
+
+            cursor: pointer;
+        }
+
+        .consent-check:hover {
+            border-color: #cbd5e1;
+            background: #f1f5f9;
+        }
+
+        @media (max-width: 560px) {
+            .consent-check {
+                padding: 12px 14px;
+            }
+
+            .consent-check label {
+                font-size: 13px;
+                line-height: 1.5;
+            }
         }
     </style>
 </head>
@@ -550,7 +612,6 @@
                     <option value="muslim" {% if request.POST.religion == "muslim" %}selected{% endif %}>Muslim</option>
                     <option value="christian" {% if request.POST.religion == "chirstian" %}selected{% endif %}>Christian</option>
                     <option value="buddhist" {% if request.POST.religion == "buddhist" %}selected{% endif %}>Buddhist</option>
-                    <option value="other" {% if request.POST.religion == "other" %}selected{% endif %}>Other</option>
                 </select>
             </div>
 
@@ -874,43 +935,19 @@
 
         </div>
         <br>
-
-        <div class="form-group full">
-            <label for="photo-input">Student Photo</label>
-
-            <div class="photo-upload">
-                <img
-                    id="photo-preview"
-                    class="photo-preview"
-                    src="{% if student_profile.photo %}{{ student_profile.photo.url }}{% else %}{% static 'who.png' %}{% endif %}"
-                    alt="Student photo preview"
-                >
-
-                {% if not student_profile.photo or user.role == "admin" or user.role == "teacher" %}
-                    <div class="photo-upload-controls">
-                        <label for="photo-input" class="upload-btn">Take Photo</label>
-                        <label for="photo-input-gallery" class="upload-btn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-images-icon lucide-images"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></svg></label>
-                        <input
-                            type="file"
-                            id="photo-input"
-                            name="photo"
-                            accept="image/*"
-                            capture="user"
-                            class="visually-hidden"
-                        >
-                        <input
-                            type="file"
-                            id="photo-input-gallery"
-                            accept="image/*"
-                            class="visually-hidden"
-                        >
-                        <span id="photo-filename" class="photo-filename">No file selected</span>
-                        <p id="photo-error" class="photo-error"></p>
-                        <p class="note">JPG, PNG or WEBP. Max 10 MB. Large images are compressed automatically.</p>
-                    </div>
-                {% endif %}
-            </div>
+        <div class="note-box">
+            {% include "../icons/info.html" %}
+            You need to upload your Picture, Signature, Aadhar Card and AAPAR ID Card on your first login.
         </div>
+        <br>
+        <div class="form-group consent-check">
+            <input type="checkbox" name="read_everything" id="read_everything" required>
+            <label for="read_everything">
+                I have carefully reviewed all the information provided in this form,
+                and to the best of my knowledge, all details submitted are accurate and correct.
+            </label>
+        </div>
+        <br>
         <div class="actions">
             <button type="submit">
                 Register
@@ -1311,8 +1348,7 @@
         }
 
     });
-</script>
-<script>
+
     let formDirty = false;
 
     const form = document.querySelector("form");
@@ -1334,9 +1370,7 @@
         e.returnValue = "";
     });
 
-    
-</script>
-<script>
+
     const aadharInput = document.getElementById("aadhar");
     const aadharError = document.getElementById("aadhar-error");
 

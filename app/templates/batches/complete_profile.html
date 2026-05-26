@@ -1,0 +1,776 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Complete Your Profile</title>
+  <link rel="stylesheet" href="{% static 'extra.css' %}">
+  <script src="{% static 'main.js' %}" defer></script>
+  <style>
+    :root{--bg:#f3f6fb;--card:#fff;--border:#e5e7eb;--text:#111827;--muted:#6b7280;
+          --primary:#2563eb;--primary-dark:#1d4ed8;--primary-soft:#eff6ff;
+          --danger-bg:#fef2f2;--danger-text:#991b1b;--danger-border:#fecaca;
+          --success-bg:#ecfdf5;--success-text:#166534;--success-border:#bbf7d0;
+          --shadow:0 18px 45px rgba(15,23,42,.08);--radius:18px;}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif;}
+    body{min-height:100vh;background:linear-gradient(135deg,#eff6ff,#f8fafc);
+         color:var(--text);padding:24px;}
+    .page{max-width:720px;margin:0 auto;}
+    .card{background:var(--card);border:1px solid var(--border);
+          border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);
+          margin-bottom:20px;}
+    h1{font-size:26px;margin-bottom:8px;color:#0f172a;}
+    .lede{color:var(--muted);margin-bottom:24px;font-size:14px;line-height:1.5;}
+    .doc-row{display:flex;gap:16px;padding:16px;border:1px solid var(--border);
+             border-radius:14px;margin-bottom:14px;align-items:flex-start;}
+    .doc-preview{width:96px;height:96px;flex-shrink:0;border-radius:12px;
+                 border:1px solid var(--border);background:#f8fafc;overflow:hidden;
+                 display:flex;align-items:center;justify-content:center;
+                 position:relative;}
+    .doc-preview img{width:100%;height:100%;object-fit:cover;}
+    .doc-preview .placeholder{font-size:12px;color:var(--muted);text-align:center;padding:4px;}
+    .doc-preview .pdf-badge{font-size:11px;color:var(--muted);text-align:center;padding:4px;font-weight:700;
+                            display:flex;justify-content:center;align-items:center;}
+    .doc-info{flex:1;min-width:0;}
+    .doc-header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;flex-wrap:wrap;}
+    .doc-label{font-weight:800;color:#0f172a;font-size:15px;}
+    .doc-status{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;}
+    .doc-status.done{background:var(--success-bg);color:var(--success-text);border:1px solid var(--success-border);}
+    .doc-status.pending{background:var(--danger-bg);color:var(--danger-text);border:1px solid var(--danger-border);}
+    .doc-hint{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.4;}
+    .doc-filename{font-size:12px;color:var(--success-text);margin-top:4px;word-break:break-all;}
+    .doc-error{font-size:12px;color:var(--danger-text);margin-top:4px;}
+    .doc-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+    .upload-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--primary);
+                color:var(--primary);background:#fff;padding:8px 12px;border-radius:10px;
+                font-weight:700;font-size:13px;cursor:pointer;}
+    .upload-btn:hover{background:var(--primary-soft);}
+    .upload-btn.icon-only{padding:8px 10px;}
+    .visually-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+    .message{padding:12px 14px;border-radius:12px;font-size:14px;font-weight:700;margin-bottom:12px;}
+    .message.error{background:var(--danger-bg);color:var(--danger-text);border:1px solid var(--danger-border);}
+    .message.success{background:var(--success-bg);color:var(--success-text);border:1px solid var(--success-border);}
+    .message.info{background:#fffbeb;color:#92400e;border:1px solid #fde68a;}
+    .submit-row{display:flex;justify-content:flex-end;margin-top:18px;}
+    .submit-btn{background:var(--primary);color:#fff;border:none;padding:13px 22px;
+                border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;min-width:170px;}
+    .submit-btn:hover{background:var(--primary-dark);}
+
+    /* ---------- Crop modal ---------- */
+    .crop-modal{position:fixed;inset:0;background:rgba(15,23,42,.78);
+                display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;}
+    .crop-modal[hidden]{display:none;}
+    .crop-modal-content{background:#fff;border-radius:var(--radius);padding:18px;
+                        max-width:420px;width:100%;box-shadow:var(--shadow);position: relative;}
+    .crop-modal-content h2{font-size:18px;color:#0f172a;margin-bottom:4px;}
+    .crop-modal-content .crop-hint{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4; width: 80%;}
+    .crop-stage{position:relative;background:#0f172a;overflow:hidden;border-radius:12px;
+                touch-action:none;user-select:none;margin:10px auto;}
+    .crop-canvas{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;}
+    #crop-image{display:block;pointer-events:none;-webkit-user-drag:none;user-select:none;}
+    .crop-frame{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+                border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.55);
+                pointer-events:none;box-sizing:border-box;border-radius:2px;}
+    .crop-controls{display:flex;align-items:center;gap:10px;margin:10px 0;}
+    .crop-controls input[type="range"]{flex:1;accent-color:var(--primary);}
+    .crop-zoom-btn{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);
+                   background:#fff;font-size:18px;font-weight:bold;cursor:pointer;line-height:1;color:var(--text);}
+    .crop-zoom-btn:hover{background:var(--primary-soft);}
+    .crop-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px;}
+    .crop-cancel,.crop-confirm{padding:10px 18px;border-radius:10px;font-weight:700;
+                               font-size:14px;cursor:pointer;border:none;}
+    .crop-cancel{background:#fff;border:1px solid var(--border);color:var(--text);}
+    .crop-cancel:hover{background:#f8fafc;}
+    .crop-confirm{background:var(--primary);color:#fff;}
+    .crop-confirm:hover{background:var(--primary-dark);}
+    .crop-close{position: absolute;top: 0;right: 0;margin: 0.4rem; width: 2rem; height: 2rem; display: flex;
+      justify-content: center;align-items: center;border-radius: 2rem; cursor: pointer; background-color: var(--danger-bg);
+      color: var(--danger-text); transition: background 200ms; border: 1px solid var(--danger-border); 
+      &:hover{background-color: var(--danger-border);}}
+
+    @media (max-width: 480px){
+      body{padding:12px;}
+      .card{padding:16px;}
+      .doc-row{padding:12px;gap:12px;}
+      .doc-preview{width:72px;height:72px;}
+      .submit-btn{width:100%;}
+      .crop-modal-content{padding:14px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <h1>Complete Your Profile</h1>
+      <p class="lede">Please upload the following documents to finish your registration. You can take a photo with your camera or choose an existing file from your gallery.</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST" enctype="multipart/form-data" id="profile-form">
+        {% csrf_token %}
+
+        <!-- PHOTO -->
+        <div class="doc-row" data-doc="photo" data-image-only="true" data-compress="true">
+          <div class="doc-preview">
+            <img id="photo-preview" src="{% if profile.photo %}{{ profile.photo.url }}{% else %}{% static 'who.png' %}{% endif %}" alt="Photo preview">
+          </div>
+          <div class="doc-info">
+            <div class="doc-header">
+              <div class="doc-label">Student Photo *</div>
+              <span class="doc-status {% if profile.photo %}done{% else %}pending{% endif %}">
+                {% if profile.photo %}Uploaded{% else %}Pending{% endif %}
+              </span>
+            </div>
+            <div class="doc-hint">A clear photo of your face. You'll be able to crop it to passport size. JPG, PNG or WEBP. Max 10 MB.</div>
+            <div class="doc-filename" id="photo-filename"></div>
+            <div class="doc-error" id="photo-error"></div>
+            <div class="doc-actions">
+              <label for="photo-camera" class="upload-btn">{% include 'batches/_camera_icon.html' %} Take Photo</label>
+              <label for="photo-gallery" class="upload-btn icon-only" title="Choose from gallery">
+                {% include 'batches/_gallery_icon.html' %}
+              </label>
+            </div>
+            <input type="file" id="photo-camera" name="photo" accept="image/*" capture="user" class="visually-hidden">
+            <input type="file" id="photo-gallery" name="photo" accept="image/*" class="visually-hidden">
+          </div>
+        </div>
+
+        <!-- SIGNATURE -->
+        <div class="doc-row" data-doc="signature" data-image-only="true" data-compress="true">
+          <div class="doc-preview">
+            {% if profile.signature %}
+              <img id="signature-preview" src="{{ profile.signature.url }}" alt="Signature preview">
+            {% else %}
+              <img id="signature-preview" src="" alt="" style="display:none;">
+              <span class="placeholder" id="signature-placeholder">No file</span>
+            {% endif %}
+          </div>
+          <div class="doc-info">
+            <div class="doc-header">
+              <div class="doc-label">Signature *</div>
+              <span class="doc-status {% if profile.signature %}done{% else %}pending{% endif %}">
+                {% if profile.signature %}Uploaded{% else %}Pending{% endif %}
+              </span>
+            </div>
+            <div class="doc-hint">Sign on white paper and take a photo. You'll then crop just the signature part. JPG, PNG or WEBP. Max 10 MB.</div>
+            <div class="doc-filename" id="signature-filename"></div>
+            <div class="doc-error" id="signature-error"></div>
+            <div class="doc-actions">
+              <label for="signature-camera" class="upload-btn">{% include 'batches/_camera_icon.html' %} Take Photo</label>
+              <label for="signature-gallery" class="upload-btn icon-only" title="Choose from gallery">
+                {% include 'batches/_gallery_icon.html' %}
+              </label>
+            </div>
+            <input type="file" id="signature-camera" name="signature" accept="image/*" capture="environment" class="visually-hidden">
+            <input type="file" id="signature-gallery" name="signature" accept="image/*" class="visually-hidden">
+          </div>
+        </div>
+
+        <!-- AADHAAR CARD -->
+        <div class="doc-row" data-doc="aadhar_card" data-image-only="false" data-compress="false">
+          <div class="doc-preview">
+            {% if profile.aadhar_card %}
+              {% with url=profile.aadhar_card.url %}
+                {% if url|lower|slice:"-4:" == ".pdf" %}
+                  <img id="aadhar_card-preview" src="" alt="" style="display:none;">
+                  <span class="pdf-badge" id="aadhar_card-placeholder">{% include 'batches/_pdf_icon.html' %} PDF</span>
+                {% else %}
+                  <img id="aadhar_card-preview" src="{{ url }}" alt="Aadhaar preview">
+                  <span class="placeholder" id="aadhar_card-placeholder" style="display:none;"></span>
+                {% endif %}
+              {% endwith %}
+            {% else %}
+              <img id="aadhar_card-preview" src="" alt="" style="display:none;">
+              <span class="placeholder" id="aadhar_card-placeholder">No file</span>
+            {% endif %}
+          </div>
+          <div class="doc-info">
+            <div class="doc-header">
+              <div class="doc-label">Aadhaar Card *</div>
+              <span class="doc-status {% if profile.aadhar_card %}done{% else %}pending{% endif %}">
+                {% if profile.aadhar_card %}Uploaded{% else %}Pending{% endif %}
+              </span>
+            </div>
+            <div class="doc-hint">Photo or scan. JPG, PNG, or PDF. Max 10 MB.</div>
+            <div class="doc-filename" id="aadhar_card-filename"></div>
+            <div class="doc-error" id="aadhar_card-error"></div>
+            <div class="doc-actions">
+              <label for="aadhar_card-camera" class="upload-btn">{% include 'batches/_camera_icon.html' %} Take Photo</label>
+              <label for="aadhar_card-gallery" class="upload-btn icon-only" title="Choose from gallery">
+                {% include 'batches/_gallery_icon.html' %}
+              </label>
+            </div>
+            <input type="file" id="aadhar_card-camera" name="aadhar_card" accept="image/*" capture="environment" class="visually-hidden">
+            <input type="file" id="aadhar_card-gallery" name="aadhar_card" accept="image/*,application/pdf" class="visually-hidden">
+          </div>
+        </div>
+
+        <!-- APAAR CARD -->
+        <div class="doc-row" data-doc="apaar_card" data-image-only="false" data-compress="false">
+          <div class="doc-preview">
+            {% if profile.apaar_card %}
+              {% with url=profile.apaar_card.url %}
+                {% if url|lower|slice:"-4:" == ".pdf" %}
+                  <img id="apaar_card-preview" src="" alt="" style="display:none;">
+                  <span class="pdf-badge" id="apaar_card-placeholder">{% include 'batches/_pdf_icon.html' %} PDF</span>
+                {% else %}
+                  <img id="apaar_card-preview" src="{{ url }}" alt="APAAR preview">
+                  <span class="placeholder" id="apaar_card-placeholder" style="display:none;"></span>
+                {% endif %}
+              {% endwith %}
+            {% else %}
+              <img id="apaar_card-preview" src="" alt="" style="display:none;">
+              <span class="placeholder" id="apaar_card-placeholder">No file</span>
+            {% endif %}
+          </div>
+          <div class="doc-info">
+            <div class="doc-header">
+              <div class="doc-label">APAAR/ABC ID Card *</div>
+              <span class="doc-status {% if profile.apaar_card %}done{% else %}pending{% endif %}">
+                {% if profile.apaar_card %}Uploaded{% else %}Pending{% endif %}
+              </span>
+            </div>
+            <div class="doc-hint">Photo or scan. JPG, PNG, or PDF. Max 10 MB.</div>
+            <div class="doc-filename" id="apaar_card-filename"></div>
+            <div class="doc-error" id="apaar_card-error"></div>
+            <div class="doc-actions">
+              <label for="apaar_card-camera" class="upload-btn">{% include 'batches/_camera_icon.html' %} Take Photo</label>
+              <label for="apaar_card-gallery" class="upload-btn icon-only" title="Choose from gallery">
+                {% include 'batches/_gallery_icon.html' %}
+              </label>
+            </div>
+            <input type="file" id="apaar_card-camera" name="apaar_card" accept="image/*" capture="environment" class="visually-hidden">
+            <input type="file" id="apaar_card-gallery" name="apaar_card" accept="image/*,application/pdf" class="visually-hidden">
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <button type="submit" class="submit-btn">Save & Continue</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============== CROP MODAL ============== -->
+  <div id="crop-modal" class="crop-modal" hidden>
+    <div class="crop-modal-content">
+      <h2 id="crop-title">Adjust image</h2>
+      <p class="crop-hint">Drag to move • Pinch or use the slider to zoom. Only the area inside the white frame will be saved.</p>
+      <div class="crop-stage" id="crop-stage">
+        <div class="crop-canvas" id="crop-canvas">
+          <img id="crop-image" alt="">
+        </div>
+        <div class="crop-frame" id="crop-frame"></div>
+      </div>
+      <div class="crop-controls">
+        <button type="button" class="crop-zoom-btn" id="zoom-out" aria-label="Zoom out">-</button>
+        <input type="range" id="zoom-slider" min="0" max="100" value="0" aria-label="Zoom">
+        <button type="button" class="crop-zoom-btn" id="zoom-in" aria-label="Zoom in">+</button>
+      </div>
+      <div class="crop-actions">
+        <button type="button" class="crop-close" id="crop-cancel">{% include "../icons/x.html" %}</button>
+        <button type="button" class="crop-cancel" id="use-full-image">
+            Cancel Crop
+        </button>
+        <button type="button" class="crop-confirm" id="crop-confirm">Apply Crop</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    const MAX_BYTES = 10 * 1024 * 1024;
+    const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+    const PDF_TYPE = "application/pdf";
+    const TARGET_DIM = 1280;
+    const QUALITY = 0.82;
+
+    // Per-doc crop config. Output dims are exact pixels saved to server.
+    // Frame dims are the on-screen frame size (kept in same ratio).
+    const CROP_OPTIONS = {
+      photo: {
+        title: "Adjust your photo (passport size)",
+        outputW: 413, outputH: 531,   // 35x45 mm at 300 DPI
+        frameW: 240,  frameH: 309,    // display ratio 35:45
+        mime: "image/jpeg"
+      },
+      signature: {
+        title: "Crop your signature",
+        outputW: 140, outputH: 60,    // exactly as requested
+        frameW: 280,  frameH: 120,    // 2x display for visibility, same 140:60 ratio
+        mime: "image/jpeg"
+      }
+    };
+
+    const objectUrls = {};
+
+    document.querySelectorAll(".doc-row").forEach(setupDocRow);
+
+    function setupDocRow(row) {
+      const name = row.dataset.doc;
+      const imageOnly = row.dataset.imageOnly === "true";
+      const compress = row.dataset.compress === "true";
+      const camera = document.getElementById(`${name}-camera`);
+      const gallery = document.getElementById(`${name}-gallery`);
+      const preview = document.getElementById(`${name}-preview`);
+      const placeholder = document.getElementById(`${name}-placeholder`);
+      const filenameEl = document.getElementById(`${name}-filename`);
+      const errorEl = document.getElementById(`${name}-error`);
+      const statusEl = row.querySelector(".doc-status");
+
+      [camera, gallery].forEach(input => {
+        if (!input) return;
+        input.addEventListener("change", () =>
+          handleFile(input, {
+            name, imageOnly, compress,
+            preview, placeholder, filenameEl, errorEl, statusEl,
+            otherInput: input === camera ? gallery : camera
+          })
+        );
+      });
+    }
+
+    async function handleFile(input, ctx) {
+      ctx.errorEl.textContent = "";
+      ctx.filenameEl.textContent = "";
+
+      const file = input.files?.[0];
+      if (!file) return;
+
+      if (ctx.otherInput) ctx.otherInput.value = "";
+
+      const isImage = IMAGE_TYPES.includes(file.type);
+      const isPdf = file.type === PDF_TYPE;
+
+      if (ctx.imageOnly && !isImage) {
+        fail(ctx, input, "Please upload JPG, PNG, or WEBP.");
+        return;
+      }
+      if (!isImage && !isPdf) {
+        fail(ctx, input, "Please upload an image or PDF.");
+        return;
+      }
+      if (file.size > MAX_BYTES) {
+        fail(ctx, input, `File too large (${(file.size / 1024 / 1024).toFixed(1)} MB). Max 10 MB.`);
+        return;
+      }
+
+      let finalFile = file;
+      const cropOpts = CROP_OPTIONS[ctx.name];
+
+      if (cropOpts && isImage) {
+        // ----- CROP STEP for photo & signature -----
+        try {
+          const cropped = await cropper.open(file, cropOpts);
+          if (!cropped) {
+            // User cancelled
+            input.value = "";
+            return;
+          }
+          finalFile = cropped;
+        } catch (err) {
+          console.warn("Crop failed:", err);
+          fail(ctx, input, "Could not crop the image. Please try again.");
+          return;
+        }
+        const dt = new DataTransfer();
+        dt.items.add(finalFile);
+        input.files = dt.files;
+      } else if (ctx.compress && isImage) {
+        try {
+          finalFile = await compressImage(file);
+          const dt = new DataTransfer();
+          dt.items.add(finalFile);
+          input.files = dt.files;
+        } catch (err) {
+          console.warn("Compression failed, uploading original:", err);
+        }
+      }
+
+      // Update preview
+      if (isImage) {
+        if (objectUrls[ctx.name]) URL.revokeObjectURL(objectUrls[ctx.name]);
+        objectUrls[ctx.name] = URL.createObjectURL(finalFile);
+        ctx.preview.src = objectUrls[ctx.name];
+        ctx.preview.style.display = "";
+        if (ctx.placeholder) ctx.placeholder.style.display = "none";
+      } else if (isPdf) {
+        ctx.preview.style.display = "none";
+        if (ctx.placeholder) {
+          ctx.placeholder.innerHTML = `{% include 'batches/_pdf_icon.html' %} PDF`;
+          ctx.placeholder.className = "pdf-badge";
+          ctx.placeholder.style.display = "";
+        }
+      }
+
+      ctx.filenameEl.textContent = `Selected: ${file.name} (${formatSize(finalFile.size)})`;
+
+      if (ctx.statusEl) {
+        ctx.statusEl.textContent = "Uploaded";
+        ctx.statusEl.className = "doc-status done";
+      }
+    }
+
+    function fail(ctx, input, msg) {
+      ctx.errorEl.textContent = msg;
+      input.value = "";
+    }
+
+    async function compressImage(file) {
+      let bitmap;
+      try {
+        bitmap = await createImageBitmap(file, {
+          resizeWidth: TARGET_DIM, resizeQuality: "medium", imageOrientation: "from-image"
+        });
+      } catch {
+        bitmap = await createImageBitmap(file);
+      }
+      const scale = Math.min(TARGET_DIM / bitmap.width, TARGET_DIM / bitmap.height, 1);
+      const w = Math.round(bitmap.width * scale);
+      const h = Math.round(bitmap.height * scale);
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
+      bitmap.close?.();
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(b => b ? resolve(b) : reject(new Error("toBlob failed")), "image/jpeg", QUALITY);
+      });
+      canvas.width = 0; canvas.height = 0;
+      return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    }
+
+    function formatSize(b) {
+      if (b < 1024) return b + " B";
+      if (b < 1024 * 1024) return (b / 1024).toFixed(1) + " KB";
+      return (b / 1024 / 1024).toFixed(2) + " MB";
+    }
+
+    // =================== CROPPER ===================
+    const cropper = (() => {
+      const modal = document.getElementById("crop-modal");
+      const stage = document.getElementById("crop-stage");
+      const canvasWrap = document.getElementById("crop-canvas");
+      const imgEl = document.getElementById("crop-image");
+      const frame = document.getElementById("crop-frame");
+      const slider = document.getElementById("zoom-slider");
+      const zoomInBtn = document.getElementById("zoom-in");
+      const zoomOutBtn = document.getElementById("zoom-out");
+      const cancelBtn = document.getElementById("crop-cancel");
+      const confirmBtn = document.getElementById("crop-confirm");
+      const titleEl = document.getElementById("crop-title");
+
+      let state = null;
+      let resolveFn = null;
+
+      function open(file, opts) {
+        return new Promise(resolve => {
+          resolveFn = resolve;
+          titleEl.textContent = opts.title || "Adjust image";
+
+          // Scale the frame down if it doesn't fit the viewport, keeping its ratio.
+          const margin = 40;
+          const maxStageW = Math.min(window.innerWidth - 60, 380);
+          const maxStageH = Math.min(window.innerHeight - 280, 500);
+          let frameW = opts.frameW, frameH = opts.frameH;
+          if (frameW + margin > maxStageW) {
+            const s = (maxStageW - margin) / frameW;
+            frameW = Math.round(frameW * s); frameH = Math.round(frameH * s);
+          }
+          if (frameH + margin > maxStageH) {
+            const s = (maxStageH - margin) / frameH;
+            frameW = Math.round(frameW * s); frameH = Math.round(frameH * s);
+          }
+          const stageW = Math.max(frameW + margin, 280);
+          const stageH = Math.max(frameH + margin, 200);
+
+          frame.style.width = frameW + "px";
+          frame.style.height = frameH + "px";
+          stage.style.width = stageW + "px";
+          stage.style.height = stageH + "px";
+
+          const fileUrl = URL.createObjectURL(file);
+
+          imgEl.onload = () => {
+            const natW = imgEl.naturalWidth;
+            const natH = imgEl.naturalHeight;
+            // Min scale so image always covers the frame
+            const minScale = Math.max(frameW / natW, frameH / natH);
+            const maxScale = Math.max(minScale * 5, 1);
+            const startScale = minScale;
+            const tx = (stageW - natW * startScale) / 2;
+            const ty = (stageH - natH * startScale) / 2;
+
+            state = {
+              fileUrl, natW, natH, minScale, maxScale,
+              scale: startScale, tx, ty,
+              stageW, stageH, frameW, frameH,
+              outputW: opts.outputW, outputH: opts.outputH,
+              mime: opts.mime || "image/jpeg",
+              filename: file.name
+            };
+            slider.value = 0;
+            applyTransform();
+          };
+          imgEl.onerror = () => {
+            URL.revokeObjectURL(fileUrl);
+            close();
+            resolveFn?.(null);
+          };
+          imgEl.src = fileUrl;
+          modal.hidden = false;
+        });
+      }
+
+      function applyTransform() {
+        if (!state) return;
+        const { natW, natH, scale, tx, ty } = state;
+        canvasWrap.style.width = natW + "px";
+        canvasWrap.style.height = natH + "px";
+        canvasWrap.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+      }
+
+      function constrain() {
+        if (!state) return;
+        const { stageW, stageH, frameW, frameH, natW, natH, scale } = state;
+        const imgW = natW * scale, imgH = natH * scale;
+        const frameLeft = (stageW - frameW) / 2;
+        const frameTop = (stageH - frameH) / 2;
+        const minTx = frameLeft + frameW - imgW, maxTx = frameLeft;
+        const minTy = frameTop + frameH - imgH, maxTy = frameTop;
+        state.tx = Math.max(minTx, Math.min(maxTx, state.tx));
+        state.ty = Math.max(minTy, Math.min(maxTy, state.ty));
+      }
+
+      function setScale(newScale, cx, cy) {
+        if (!state) return;
+        const { minScale, maxScale, scale, tx, ty, stageW, stageH } = state;
+        const clamped = Math.max(minScale, Math.min(maxScale, newScale));
+        if (clamped === scale) return;
+        const px = cx ?? stageW / 2;
+        const py = cy ?? stageH / 2;
+        const imgX = (px - tx) / scale;
+        const imgY = (py - ty) / scale;
+        state.scale = clamped;
+        state.tx = px - imgX * clamped;
+        state.ty = py - imgY * clamped;
+        constrain();
+        applyTransform();
+        const t = (clamped - minScale) / (maxScale - minScale);
+        slider.value = Math.round(t * 100);
+      }
+
+      // Pan + pinch
+      const pointers = new Map();
+      let lastPanX = 0, lastPanY = 0;
+      let lastPinchDist = null;
+
+      stage.addEventListener("pointerdown", e => {
+        if (!state) return;
+        stage.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) { lastPanX = e.clientX; lastPanY = e.clientY; }
+        else if (pointers.size === 2) {
+          const pts = [...pointers.values()];
+          lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+      });
+      stage.addEventListener("pointermove", e => {
+        if (!state || !pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 1) {
+          const dx = e.clientX - lastPanX, dy = e.clientY - lastPanY;
+          lastPanX = e.clientX; lastPanY = e.clientY;
+          state.tx += dx; state.ty += dy;
+          constrain(); applyTransform();
+        } else if (pointers.size === 2) {
+          const pts = [...pointers.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (lastPinchDist) {
+            const factor = dist / lastPinchDist;
+            const rect = stage.getBoundingClientRect();
+            const cx = (pts[0].x + pts[1].x) / 2 - rect.left;
+            const cy = (pts[0].y + pts[1].y) / 2 - rect.top;
+            setScale(state.scale * factor, cx, cy);
+          }
+          lastPinchDist = dist;
+        }
+      });
+      function endPointer(e) {
+        pointers.delete(e.pointerId);
+        if (pointers.size < 2) lastPinchDist = null;
+      }
+      stage.addEventListener("pointerup", endPointer);
+      stage.addEventListener("pointercancel", endPointer);
+      stage.addEventListener("pointerleave", endPointer);
+
+      stage.addEventListener("wheel", e => {
+        if (!state) return;
+        e.preventDefault();
+        const rect = stage.getBoundingClientRect();
+        setScale(state.scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1),
+                 e.clientX - rect.left, e.clientY - rect.top);
+      }, { passive: false });
+
+      slider.addEventListener("input", () => {
+        if (!state) return;
+        const t = Number(slider.value) / 100;
+        setScale(state.minScale + t * (state.maxScale - state.minScale));
+      });
+      zoomInBtn.addEventListener("click", () => state && setScale(state.scale * 1.2));
+      zoomOutBtn.addEventListener("click", () => state && setScale(state.scale / 1.2));
+
+      cancelBtn.addEventListener("click", () => { close(); resolveFn?.(null); });
+      confirmBtn.addEventListener("click", async () => {
+        try {
+          const file = await produce();
+          close();
+          resolveFn?.(file);
+        } catch (err) {
+          console.error(err);
+          close();
+          resolveFn?.(null);
+        }
+      });
+
+      
+      document
+        .getElementById("use-full-image")
+        .addEventListener("click", useFullImage);
+
+      async function produce() {
+        if (!state) return null;
+        const { tx, ty, scale, stageW, stageH, frameW, frameH,
+                outputW, outputH, mime, filename } = state;
+        const frameLeft = (stageW - frameW) / 2;
+        const frameTop = (stageH - frameH) / 2;
+        // Source rect in original-image pixel space
+        const srcX = (frameLeft - tx) / scale;
+        const srcY = (frameTop - ty) / scale;
+        const srcW = frameW / scale;
+        const srcH = frameH / scale;
+
+        const c = document.createElement("canvas");
+        c.width = outputW; c.height = outputH;
+        const ctx2 = c.getContext("2d");
+        ctx2.fillStyle = "#ffffff";       // safe background for JPEG
+        ctx2.fillRect(0, 0, outputW, outputH);
+        ctx2.imageSmoothingQuality = "high";
+        ctx2.drawImage(imgEl, srcX, srcY, srcW, srcH, 0, 0, outputW, outputH);
+
+        return new Promise((resolve, reject) => {
+          c.toBlob(blob => {
+            if (!blob) return reject(new Error("toBlob failed"));
+            const ext = mime === "image/png" ? "png" : "jpg";
+            const base = filename.replace(/\.[^.]+$/, "");
+            resolve(new File([blob], `${base}_cropped.${ext}`, { type: mime }));
+          }, mime, 0.92);
+        });
+      }
+
+      async function resizeFullImage() {
+          if (!state) return null;
+
+          const {
+              natW,
+              natH,
+              outputW,
+              outputH,
+              mime,
+              filename
+          } = state;
+
+          const canvas = document.createElement("canvas");
+          canvas.width = outputW;
+          canvas.height = outputH;
+
+          const ctx = canvas.getContext("2d");
+
+          // White background
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, outputW, outputH);
+
+          // Fit image inside output while preserving aspect ratio
+          const scale = Math.min(
+              outputW / natW,
+              outputH / natH
+          );
+
+          const drawW = natW * scale;
+          const drawH = natH * scale;
+
+          const dx = (outputW - drawW) / 2;
+          const dy = (outputH - drawH) / 2;
+
+          ctx.imageSmoothingQuality = "high";
+
+          ctx.drawImage(
+              imgEl,
+              0,
+              0,
+              natW,
+              natH,
+              dx,
+              dy,
+              drawW,
+              drawH
+          );
+
+          return new Promise((resolve, reject) => {
+              canvas.toBlob(blob => {
+                  if (!blob) {
+                      reject(new Error("toBlob failed"));
+                      return;
+                  }
+
+                  const ext = mime === "image/png"
+                      ? "png"
+                      : "jpg";
+
+                  const base = filename.replace(/\.[^.]+$/, "");
+
+                  resolve(
+                      new File(
+                          [blob],
+                          `${base}_full.${ext}`,
+                          { type: mime }
+                      )
+                  );
+              }, mime, 0.92);
+          });
+      }
+
+      function close() {
+        modal.hidden = true;
+        if (state?.fileUrl) URL.revokeObjectURL(state.fileUrl);
+        imgEl.src = "";
+        state = null;
+      }
+
+      async function useFullImage() {
+          try {
+              const file = await resizeFullImage();
+              close();
+              resolveFn?.(file);
+          } catch (err) {
+              console.error(err);
+              close();
+              resolveFn?.(null);
+          }
+      }
+
+      window.useFullBtn = useFullImage;
+
+      return { open };
+    })();
+
+  })();
+  
+
+  </script>
+</body>
+</html>
