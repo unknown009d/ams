@@ -76,44 +76,85 @@
 /* == LOGIC FOR PROFILE PICTURE UPLOAD == */
 
 (function () {
-    var input = document.getElementById("photo-input");
-    if (!input) return;
+    var MAX_SIZE_MB = 10;
+    var MAX_BYTES = MAX_SIZE_MB * 1024 * 1024;
+    var ALLOWED = ["image/jpeg", "image/png", "image/webp"];
 
-    var preview   = document.getElementById("photo-preview");
+    var preview = document.getElementById("photo-preview");
     var nameLabel = document.getElementById("photo-filename");
-    var errorBox  = document.getElementById("photo-error");
-    var MAX_BYTES = 10 * 1024 * 1024;
-    var ALLOWED   = ["image/jpeg", "image/png", "image/webp"];
+    var errorBox = document.getElementById("photo-error");
 
-    input.addEventListener("change", function () {
-        errorBox.textContent = "";
-        var file = input.files && input.files[0];
+    var cameraInput = document.getElementById("photo-input");
+    var galleryInput = document.getElementById("photo-input-gallery");
 
-        if (!file) { nameLabel.textContent = "No file selected"; return; }
+    function formatSize(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+    }
 
-        if (ALLOWED.indexOf(file.type) === -1) {
-            errorBox.textContent = "Unsupported type. Use JPG, PNG or WEBP.";
-            input.value = "";
-            return;
-        }
+  function handleFile(file) {
+      errorBox.textContent = "";
 
-        if (file.size > MAX_BYTES) {
-            errorBox.textContent =
-                "Image is " + (file.size / (1024 * 1024)).toFixed(1) +
-                " MB. Maximum allowed is 5 MB.";
-            input.value = "";
-            return;
-        }
+      if (!file) {
+          nameLabel.textContent = "No file selected";
+          return;
+      }
 
-        nameLabel.textContent = file.name + " (" + formatSize(file.size) + ")";
+      if (ALLOWED.indexOf(file.type) === -1) {
+          errorBox.textContent =
+              "Unsupported type. Use JPG, PNG or WEBP.";
+          return;
+      }
 
-        var reader = new FileReader();
-        reader.onload = function (e) {
-            preview.src = e.target.result;
-            preview.style.display = "block";
-        };
-        reader.readAsDataURL(file);
-    });
+      if (file.size > MAX_BYTES) {
+          errorBox.textContent =
+              "Image is " +
+              (file.size / (1024 * 1024)).toFixed(1) +
+              " MB. Maximum allowed is " +
+              MAX_SIZE_MB +
+              " MB.";
+          return;
+      }
+
+      nameLabel.textContent =
+          file.name + " (" + formatSize(file.size) + ")";
+
+      var reader = new FileReader();
+
+      reader.onload = function (e) {
+          preview.src = e.target.result;
+          preview.style.display = "block";
+      };
+
+      reader.readAsDataURL(file);
+  }
+
+  cameraInput.addEventListener("change", function () {
+
+      var file = cameraInput.files[0];
+
+      if (!file) return;
+
+      handleFile(file);
+  });
+
+  galleryInput.addEventListener("change", function () {
+
+      var file = galleryInput.files[0];
+
+      if (!file) return;
+
+      // validate + preview
+      handleFile(file);
+
+      // copy gallery file into main upload input
+      var dt = new DataTransfer();
+      dt.items.add(file);
+
+      cameraInput.files = dt.files;
+  });
+  
 })();
 
 function formatSize(bytes) {

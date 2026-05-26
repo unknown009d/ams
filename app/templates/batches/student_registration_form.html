@@ -881,7 +881,7 @@
         <br>
 
         <div class="form-group full">
-            <label for="photo-input">Student Photo <span class="required">*</span></label>
+            <label for="photo-input">Student Photo</label>
 
             <div class="photo-upload">
                 <img
@@ -894,13 +894,19 @@
                 {% if not student_profile.photo or user.role == "admin" or user.role == "teacher" %}
                     <div class="photo-upload-controls">
                         <label for="photo-input" class="upload-btn">Take Photo</label>
+                        <label for="photo-input-gallery" class="upload-btn"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-images-icon lucide-images"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></svg></label>
                         <input
                             type="file"
                             id="photo-input"
                             name="photo"
                             accept="image/*"
                             capture="user"
-                            required
+                            class="visually-hidden"
+                        >
+                        <input
+                            type="file"
+                            id="photo-input-gallery"
+                            accept="image/*"
                             class="visually-hidden"
                         >
                         <span id="photo-filename" class="photo-filename">No file selected</span>
