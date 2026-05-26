@@ -527,14 +527,17 @@
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr>
+                  <tr>
                         <th>Sl no.</th>
                         <th>Roll Number</th>
                         <th>Student</th>
-                        <th>Email</th>
                         <th>Aadhaar No</th>
-                        <th>Status</th>
-                        <th>Registered At</th>
+                        <th>APAAR ID</th>
+                        <th>Mobile</th>
+                        <th>Gender</th>
+                        <th>Caste</th>
+                        
+                        
                         <th>Action</th>
                     </tr>
                 </thead>
@@ -562,26 +565,36 @@
                                         </span>
                                     </div>
                                 </td>
-
-                                <td class="email">
-                                    {{ item.student.user.email }}
-                                </td>
-
                                 <td>
                                     <span class="pill">
                                         {{ item.student.aadhar_no|default:"Not Added" }}
                                     </span>
                                 </td>
-
+                                 <td>
+                                    <span class="pill">
+                                        {{ item.student.apaar_id|default:"Not Added" }}
+                                    </span>
+                                </td>
+                                 <td>
+                                    <span class="pill">
+                                        {{ item.student.phone_number|default:"Not Added" }}
+                                    </span>
+                                </td>
                                 <td>
-                                    <span class="pill pill-success">
-                                        Approved
+                                    <span class="pill">
+                                        {{ item.student.gender|default:"Not Added" }}
                                     </span>
                                 </td>
 
                                 <td>
-                                    {{ item.created_at|date:"d-m-Y h:i A" }}
+                                    <span class="pill">
+                                        {{ item.student.category|default:"Not Added" }}
+                                    </span>
                                 </td>
+
+                               
+
+                             
 
                                 <td>
                                     <div class="row-actions">
