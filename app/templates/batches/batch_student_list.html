@@ -582,20 +582,15 @@
                                 </td>
                                 <td>
                                     <span class="pill">
-                                        {{ item.student.gender|default:"Not Added" }}
+                                        {{ item.student.gender|upper|default:"Not Added" }}
                                     </span>
                                 </td>
 
                                 <td>
                                     <span class="pill">
-                                        {{ item.student.category|default:"Not Added" }}
+                                        {{ item.student.category|upper|default:"Not Added" }}
                                     </span>
                                 </td>
-
-                               
-
-                             
-
                                 <td>
                                     <div class="row-actions">
 
