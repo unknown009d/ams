@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Batch Students</title>
 
     <style>
@@ -22,9 +22,7 @@
             --shadow: 0 18px 45px rgba(15, 23, 42, 0.09);
             --radius: 22px;
             --warning: #f59e0b;
-            --warning-dark: #b45309;
             --warning-soft: #fef3c7;
-            --warning-border: #fcd34d;
             --warning-text: #92400e;
             --warning-bg: #fff7ed;
             --export-to-excel: #1D6F42;
@@ -53,6 +51,21 @@
         .page {
             max-width: 1250px;
             margin: 0 auto;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .back-link:hover {
+            color: var(--primary);
         }
 
         .topbar {
@@ -93,7 +106,7 @@
 
         .meta-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(4, 1fr);
             gap: 14px;
         }
 
@@ -118,6 +131,21 @@
             font-weight: 900;
             color: var(--text);
             line-height: 1.4;
+        }
+
+        .stats-scroll {
+            width:100%;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .stats-grid .meta-card {
+            min-width: 100px
         }
 
         .card {
@@ -147,6 +175,13 @@
             font-size: 14px;
         }
 
+        .btn-together {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
         .count-badge {
             background: var(--primary-soft);
             color: var(--primary);
@@ -168,7 +203,6 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 1050px;
         }
 
         th {
@@ -188,6 +222,7 @@
             border-bottom: 1px solid var(--border);
             font-size: 14px;
             vertical-align: middle;
+            white-space: nowrap;
         }
 
         tr:last-child td {
@@ -209,16 +244,6 @@
             color: var(--text);
         }
 
-        .student-sub {
-            color: var(--muted);
-            font-size: 12px;
-        }
-
-        .email {
-            color: var(--muted);
-            word-break: break-word;
-        }
-
         .pill {
             display: inline-flex;
             background: #f9fafb;
@@ -229,18 +254,6 @@
             color: #374151;
             font-weight: 800;
             white-space: nowrap;
-        }
-
-        .pill-success {
-            background: var(--success-soft);
-            color: var(--success);
-            border-color: #bbf7d0;
-        }
-
-        .pill-warning {
-            background: var(--warning-soft);
-            color: var(--warning);
-            border-color: #fde68a;
         }
 
         .row-actions {
@@ -264,56 +277,54 @@
             justify-content: center;
             min-height: 40px;
             white-space: nowrap;
+            gap: 6px;
         }
 
         .btn:hover {
             background: var(--primary-dark);
         }
 
-        .btn-excel{
+        .btn-excel {
             background-color: var(--export-to-excel);
-            color: white;
-            transition: background-color 200ms ease-in-out;
-            &:hover{
-                background-color: var(--export-to-excel-dark);
-            }
         }
 
-        .btn-sql{
+        .btn-excel:hover {
+            background-color: var(--export-to-excel-dark);
+        }
+
+        .btn-sql {
             background-color: var(--export-to-sql);
-            color: white;
-            transition: background-color 200ms ease-in-out;
-            &:hover{
-                background-color: var(--export-to-sql-dark);
-            }
         }
 
-        .btn-soft {
-            background: white;
-            color: var(--text);
-            border: 1px solid var(--border);
+        .btn-sql:hover {
+            background-color: var(--export-to-sql-dark);
         }
 
-        .btn-soft:hover {
-            background: #f8fafc;
-        }
-
-        .btn-preview {
-            background: var(--success-soft);
-            color: var(--success);
-            border: 1px solid #bbf7d0;
-        }
-
-        .btn-preview:hover {
-            background: #dcfce7;
-        }
-
-        .btn-edit{
+        .btn-edit {
             background-color: var(--warning-bg);
             color: var(--warning-text);
-            &:hover{
-                background-color: var(--warning-soft);
-            }
+        }
+
+        .btn-edit:hover {
+            background-color: var(--warning-soft);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 2rem;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: #fff;
+        }
+
+        .btnwithicon {
+            display: flex;
+            gap: 0.5rem;
+            font-weight: 600;
         }
 
         .empty {
@@ -323,14 +334,6 @@
             font-weight: 800;
         }
 
-        .footer-actions {
-            margin-top: 20px;
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
         @media (max-width: 900px) {
             .meta-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -338,6 +341,7 @@
         }
 
         @media (max-width: 768px) {
+
             body {
                 padding: 12px;
             }
@@ -359,89 +363,36 @@
 
             .top-actions {
                 margin-top: 14px;
-                display: grid;
-                grid-template-columns: 1fr;
+                overflow-x: auto;
+                flex-wrap: nowrap;
+            }
+
+            .top-actions .btn {
+                flex-shrink: 0;
+                width: auto;
             }
 
             .meta-grid {
                 grid-template-columns: 1fr;
             }
 
-            .count-badge {
-                display: inline-flex;
-                margin-top: 12px;
-                width: 100%;
-                justify-content: center;
+            .btn-together {
+                margin-top: 14px;
+                overflow-x: auto;
+                flex-wrap: nowrap;
             }
 
-            .footer-actions {
-                display: grid;
-                grid-template-columns: 1fr;
+            .btn-together > * {
+                flex-shrink: 0;
             }
 
-            .btn {
-                width: 100%;
+            .table-wrap {
+                overflow-x: auto;
             }
-        }
-        
-        .back-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--text);
-            text-decoration: none;
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 18px;
-        }
 
-        .back-link:hover {
-            color: var(--primary);
-        }
-
-        .btnwithicon{
-            display: flex;
-            gap: 0.5rem;
-            font-weight: 600;
-        }
-        .btn-together{
-            display: flex;
-            gap: 0.8rem;
-            align-items: end;
-        }
-        .btn-outline{
-            background-color: transparent;
-            border: 1px solid var(--primary);
-            color: var(--primary);
-            border-radius: 2rem;
-            transition: background-color 200ms, color 200ms;
-            &:hover{
-                background-color: var(--primary);
-                color: #fff;
+            table {
+                min-width: 1050px;
             }
-        }
-        .card{
-            .section-header{
-                .btn{
-                    font-size: 13px;
-                    height: fit-content;
-                }
-            }
-        }
-        .stats-scroll {
-            width:100%;
-            margin-bottom: 1rem;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
-            flex-wrap: wrap;
-            gap: 14px;
-        }
-
-        .stats-grid .meta-card {
-            min-width: 100px
         }
     </style>
 </head>
@@ -451,11 +402,16 @@
 <div class="page">
 
     <a href="javascript:history.back()" class="back-link">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg> Back
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m15 18-6-6 6-6"/>
+        </svg>
+        Back
     </a>
 
     <section class="topbar">
+
         <div class="topbar-head">
+
             <div>
                 <h1>Students in Batch</h1>
                 <p class="subtitle">
@@ -464,29 +420,25 @@
             </div>
 
             <div class="top-actions">
-                <a
-                    href="{% url 'export_batch_students_sql' batch.id %}"
-                    class="btn btn-sql btnwithicon"
-                >
+
+                <a href="{% url 'export_batch_students_sql' batch.id %}" class="btn btn-sql btnwithicon">
                     Export SQL
-                    {% include "../icons/sql.html" %}
                 </a>
-                <a
-                    href="{% url 'export_batch_students_csv' batch.id %}"
-                    class="btn btn-excel btnwithicon"
-                >
+
+                <a href="{% url 'export_batch_students_csv' batch.id %}" class="btn btn-excel btnwithicon">
                     Export CSV
-                    {% include "../icons/csv.html" %}
                 </a>
+
                 <a href="{% url 'print_batch_student_forms' batch.id %}" class="btn btnwithicon" target="_blank">
                     Print All Forms
-                    {% include "../icons/print.html" %}
                 </a>
 
             </div>
+
         </div>
 
         <div class="meta-grid">
+
             <div class="meta-card">
                 <div class="meta-label">Batch</div>
                 <div class="meta-value">{{ batch.name }}</div>
@@ -518,24 +470,31 @@
                 <div class="meta-label">Created At</div>
                 <div class="meta-value">{{ batch.created_at|date:"d-m-Y h:i A" }}</div>
             </div>
+
         </div>
+
     </section>
 
     <section class="card">
+
         <div class="section-header">
+
             <div>
                 <h2>Registered Students</h2>
                 <p>Only approved students linked with this batch are listed below.</p>
             </div>
 
             <div class="btn-together">
+
                 <a href="{% url 'batch_attendance_report' batch.id %}" class="btn btn-outline btnwithicon">
                     Attendance Report
-                    {% include "../icons/sheets.html" %}
                 </a>
+
             </div>
+
         </div>
 
+        <!-- SCROLLABLE SECTION ADDED HERE -->
         <div class="stats-scroll">
 
             <div class="stats-grid">
@@ -578,6 +537,8 @@
             </div>
 
         </div>
+
+        <br>
 
         <div class="table-wrap">
 
@@ -660,7 +621,7 @@
                                             class="btn btn-edit"
                                             title="Edit Student"
                                         >
-                                            {% include "../icons/edit.html" %}
+                                            Edit
                                         </a>
 
                                     </div>
@@ -686,7 +647,6 @@
             </table>
 
         </div>
-
 
     </section>
 

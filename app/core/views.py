@@ -42,6 +42,7 @@ from attendance.models import Attendance
 from batches.forms import CentreForm
 from django.db.models import Count, Q
 
+from students.utils import process_uploaded_photo
 from django.core.exceptions import ValidationError
 from .forms import AttendanceSessionEditForm
 

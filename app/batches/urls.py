@@ -140,16 +140,4 @@ urlpatterns = [
         name="check_aadhar_exists",
     ),
 
-    path(
-        "complete-profile/",
-        views.complete_profile,
-        name="complete_profile"
-    ),
-
-    path(
-        "internal-media-auth",
-        views.media_auth,
-        name="media_auth"
-    ),
-
 ]

@@ -1,4 +1,3 @@
-{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -83,12 +82,6 @@
             font-size: 30px;
             font-weight: 900;
             margin-bottom: 16px;
-            overflow: hidden;
-            img{
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-            }
         }
 
         .profile-card h1 {
@@ -456,11 +449,7 @@
 
         <aside class="profile-card">
             <div class="avatar">
-                {% if student_profile.photo %}
-                    <img src="{% if student_profile.photo %}{{ student_profile.photo.url }}{% else %}{% static 'who.png' %}{% endif %}" alt="{{ request.user.full_name|first|upper }}">
-                {% else %}
-                    {{ request.user.full_name|first|upper }}
-                {% endif %}
+                {{ request.user.full_name|first|upper }}
             </div>
 
             <h1>Student Dashboard</h1>

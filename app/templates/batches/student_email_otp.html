@@ -8,7 +8,6 @@
 {% block head %}
     <link rel="stylesheet" href="{% static 'extra.css' %}">
     <script src="{% static 'main.js' %}" defer></script>
-    <link rel="stylesheet" href="{% static 'extra.css' %}">
     <style>
         :root {
             --primary: #2563eb;
@@ -329,18 +328,6 @@
                 height: 52px;
             }
         }
-        .btn-together{
-            display: flex;
-            gap: 0.8rem;
-            align-items: end;
-        }
-        .seperator-p{
-            margin: 1rem;
-            margin-top: 2rem;
-            opacity: 0.4;
-            font-size: .8rem;
-            text-align: center;
-        }
     </style>
 {% endblock %}
 
@@ -474,7 +461,6 @@
                     placeholder="Enter email address"
                     required
                     {% if block_remaining_seconds %}disabled{% endif %}
-                    {% if show_otp %}readonly{% endif %}
                 >
 
             </div>
@@ -615,32 +601,6 @@
                             Verify OTP
                         </button>
 
-                        <hr class="seperator-p"></hr>
-
-                        <div class="btn-together">
-                            <button
-                                type="submit"
-                                name="action"
-                                value="send_otp"
-                                class="btn btn-link"
-                                id="resend_otp_button"
-                                formnovalidate
-                                disabled
-                            >
-                                Resend in 60s
-                            </button>
-
-                            <button
-                                type="submit"
-                                name="action"
-                                value="reset_email"
-                                class="btn btn-link"
-                                formnovalidate
-                            >
-                                Change Email
-                            </button>
-                        </div>
-
                     {% else %}
 
                         <button
@@ -672,37 +632,4 @@
 
     </div>
 </div>
-{% if not page_mode == "signin" %}
-    {% if not manual_mode %}
-        {% if show_otp %}
-            <script>
-                document.addEventListener("DOMContentLoaded", () => {
-
-                    const resendBtn = document.getElementById("resend_otp_button");
-
-                    if (!resendBtn) return;
-
-                    let seconds = 60;
-
-                    const interval = setInterval(() => {
-
-                        seconds--;
-
-                        resendBtn.textContent = `Resend in ${seconds}s`;
-
-                        if (seconds <= 0) {
-
-                            clearInterval(interval);
-
-                            resendBtn.disabled = false;
-                            resendBtn.textContent = "Resend OTP";
-                        }
-
-                    }, 1000);
-
-                });
-            </script>
-        {% endif %}
-    {% endif %}
-{% endif %}
 {% endblock %}

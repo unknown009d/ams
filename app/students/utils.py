@@ -1,59 +1,29 @@
 import io
-import os
 from PIL import Image, ImageOps
+from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.core.exceptions import ValidationError
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
+import os
 
 
-MAX_UPLOAD_SIZE = 10 * 1024 * 1024   # hard reject above this (safety net)
-IMAGE_EXTENSIONS = ("jpg", "jpeg", "png", "webp")
-
-# Per-document settings. Tune target_size if files end up too big/small.
-DOCUMENT_CONFIGS = {
-    "photo": {
-        "upload_dir":    "students",
-        "allow_pdf":     False,
-        "max_dimension": 1280,
-        "target_size":   500 * 1024,            # 500 KB
-    },
-    "signature": {
-        "upload_dir":    "students_signatures",
-        "allow_pdf":     False,
-        "max_dimension": 1000,
-        "target_size":   300 * 1024,            # 300 KB
-    },
-    "aadhar_card": {
-        "upload_dir":    "students_aadhar_cards",
-        "allow_pdf":     True,                  # PDFs accepted, stored as-is
-        "max_dimension": 1800,                  # higher so card text stays readable
-        "target_size":   1024 * 1024,           # 1 MB
-    },
-    "apaar_card": {
-        "upload_dir":    "students_apaar_cards",
-        "allow_pdf":     True,
-        "max_dimension": 1800,
-        "target_size":   1024 * 1024,           # 1 MB
-    },
-}
+MAX_UPLOAD_SIZE = 10 * 1024 * 1024   # hard reject above 10 MB
+TARGET_SIZE     = 2 * 1024 * 1024   # compress down to ~2 MB
+MAX_DIMENSION   = 1600              # px, longest side
 
 
-def _clean_first_name(full_name):
-    if not full_name:
-        return "student"
-    parts = full_name.lower().split(".")[-1].strip().split()
-    return parts[0] if parts else "student"
+def compress_uploaded_photo(uploaded_file):
+    """Validate size, then return a compressed (<=~2MB) JPEG file."""
+    if uploaded_file.size > MAX_UPLOAD_SIZE:
+        raise ValidationError(
+            "Image is %.1f MB. Maximum allowed is 10 MB."
+            % (uploaded_file.size / (1024 * 1024))
+        )
 
+    img = Image.open(uploaded_file)
+    img = ImageOps.exif_transpose(img)  # fix rotation from phone cameras
 
-def _aadhar_suffix(aadhar_no):
-    return aadhar_no[-4:] if aadhar_no and len(aadhar_no) >= 4 else "0000"
-
-
-def _compress_image_to_target(image_file, max_dimension, target_size):
-    """Open, EXIF-rotate, downscale, then step quality down until under target."""
-    img = Image.open(image_file)
-    img = ImageOps.exif_transpose(img)
-
+    # Flatten transparency, force RGB for JPEG
     if img.mode in ("RGBA", "LA", "P"):
         background = Image.new("RGB", img.size, (255, 255, 255))
         img = img.convert("RGBA")
@@ -62,95 +32,104 @@ def _compress_image_to_target(image_file, max_dimension, target_size):
     else:
         img = img.convert("RGB")
 
-    img.thumbnail((max_dimension, max_dimension), Image.LANCZOS)
+    # Shrink oversized dimensions (this alone usually gets you under 2 MB)
+    img.thumbnail((MAX_DIMENSION, MAX_DIMENSION), Image.LANCZOS)
 
+    # Step quality down until under target
     buffer = io.BytesIO()
     quality = 90
     while quality >= 30:
-        buffer.seek(0); buffer.truncate(0)
+        buffer.seek(0)
+        buffer.truncate(0)
         img.save(buffer, format="JPEG", quality=quality, optimize=True)
-        if buffer.tell() <= target_size:
+        if buffer.tell() <= TARGET_SIZE:
             break
         quality -= 10
 
     buffer.seek(0)
-    return buffer
+    new_name = uploaded_file.name.rsplit(".", 1)[0] + ".jpg"
 
+    return InMemoryUploadedFile(
+        buffer, "photo", new_name, "image/jpeg",
+        buffer.getbuffer().nbytes, None
+    )
 
-def _delete_existing_files(upload_dir, base_filename, possible_extensions, old_file=None):
-    """Remove the old file (if given) plus anything in upload_dir matching base_filename.*"""
-    if old_file:
-        old_path = old_file.name
+def process_uploaded_photo(photo, full_name, aadhar_no, old_photo=None):
+
+    allowed_extensions = ["jpg", "jpeg", "png"]
+
+    ext = photo.name.split(".")[-1].lower()
+
+    if ext not in allowed_extensions:
+        raise ValidationError(
+            "Only JPG, JPEG and PNG files are allowed."
+        )
+
+    photo = compress_uploaded_photo(photo)
+
+    # =========================
+    # NEW FILE NAME
+    # =========================
+    clean_name = full_name.lower().split(".")[-1].strip().split()[0]
+
+    last4 = "0000"
+
+    if aadhar_no and len(aadhar_no) >= 4:
+        last4 = aadhar_no[-4:]
+
+    base_filename = f"{clean_name}_{last4}"
+
+    new_filename = f"{base_filename}.{ext}"
+
+    upload_dir = "students"
+
+    upload_path = f"{upload_dir}/{new_filename}"
+
+    # =========================
+    # DELETE PREVIOUS PHOTO
+    # EVEN IF NAME/AADHAAR CHANGED
+    # =========================
+
+    if old_photo:
+
+        old_path = old_photo.name
+
         if default_storage.exists(old_path):
             default_storage.delete(old_path)
 
-        old_base = os.path.splitext(os.path.basename(old_path))[0]
-        for ext in possible_extensions:
-            candidate = f"{upload_dir}/{old_base}.{ext}"
-            if default_storage.exists(candidate):
-                default_storage.delete(candidate)
+        # REMOVE OLD FILES WITH SAME BASE NAME
+        old_base = os.path.splitext(
+            os.path.basename(old_path)
+        )[0]
 
-    for ext in possible_extensions:
-        candidate = f"{upload_dir}/{base_filename}.{ext}"
-        if default_storage.exists(candidate):
-            default_storage.delete(candidate)
+        for old_ext in allowed_extensions:
 
+            old_file = f"{upload_dir}/{old_base}.{old_ext}"
 
-def process_uploaded_document(uploaded_file, doc_type, full_name, aadhar_no, old_file=None):
-    """
-    Validate, compress (if image), rename, and save a student document.
+            if default_storage.exists(old_file):
+                default_storage.delete(old_file)
 
-    Naming convention: {firstname}_{last4_aadhar}.{jpg|pdf}
-    Returns the saved storage path (string).
-    """
-    if doc_type not in DOCUMENT_CONFIGS:
-        raise ValidationError(f"Unknown document type: {doc_type}")
+    # =========================
+    # DELETE CURRENT SAME-NAME FILES
+    # =========================
 
-    config = DOCUMENT_CONFIGS[doc_type]
+    for old_ext in allowed_extensions:
 
-    # Hard size ceiling — sanity check against truly huge uploads
-    if uploaded_file.size > MAX_UPLOAD_SIZE:
-        raise ValidationError(
-            "File is %.1f MB. Maximum allowed is %d MB."
-            % (uploaded_file.size / (1024 * 1024), MAX_UPLOAD_SIZE // (1024 * 1024))
-        )
+        old_file = f"{upload_dir}/{base_filename}.{old_ext}"
 
-    # Allowed extensions for this doc type
-    ext = uploaded_file.name.rsplit(".", 1)[-1].lower() if "." in uploaded_file.name else ""
-    allowed = list(IMAGE_EXTENSIONS)
-    if config["allow_pdf"]:
-        allowed.append("pdf")
+        if default_storage.exists(old_file):
+            default_storage.delete(old_file)
 
-    if ext not in allowed:
-        raise ValidationError(
-            "Only %s files are allowed for this document."
-            % ", ".join(e.upper() for e in allowed)
-        )
+    # =========================
+    # SAVE NEW FILE
+    # =========================
 
-    # Compress images; PDFs pass through unchanged
-    if ext == "pdf":
-        content = uploaded_file.read()
-        final_ext = "pdf"
-    else:
-        compressed = _compress_image_to_target(
-            uploaded_file,
-            max_dimension=config["max_dimension"],
-            target_size=config["target_size"],
-        )
-        content = compressed.read()
-        final_ext = "jpg"
+    file_content = photo.read()
 
-    # Build filename
-    base_filename = f"{_clean_first_name(full_name)}_{_aadhar_suffix(aadhar_no)}"
-    upload_path = f"{config['upload_dir']}/{base_filename}.{final_ext}"
-
-    # Clean up old versions
-    _delete_existing_files(
-        upload_dir=config["upload_dir"],
-        base_filename=base_filename,
-        possible_extensions=allowed,
-        old_file=old_file,
+    saved_path = default_storage.save(
+        upload_path,
+        ContentFile(file_content)
     )
 
-    # Save and return the storage path
-    return default_storage.save(upload_path, ContentFile(content))
+    return saved_path
+    

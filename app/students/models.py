@@ -50,15 +50,8 @@ class StudentProfile(models.Model):
     pin_code = models.CharField(max_length=6, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
 
-    signature   = models.ImageField(upload_to="student_signatures/", null=True, blank=True)
-    aadhar_card = models.FileField (upload_to="student_documents/aadhar/", null=True, blank=True)
-    apaar_card  = models.FileField (upload_to="student_documents/apaar/",  null=True, blank=True)
-
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
-    def is_profile_complete(self):
-        return bool(self.photo and self.signature and self.aadhar_card and self.apaar_card)
 
     def __str__(self):
         return f"{self.full_name} ({self.id})"
