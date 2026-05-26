@@ -27,7 +27,7 @@ from .forms import (
     BatchEditForm
 )
 
-from students.utils import process_uploaded_photo
+from students.utils import process_uploaded_document
 from django.core.exceptions import ValidationError
 
 
@@ -2132,7 +2132,6 @@ def _extract_student_form_data(request, include_password=False):
         "city": request.POST.get("city", "").strip() or None,
         "district": request.POST.get("district", "").strip() or None,
         "state": request.POST.get("state", "").strip() or None,
-        "photo": request.FILES.get("photo"),
     }
 
     if include_password:
@@ -2262,24 +2261,6 @@ def manual_register_student_form(request, batch_id):
                 message="This student is already registered in this batch.",
             )
 
-        processed_photo = None
-        if data["photo"]:
-            try:
-                processed_photo = process_uploaded_photo(
-                    photo=data["photo"],
-                    full_name=data["full_name"],
-                    aadhar_no=data["aadhar_no"],
-                )
-            except ValidationError as e:
-                return _registration_error(
-                    request,
-                    batch=batch,
-                    email=email,
-                    public_mode=False,
-                    manual_mode=True,
-                    message=e.message,
-                )
-
         random_password = get_random_string(length=10)
         created_user = False
 
@@ -2307,9 +2288,6 @@ def manual_register_student_form(request, batch_id):
 
                 student_profile, _ = StudentProfile.objects.get_or_create(user=user)
                 _apply_student_profile_from_data(student_profile, data)
-
-                if processed_photo is not None:
-                    student_profile.photo = processed_photo
 
                 student_profile.save()
 
@@ -2497,19 +2475,6 @@ def student_registration_form(request, token):
                 student_profile, _ = StudentProfile.objects.get_or_create(user=user)
                 _apply_student_profile_from_data(student_profile, data)
 
-                photo = data["photo"]
-                if photo:
-                    try:
-                        new_photo = process_uploaded_photo(
-                            photo=photo,
-                            full_name=data["full_name"],
-                            aadhar_no=data["aadhar_no"],
-                            old_photo=student_profile.photo
-                        )
-                        student_profile.photo = new_photo
-                    except ValidationError as e:
-                        raise ValidationError(e.message)
-
                 student_profile.save()
 
                 BatchStudent.objects.create(
@@ -2591,3 +2556,48 @@ def check_aadhar_exists(request):
     return JsonResponse({
         "exists": exists
     })
+
+COMPLETE_PROFILE_TEMPLATE = "batches/complete_profile.html"
+DOC_FIELDS = ("photo", "signature", "aadhar_card", "apaar_card")
+
+@login_required
+def complete_profile(request):
+    if request.user.role != "student":
+        return redirect_dashboard(request.user)
+
+    profile, _ = StudentProfile.objects.get_or_create(user=request.user)
+
+    if request.method == "POST":
+        errors = []
+
+        for field_name in DOC_FIELDS:
+            uploaded = request.FILES.get(field_name)
+            if not uploaded:
+                continue
+            try:
+                saved_path = process_uploaded_document(
+                    uploaded_file=uploaded,
+                    doc_type=field_name,
+                    full_name=profile.full_name or request.user.full_name,
+                    aadhar_no=profile.aadhar_no,
+                    old_file=getattr(profile, field_name) or None,
+                )
+                setattr(profile, field_name, saved_path)
+            except ValidationError as e:
+                errors.append(f"{field_name.replace('_', ' ').title()}: {e.message}")
+
+        profile.save()  # persist whichever uploads succeeded
+
+        for err in errors:
+            messages.error(request, err)
+
+        if errors:
+            return render(request, COMPLETE_PROFILE_TEMPLATE, {"profile": profile})
+
+        if profile.is_profile_complete():
+            messages.success(request, "Profile completed!")
+            return redirect_dashboard(request.user)
+
+        messages.info(request, "Please upload the remaining documents.")
+        
+    return render(request, COMPLETE_PROFILE_TEMPLATE, {"profile": profile})

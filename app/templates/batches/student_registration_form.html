@@ -512,10 +512,6 @@
                         {% if request.POST.gender == "female" %}selected{% endif %}
                     >
                         Female</option>
-                    <option value="other" 
-                        {% if request.POST.gender == "other" %}selected{% endif %}
-                    >
-                        Other</option>
                 </select>
             </div>
 
@@ -542,7 +538,6 @@
                     <option value="sc" {% if request.POST.category == "sc" %}selected{% endif %}>SC</option>
                     <option value="st" {% if request.POST.category == "st" %}selected{% endif %}>ST</option>
                     <option value="obc" {% if request.POST.category == "obc" %}selected{% endif %}>OBC</option>
-                    <option value="other" {% if request.POST.category == "other" %}selected{% endif %}>Other</option>
                 </select>
             </div>
 
@@ -556,7 +551,6 @@
                     <option value="muslim" {% if request.POST.religion == "muslim" %}selected{% endif %}>Muslim</option>
                     <option value="christian" {% if request.POST.religion == "chirstian" %}selected{% endif %}>Christian</option>
                     <option value="buddhist" {% if request.POST.religion == "buddhist" %}selected{% endif %}>Buddhist</option>
-                    <option value="other" {% if request.POST.religion == "other" %}selected{% endif %}>Other</option>
                 </select>
             </div>
 
@@ -881,35 +875,6 @@
         </div>
         <br>
 
-        <div class="form-group full">
-            <label for="photo-input">Student Photo <span class="required">*</span></label>
-
-            <div class="photo-upload">
-                <img
-                    id="photo-preview"
-                    class="photo-preview"
-                    src="{% if student_profile.photo %}{{ student_profile.photo.url }}{% else %}{% static 'who.png' %}{% endif %}"
-                    alt="Student photo preview"
-                >
-
-                {% if not student_profile.photo or user.role == "admin" or user.role == "teacher" %}
-                    <div class="photo-upload-controls">
-                        <label for="photo-input" class="upload-btn">Take Photo</label>
-                        <input
-                            type="file"
-                            id="photo-input"
-                            name="photo"
-                            accept="image/*"
-                            required
-                            class="visually-hidden"
-                        >
-                        <span id="photo-filename" class="photo-filename">No file selected</span>
-                        <p id="photo-error" class="photo-error"></p>
-                        <p class="note">JPG, PNG or WEBP. Max 10 MB. Large images are compressed automatically.</p>
-                    </div>
-                {% endif %}
-            </div>
-        </div>
         <div class="actions">
             <button type="submit">
                 Register
@@ -1382,94 +1347,6 @@
 
     validateAadhar();
 
-    const photoInput = document.getElementById("photo-input");
-    const photoPreview = document.getElementById("photo-preview");
-    const photoFilename = document.getElementById("photo-filename");
-    const photoError = document.getElementById("photo-error");
-
-    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB hard ceiling
-    const TARGET_MAX_DIM = 1280;            // longest side after resize
-    const JPEG_QUALITY = 0.82;
-
-    let currentObjectUrl = null;
-
-    photoInput.addEventListener("change", async (e) => {
-        photoError.textContent = "";
-        const file = e.target.files?.[0];
-        if (!file) return;
-
-        if (file.size > MAX_FILE_SIZE) {
-            photoError.textContent =
-                "Photo is too large. Please retake at a lower camera resolution.";
-            photoInput.value = "";
-            return;
-        }
-
-        photoFilename.textContent = file.name;
-
-        try {
-            const compressed = await compressImage(file);
-
-            // Swap the original (huge) file for the compressed one
-            const dt = new DataTransfer();
-            dt.items.add(compressed);
-            photoInput.files = dt.files;
-
-            if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-            currentObjectUrl = URL.createObjectURL(compressed);
-            photoPreview.src = currentObjectUrl;
-        } catch (err) {
-            console.error(err);
-            photoError.textContent =
-                "Could not process the photo on this device. " +
-                "Try a smaller image or pick one from your gallery.";
-            photoInput.value = "";
-        }
-    });
-
-    async function compressImage(file) {
-        let bitmap;
-        try {
-            // Only ONE resize dimension → aspect ratio is preserved automatically
-            bitmap = await createImageBitmap(file, {
-                resizeWidth: TARGET_MAX_DIM,
-                resizeQuality: "medium",
-                imageOrientation: "from-image", // respect EXIF rotation
-            });
-        } catch {
-            bitmap = await createImageBitmap(file);
-        }
-
-        // For portrait images, height may still exceed TARGET_MAX_DIM after the
-        // resizeWidth-only decode. Constrain the longest side here, aspect preserved.
-        const scale = Math.min(
-            TARGET_MAX_DIM / bitmap.width,
-            TARGET_MAX_DIM / bitmap.height,
-            1
-        );
-        const w = Math.round(bitmap.width * scale);
-        const h = Math.round(bitmap.height * scale);
-
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
-        bitmap.close?.();
-
-        const blob = await new Promise((resolve, reject) => {
-            canvas.toBlob(
-                b => b ? resolve(b) : reject(new Error("toBlob failed")),
-                "image/jpeg",
-                JPEG_QUALITY
-            );
-        });
-
-        canvas.width = 0;
-        canvas.height = 0;
-
-        return new File([blob], "photo.jpg", { type: "image/jpeg" });
-    }
-    
 </script>
 </body>
 </html>

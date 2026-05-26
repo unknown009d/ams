@@ -140,4 +140,10 @@ urlpatterns = [
         name="check_aadhar_exists",
     ),
 
+    path(
+        "complete-profile/",
+        views.complete_profile,
+        name="complete_profile"
+    ),
+
 ]
