@@ -236,6 +236,15 @@
             border-radius: 14px;
             font-size: 13px;
             line-height: 1.5;
+            display: flex;
+            align-items: center;
+            @media only screen and (max-width: 560px) {
+                align-items: flex-start;
+                svg{
+                    transform: scale(1.4);
+                }
+            }
+            gap: 0.8rem;
         }
 
         .actions {
@@ -358,6 +367,58 @@
             height: 1px;
             opacity: 0;
             pointer-events: none;
+        }
+        .consent-check {
+            flex-direction: row;
+            align-items: flex-start;
+            gap: 12px;
+
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+
+            background: #f8fafc;
+
+            margin-top: 6px;
+            border-radius: 6px;
+        }
+
+        .consent-check input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+
+            margin-top: 2px;
+
+            accent-color: var(--primary);
+
+            cursor: pointer;
+
+            flex-shrink: 0;
+        }
+
+        .consent-check label {
+            font-size: 14px;
+            line-height: 1.6;
+            font-weight: 600;
+            color: #374151;
+
+            cursor: pointer;
+        }
+
+        .consent-check:hover {
+            border-color: #cbd5e1;
+            background: #f1f5f9;
+        }
+
+        @media (max-width: 560px) {
+            .consent-check {
+                padding: 12px 14px;
+            }
+
+            .consent-check label {
+                font-size: 13px;
+                line-height: 1.5;
+            }
         }
     </style>
 </head>
@@ -874,7 +935,19 @@
 
         </div>
         <br>
-
+        <div class="note-box">
+            {% include "../icons/info.html" %}
+            You need to upload your Picture, Signature, Aadhar Card and AAPAR ID Card on your first login.
+        </div>
+        <br>
+        <div class="form-group consent-check">
+            <input type="checkbox" name="read_everything" id="read_everything" required>
+            <label for="read_everything">
+                I have carefully reviewed all the information provided in this form,
+                and to the best of my knowledge, all details submitted are accurate and correct.
+            </label>
+        </div>
+        <br>
         <div class="actions">
             <button type="submit">
                 Register
