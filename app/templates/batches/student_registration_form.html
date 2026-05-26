@@ -511,10 +511,6 @@
                         {% if request.POST.gender == "female" %}selected{% endif %}
                     >
                         Female</option>
-                    <option value="other" 
-                        {% if request.POST.gender == "other" %}selected{% endif %}
-                    >
-                        Other</option>
                 </select>
             </div>
 
@@ -541,7 +537,6 @@
                     <option value="sc" {% if request.POST.category == "sc" %}selected{% endif %}>SC</option>
                     <option value="st" {% if request.POST.category == "st" %}selected{% endif %}>ST</option>
                     <option value="obc" {% if request.POST.category == "obc" %}selected{% endif %}>OBC</option>
-                    <option value="other" {% if request.POST.category == "other" %}selected{% endif %}>Other</option>
                 </select>
             </div>
 
