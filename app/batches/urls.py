@@ -146,4 +146,10 @@ urlpatterns = [
         name="complete_profile"
     ),
 
+    path(
+        "internal-media-auth",
+        views.media_auth,
+        name="media_auth"
+    ),
+
 ]

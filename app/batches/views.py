@@ -169,6 +169,16 @@ def student_email_otp_entry(request, token):
     if request.method == "POST":
         action = request.POST.get("action")
 
+        if action == "reset_email":
+            clear_student_registration_session(request)
+
+            return render(request, "batches/student_email_otp.html", {
+                "batch": reg_link.batch,
+                "show_otp": False,
+                "email": "",
+                "manual_mode": False,
+            })
+        
         if action == "send_otp":
             email = request.POST.get("email", "").strip().lower()
 
@@ -192,11 +202,6 @@ def student_email_otp_entry(request, token):
 
             otp = str(random.randint(100000, 999999))
 
-            request.session["student_reg_email"] = email
-            request.session["student_reg_otp"] = otp
-            request.session["student_reg_token"] = str(token)
-            request.session["student_reg_verified"] = False
-
             # send_mail(
             #     subject="Your OTP for Student Registration",
             #     message=f"Your OTP is: {otp}",
@@ -205,13 +210,28 @@ def student_email_otp_entry(request, token):
             #     fail_silently=False,
             # )
 
-            send_html_email(
-                subject="Your OTP for Student Registration",
-                template="emails/otp_registration.html",
-                context={"otp": otp, "valid_minutes": 2},
-                recipient=email,
-            )
-            
+            try:
+                send_html_email(
+                    subject="Your OTP for Student Registration",
+                    template="emails/otp_registration.html",
+                    context={"otp": otp, "valid_minutes": 2},
+                    recipient=email,
+                )
+
+            except Exception:
+                return render(request, "batches/student_email_otp.html", {
+                    "batch": reg_link.batch,
+                    "show_otp": False,
+                    "email": email,
+                    "manual_mode": False,
+                    "error": "Failed to send OTP email. Please try again."
+                })
+
+            request.session["student_reg_email"] = email
+            request.session["student_reg_otp"] = otp
+            request.session["student_reg_token"] = str(token)
+            request.session["student_reg_verified"] = False
+
             return render(request, "batches/student_email_otp.html", {
                 "batch": reg_link.batch,
                 "show_otp": True,
@@ -2601,3 +2621,10 @@ def complete_profile(request):
         messages.info(request, "Please upload the remaining documents.")
         
     return render(request, COMPLETE_PROFILE_TEMPLATE, {"profile": profile})
+
+def media_auth(request):
+
+    if not request.user.is_authenticated:
+        return HttpResponse(status=401)
+
+    return HttpResponse(status=200)

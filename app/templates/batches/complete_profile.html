@@ -60,9 +60,9 @@
                 display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px;}
     .crop-modal[hidden]{display:none;}
     .crop-modal-content{background:#fff;border-radius:var(--radius);padding:18px;
-                        max-width:420px;width:100%;box-shadow:var(--shadow);}
+                        max-width:420px;width:100%;box-shadow:var(--shadow);position: relative;}
     .crop-modal-content h2{font-size:18px;color:#0f172a;margin-bottom:4px;}
-    .crop-modal-content .crop-hint{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4;}
+    .crop-modal-content .crop-hint{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4; width: 80%;}
     .crop-stage{position:relative;background:#0f172a;overflow:hidden;border-radius:12px;
                 touch-action:none;user-select:none;margin:10px auto;}
     .crop-canvas{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;}
@@ -82,6 +82,10 @@
     .crop-cancel:hover{background:#f8fafc;}
     .crop-confirm{background:var(--primary);color:#fff;}
     .crop-confirm:hover{background:var(--primary-dark);}
+    .crop-close{position: absolute;top: 0;right: 0;margin: 0.4rem; width: 2rem; height: 2rem; display: flex;
+      justify-content: center;align-items: center;border-radius: 2rem; cursor: pointer; background-color: var(--danger-bg);
+      color: var(--danger-text); transition: background 200ms; border: 1px solid var(--danger-border); 
+      &:hover{background-color: var(--danger-border);}}
 
     @media (max-width: 480px){
       body{padding:12px;}
@@ -262,12 +266,15 @@
         <div class="crop-frame" id="crop-frame"></div>
       </div>
       <div class="crop-controls">
-        <button type="button" class="crop-zoom-btn" id="zoom-out" aria-label="Zoom out">−</button>
+        <button type="button" class="crop-zoom-btn" id="zoom-out" aria-label="Zoom out">-</button>
         <input type="range" id="zoom-slider" min="0" max="100" value="0" aria-label="Zoom">
         <button type="button" class="crop-zoom-btn" id="zoom-in" aria-label="Zoom in">+</button>
       </div>
       <div class="crop-actions">
-        <button type="button" class="crop-cancel" id="crop-cancel">Cancel</button>
+        <button type="button" class="crop-close" id="crop-cancel">{% include "../icons/x.html" %}</button>
+        <button type="button" class="crop-cancel" id="use-full-image">
+            Cancel Crop
+        </button>
         <button type="button" class="crop-confirm" id="crop-confirm">Apply Crop</button>
       </div>
     </div>
@@ -628,6 +635,11 @@
         }
       });
 
+      
+      document
+        .getElementById("use-full-image")
+        .addEventListener("click", useFullImage);
+
       async function produce() {
         if (!state) return null;
         const { tx, ty, scale, stageW, stageH, frameW, frameH,
@@ -658,6 +670,78 @@
         });
       }
 
+      async function resizeFullImage() {
+          if (!state) return null;
+
+          const {
+              natW,
+              natH,
+              outputW,
+              outputH,
+              mime,
+              filename
+          } = state;
+
+          const canvas = document.createElement("canvas");
+          canvas.width = outputW;
+          canvas.height = outputH;
+
+          const ctx = canvas.getContext("2d");
+
+          // White background
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, outputW, outputH);
+
+          // Fit image inside output while preserving aspect ratio
+          const scale = Math.min(
+              outputW / natW,
+              outputH / natH
+          );
+
+          const drawW = natW * scale;
+          const drawH = natH * scale;
+
+          const dx = (outputW - drawW) / 2;
+          const dy = (outputH - drawH) / 2;
+
+          ctx.imageSmoothingQuality = "high";
+
+          ctx.drawImage(
+              imgEl,
+              0,
+              0,
+              natW,
+              natH,
+              dx,
+              dy,
+              drawW,
+              drawH
+          );
+
+          return new Promise((resolve, reject) => {
+              canvas.toBlob(blob => {
+                  if (!blob) {
+                      reject(new Error("toBlob failed"));
+                      return;
+                  }
+
+                  const ext = mime === "image/png"
+                      ? "png"
+                      : "jpg";
+
+                  const base = filename.replace(/\.[^.]+$/, "");
+
+                  resolve(
+                      new File(
+                          [blob],
+                          `${base}_full.${ext}`,
+                          { type: mime }
+                      )
+                  );
+              }, mime, 0.92);
+          });
+      }
+
       function close() {
         modal.hidden = true;
         if (state?.fileUrl) URL.revokeObjectURL(state.fileUrl);
@@ -665,9 +749,26 @@
         state = null;
       }
 
+      async function useFullImage() {
+          try {
+              const file = await resizeFullImage();
+              close();
+              resolveFn?.(file);
+          } catch (err) {
+              console.error(err);
+              close();
+              resolveFn?.(null);
+          }
+      }
+
+      window.useFullBtn = useFullImage;
+
       return { open };
     })();
+
   })();
+  
+
   </script>
 </body>
 </html>
