@@ -42,6 +42,7 @@ from openpyxl.utils import get_column_letter
 from django.http import JsonResponse
 
 from core.utils.email import send_html_email
+import time
 
 
 User = get_user_model()
@@ -181,6 +182,21 @@ def student_email_otp_entry(request, token):
         
         if action == "send_otp":
             email = request.POST.get("email", "").strip().lower()
+            last_sent = request.session.get("student_reg_otp_sent_at")
+
+            if last_sent:
+                elapsed = time.time() - last_sent
+
+                if elapsed < 60:
+                    remaining = int(60 - elapsed)
+
+                    return render(request, "batches/student_email_otp.html", {
+                        "batch": reg_link.batch,
+                        "show_otp": True,
+                        "email": email,
+                        "manual_mode": False,
+                        "error": f"Please wait {remaining}s before requesting another OTP."
+                    })
 
             if not email:
                 return render(request, "batches/student_email_otp.html", {
@@ -202,19 +218,11 @@ def student_email_otp_entry(request, token):
 
             otp = str(random.randint(100000, 999999))
 
-            # send_mail(
-            #     subject="Your OTP for Student Registration",
-            #     message=f"Your OTP is: {otp}",
-            #     from_email=settings.DEFAULT_FROM_EMAIL,
-            #     recipient_list=[email],
-            #     fail_silently=False,
-            # )
-
             try:
                 send_html_email(
                     subject="Your OTP for Student Registration",
                     template="emails/otp_registration.html",
-                    context={"otp": otp, "valid_minutes": 2},
+                    context={"otp": otp, "valid_minutes": 10},
                     recipient=email,
                 )
 
@@ -231,6 +239,7 @@ def student_email_otp_entry(request, token):
             request.session["student_reg_otp"] = otp
             request.session["student_reg_token"] = str(token)
             request.session["student_reg_verified"] = False
+            request.session["student_reg_otp_sent_at"] = time.time()
 
             return render(request, "batches/student_email_otp.html", {
                 "batch": reg_link.batch,
@@ -324,7 +333,10 @@ def student_email_otp_entry(request, token):
             return redirect("student_registration_form", token=token)
 
     email_value = request.session.get("student_reg_email", "")
-    show_otp = bool(email_value)
+    show_otp = bool(
+        request.session.get("student_reg_email")
+        and request.session.get("student_reg_otp")
+    )
 
     return render(request, "batches/student_email_otp.html", {
         "batch": reg_link.batch,

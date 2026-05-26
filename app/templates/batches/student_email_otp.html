@@ -333,6 +333,13 @@
             gap: 0.8rem;
             align-items: end;
         }
+        .seperator-p{
+            margin: 1rem;
+            margin-top: 2rem;
+            opacity: 0.4;
+            font-size: .8rem;
+            text-align: center;
+        }
     </style>
 {% endblock %}
 
@@ -606,7 +613,9 @@
                         >
                             Verify OTP
                         </button>
-                        
+
+                        <hr class="seperator-p"></hr>
+
                         <div class="btn-together">
                             <button
                                 type="submit"
@@ -617,7 +626,7 @@
                                 formnovalidate
                                 disabled
                             >
-                                Resend OTP in 60s
+                                Resend in 60s
                             </button>
 
                             <button
@@ -678,7 +687,7 @@
 
                         seconds--;
 
-                        resendBtn.textContent = `Resend OTP in ${seconds}s`;
+                        resendBtn.textContent = `Resend in ${seconds}s`;
 
                         if (seconds <= 0) {
 
