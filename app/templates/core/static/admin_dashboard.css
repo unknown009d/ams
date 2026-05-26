@@ -933,6 +933,10 @@ th {
         border-radius: 1.5rem;
         position: relative;
         padding: 1rem 1.2rem;
+        @media only screen and (max-width: 380px) {
+            padding-left: 0;
+            padding-right: 0;
+        }
         td{
             padding: 0.8rem;
             &:nth-child(3),&:nth-last-child(2){
@@ -1167,8 +1171,10 @@ th {
     white-space: nowrap;
     text-overflow: ellipsis;
     @media only screen and (max-width: 560px) {
-        width: 120px;
-        
+        width: 25vw;
+        &.butfull{
+            width: 50vw;
+        }
         &:hover {
             white-space: normal;
             overflow-wrap: break-word;
@@ -1183,6 +1189,9 @@ th {
             position: absolute;
             z-index: 1000;
         }
+    }
+    @media only screen and (max-width: 380px) {
+        width: 20vw;
     }
 }
 .onlyonmobile{
@@ -1331,5 +1340,21 @@ th {
 
     .empty-state {
         padding: 28px 18px;
+    }
+}
+@media only screen and (max-width: 250px) {
+    body{
+        display: none;
+    }
+    html{
+        &::after{
+            content: "Seriously?";
+            display: grid;
+            place-items: center;
+            min-height: 90vh;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
     }
 }

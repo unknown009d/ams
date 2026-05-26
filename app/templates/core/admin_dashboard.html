@@ -241,7 +241,6 @@
                         <thead>
                         <tr>
                             <th>Course Type</th>
-                            <th>Course Name</th>
                             <th>Batch Name</th>
                             <th>Batch Created At</th>
                         </tr>
@@ -250,22 +249,9 @@
                         <tbody>
                         {% for batch in teacher.batches.all %}
                             <tr>
-                                <td>
-                                    <p class="table-label">Course Type:</p>
-                                    {% if batch.course and batch.course.course_type %}
-                                        <p class="truncate">{{ batch.course.course_type.name }}</p>
-                                    {% else %}
-                                        No Type
-                                    {% endif %}
-                                </td>
-
-                                <td>
-                                    <p class="table-label">Course Name:</p>
-                                    {% if batch.course %}
-                                        <p class="truncate">{{ batch.course.name }}</p>
-                                    {% else %}
-                                        No Course
-                                    {% endif %}
+                                <td class="fill-space">
+                                    <p class="table-label">Course:</p>
+                                    <p class="truncate butfull">{{ batch.course.course_type.name }} ({{ batch.course.name }})</p>
                                 </td>
 
                                 <td>
@@ -274,7 +260,7 @@
                                 </td>
                                 <td>
                                     <p class="table-label">Created At:</p>
-                                    <p class="truncate">{{ batch.created_at|date:"d-m-Y h:i A" }}</p>
+                                    <p class="truncate butfull">{{ batch.created_at|date:"d-m-Y h:i A" }}</p>
                                 </td>
                             </tr>
                         {% empty %}
