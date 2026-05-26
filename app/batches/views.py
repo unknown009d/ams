@@ -1924,7 +1924,7 @@ def export_attendance_xlsx(request, batch_id):
                 cell.value = "P"
                 cell.fill = present_fill
                 present_count += 1
-            elif status == "absent":
+            else:
                 cell.value = "A"
                 cell.fill = absent_fill
             cell.alignment = center
