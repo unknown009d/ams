@@ -1,16 +1,21 @@
+
+{% extends "../base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
+{% load custom_filters %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Print Admission Forms</title>
+{% block title %}
+Print Admission Forms
+{% endblock %}
 
+{% block head %}
     <style>
         @page{ size:A4; margin-top:1.5mm; margin-right:2mm; margin-bottom:2mm; margin-left:2mm; }
 
-        *{ margin:0; padding:0; box-sizing:border-box; font-family:"Times New Roman", serif; }
+        *{ margin:0; padding:0; box-sizing:border-box; }
+
+        *:not(.print-actions):not(.print-actions *) {
+            font-family: "Times New Roman", serif !important;
+        }
 
         :root { --primary:#2563eb; --primary-dark:#1d4ed8; --primary-soft:#eff6ff; }
 
@@ -22,8 +27,7 @@
             border:none; background:var(--primary-dark);
             transition: background-color 200ms ease-in-out;
             color:#fff; padding:10px 16px; cursor:pointer;
-            font-size:14px; font-weight:bold; text-decoration:none;
-            font-family: sans-serif; border-radius: 0.8rem;
+            font-size:14px; font-weight:bold; text-decoration:none; border-radius: 0.8rem;
         }
         .btn:hover{ background-color: var(--primary); }
         .btn:disabled{ background:#9ca3af; cursor:not-allowed; }
@@ -188,9 +192,9 @@
         .notes ol li{ font-size: 0.8rem; }
         .btnwithicon { display: flex; gap: 0.5rem; font-weight: 600; }
     </style>
-</head>
+{% endblock %}
 
-<body>
+{% block content %}
 
 <div class="print-actions">
     <a href="javascript:window.close();" class="btn btn-secondary">Close</a>
@@ -271,7 +275,7 @@
         <div class="grid">
             <div class="row"><div class="label">Course Name</div><div class="value">{{ batch.course.name|default:"Not Assigned" }}</div></div>
             <div class="row"><div class="label">Course Type</div><div class="value">{% if batch.course and batch.course.course_type %}{{ batch.course.course_type.name }}{% else %}Not Assigned{% endif %}</div></div>
-            <div class="row full"><div class="label">Full Name</div><div class="value">{{ item.student.user.full_name|default:"" }}</div></div>
+            <div class="row"><div class="label">Full Name</div><div class="value">{{ item.student.user.full_name|default:"" }}</div></div>
             <div class="row"><div class="label">Father's Name</div><div class="value">{{ item.student.father_name|default:"" }}</div></div>
             <div class="row"><div class="label">Mother's Name</div><div class="value">{{ item.student.mother_name|default:"" }}</div></div>
             <div class="row"><div class="label">Date of Birth</div><div class="value">{{ item.student.dob|date:"d-m-Y" }}</div></div>
@@ -284,9 +288,9 @@
             <div class="row"><div class="label">Roll Number</div><div class="value">{{ item.student.id }}</div></div>
             <div class="row"><div class="label">Aadhaar Number</div><div class="value">{{ item.student.aadhar_no|default:"" }}</div></div>
             <div class="row"><div class="label">APAAR ID</div><div class="value">{{ item.student.apaar_id|default:"" }}</div></div>
-            <div class="row"><div class="label">Institute Name</div><div class="value">{{ item.student.institute_name|default:"" }}</div></div>
-            <div class="row"><div class="label">Department</div><div class="value">{{ item.student.department_name|default:"" }}</div></div>
             <div class="row"><div class="label">Highest Qualification</div><div class="value">{{ item.student.highest_education|default:"" }}</div></div>
+            <div class="row full"><div class="label">Institute Name</div><div class="value">{{ item.student.institute_name|default:"" }}</div></div>
+            <div class="row"><div class="label">Department</div><div class="value">{{ item.student.department_name|default:"" }}</div></div>
             <div class="row"><div class="label">Year of Passing</div><div class="value">{{ item.student.year_of_passing|default:"" }}</div></div>
             <div class="row"><div class="label">Village</div><div class="value">{{ item.student.village|default:"" }}</div></div>
             <div class="row"><div class="label">Post Office</div><div class="value">{{ item.student.post_office|default:"" }}</div></div>
@@ -582,5 +586,4 @@
 })();
 </script>
 
-</body>
-</html>
+{% endblock %}

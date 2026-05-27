@@ -1548,7 +1548,7 @@ def batch_student_list(request, batch_id):
 
     return render(request, "batches/batch_student_list.html", {
         "batch": batch,
-        "batch_students": batch.batch_students.all(),
+        "batch_students": batch.batch_students.filter(is_approved=True),
         "back_url": back_url,
         "back_text": back_text,
 

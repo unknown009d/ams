@@ -27,6 +27,10 @@
                             Teacher:
                             <strong>{{ batch.assigned_teacher.user.full_name|default:"Not Assigned" }}</strong>
                         </p>
+                        <p class="btn-together aic">
+                            {% include '../../icons/users.html' %}
+                            <strong>{{ batch.student_count }}</strong>
+                        </p>
                     </div>
                 </div>
             </div>

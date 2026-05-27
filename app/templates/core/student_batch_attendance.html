@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Batch Attendance</title>
+{% extends "../base.html" %}
+{% load static %}
 
+{% block title %}
+Batch Attendance
+{% endblock %}
+
+{% block head %}
     <style>
         :root {
             --bg: #eef3fb;
@@ -29,6 +30,10 @@
             padding: 0;
             font-family: Arial, sans-serif;
         }
+
+        .back-link{display:flex;align-items:center;gap:8px;text-decoration:none;
+                   color:var(--text);font-weight:900;margin-bottom:18px;}
+        .back-link:hover{color:var(--primary);}
 
         body {
             min-height: 100vh;
@@ -517,11 +522,17 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-
+{% block content %}
 <div class="page">
+
+    <a href="javascript:history.back(1)" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m15 18-6-6 6-6"/>
+        </svg>
+        Back
+    </a>
 
     <section class="top-grid">
         <div class="card">
@@ -532,7 +543,7 @@
                     <p class="small">Month-wise and date-wise attendance details.</p>
                 </div>
             </div>
-ddd
+
             <div class="info-grid">
                 {% if batch.course %}
                     <div class="info-box">
@@ -651,11 +662,6 @@ ddd
         {% endif %}
     </section>
 
-    <div class="actions">
-        <a href="javascript:history.back()" class="btn btn-soft">Back</a>
-        <a href="/signout/" class="btn btn-soft">Sign Out</a>
-    </div>
-
 </div>
 
 <script>
@@ -673,6 +679,4 @@ ddd
         });
     });
 </script>
-
-</body>
-</html>
+{% endblock %}

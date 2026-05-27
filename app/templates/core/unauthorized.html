@@ -1,15 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
+{% extends "../base.html" %}
+{% load static %}
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+{% block title %}
+Access Denied
+{% endblock %}
 
-    <title>Access Denied</title>
-
+{% block head %}
     <style>
 
         :root{
@@ -522,10 +518,9 @@
         }
 
     </style>
-</head>
+{% endblock %}
 
-<body>
-
+{% block content %}
     <div class="warning-light"></div>
 
     <div class="card">
@@ -578,6 +573,4 @@
         </div>
 
     </div>
-
-</body>
-</html>
+{% endblock %}

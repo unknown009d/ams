@@ -12,6 +12,7 @@
     {% if enable_output_css %}
     <link rel="stylesheet" href="{% static 'output.css' %}">
     {% endif %}
+    <link rel="stylesheet" href="{% static 'message.css' %}">
     <title>{% block title %}AMS {% endblock %}| NIELIT Agartala</title>
     {% block head %}{% endblock %}
     <style>
@@ -23,8 +24,18 @@
 
 <body>
     <header>{% block header %}{% endblock %}</header>
-    <main>{% block content %}{% endblock %}</main>
+    <main>{% block content %}{% endblock %}
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </main>
     <footer>{% block footer %}{% endblock %}</footer>
+
+    
     <script>
         const shareCurrentPage = () => {
             const url = window.location.href;
@@ -50,6 +61,28 @@
                 behavior: 'smooth'
             });
         }
+
+        document.addEventListener("DOMContentLoaded", () => {
+
+        const messages = document.querySelectorAll(".message");
+
+            messages.forEach((msg) => {
+
+                setTimeout(() => {
+
+                    msg.remove();
+
+                    const container = document.querySelector(".messages");
+
+                    if (container && container.children.length === 0) {
+                        container.remove();
+                    }
+
+                }, 5000);
+
+            });
+
+        });
     </script>
 </body>
 

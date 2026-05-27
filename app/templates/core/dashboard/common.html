@@ -41,14 +41,6 @@
 
     {% include "core/components/sidebar.html" %}
 
-    {% if messages %}
-    <div class="messages">
-        {% for message in messages %}
-            <div class="message">{{ message }}</div>
-        {% endfor %}
-    </div>
-    {% endif %}
-    
     <div class="main">
     {% block maincontent %}{% endblock %}
     </div>
@@ -136,28 +128,5 @@
             });
         }
     });
-</script>
-<script>
-document.addEventListener("DOMContentLoaded", () => {
-
-    const messages = document.querySelectorAll(".message");
-
-    messages.forEach((msg) => {
-
-        setTimeout(() => {
-
-            msg.remove();
-
-            const container = document.querySelector(".messages");
-
-            if (container && container.children.length === 0) {
-                container.remove();
-            }
-
-        }, 5000);
-
-    });
-
-});
 </script>
 {% endblock %}

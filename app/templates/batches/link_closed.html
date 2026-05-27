@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Registration Closed</title>
+{% extends "../base.html" %}
+{% load static %}
 
+{% block title %}
+Registration closed
+{% endblock %}
+
+{% block head %}
     <style>
         :root {
             --bg: #f4f6f9;
@@ -126,10 +127,9 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-
+{% block content %}
 <div class="card">
 
     <div class="icon">
@@ -185,6 +185,4 @@
     </div>
 
 </div>
-
-</body>
-</html>
+{% endblock %}
