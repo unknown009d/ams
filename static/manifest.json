@@ -6,7 +6,7 @@
     "display": "standalone",
     "display_override": ["standalone", "window-controls-overlay"],
     "background_color": "#F1F1F1",
-    "theme_color": "#6870EE",
+    "theme_color": "#111827",
     "description": "Attendance Management System",
     "icons": [
         {
@@ -46,7 +46,7 @@
             "purpose": "maskable"
         },
         {
-            "src": "/static/icons/icon-monochrome.png",
+            "src": "/static/icons/monochrome.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "monochrome"

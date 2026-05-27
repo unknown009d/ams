@@ -8,7 +8,7 @@ Attendance Management System
 {% block content %}
 <section class="p-8 mt-2 md:mx-auto md:w-6/12">
   <div class="flex flex-row md:flex-row-reverse items-start md:justify-between justify-start gap-4">
-    <img src="{% static 'assets/Logo.png' %}" class="w-21 md:w-32 md:scale-150 md:translate-y-8" alt="AMS Logo">
+    <img src="{% static 'assets/Logo.png' %}" class="w-21 md:w-28 md:scale-125 md:translate-y-4 xl:w-32 xl:scale-150 xl:translate-y-8" alt="AMS Logo">
     <div>
       <h2 class="text-2xl md:text-6xl font-medium mb-2 md:mb-8">AMS</h2>
       <a href="https://nielit.gov.in/agartala/index.php" target="_blank"
@@ -19,7 +19,7 @@ Attendance Management System
   <div class="flex flex-row gap-4 my-6 items-center justify-around md:w-100">
     <div>
       <div class="flex flex-row items-center justify-center font-medium gap-1">
-        4.5
+        6.9
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-3">
           <path fill-rule="evenodd"
             d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.006 5.404.434c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.434 2.082-5.005Z"
@@ -48,7 +48,7 @@ Attendance Management System
 
     <div>
       <div class="flex flex-row items-center justify-center font-medium gap-1">
-        100+
+        100±
       </div>
       <p class="text-xs">Downloads</p>
     </div>
@@ -56,8 +56,11 @@ Attendance Management System
   </div>
 
   <div class="flex flex-col md:flex-row md:justify-start md:items-start gap-2 mb-4 md:w-48">
-    <a class="btn btn-primary shadow-none rounded-4xl md:rounded-lg py-5 w-full" href="login/">
-      Open
+    <button class="btn btn-primary shadow-none rounded-4xl md:rounded-lg py-5 w-full" id="installBtn">
+      Install
+    </button>
+    <a href="/login/" class="btn shadow-none rounded-4xl md:rounded-lg py-5 w-full hidden" id="browserOpen">
+      Open in browser
     </a>
     <button onclick="shareCurrentPage()"
       class="btn btn-primary btn-ghost shadow-none fixed top-5 right-5 md:static md:top-auto md:right-auto md:flex md:rounded-lg md:py-5">
@@ -128,4 +131,91 @@ Attendance Management System
       easier</span>
   </div>
 </section>
+<script>
+  let deferredPrompt;
+  let supported = false;
+
+  const installBtn = document.getElementById('installBtn');
+  const browserOpen = document.getElementById('browserOpen');
+
+  /* ---------------- Install Prompt ---------------- */
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+
+    localStorage.setItem("installed", "false");
+
+    enableInstall();
+    disableBrowserOpen();
+  });
+
+  /* ---------------- Install Button ---------------- */
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log(outcome);
+
+    deferredPrompt = null;
+  });
+
+  /* ---------------- PWA Detection ---------------- */
+
+  const isPWA = () => {
+    return window.matchMedia('(display-mode: standalone)').matches
+      || window.navigator.standalone === true;
+  };
+
+  /* ---------------- UI Controls ---------------- */
+
+  const disableInstall = (text = "App is already installed") => {
+    installBtn.innerText = text;
+    installBtn.disabled = true;
+  };
+
+  const enableInstall = () => {
+    installBtn.innerText = "Install";
+    installBtn.disabled = false;
+  };
+
+  const enableBrowserOpen = () => {
+    browserOpen.style.display = "flex";
+  };
+
+  const disableBrowserOpen = () => {
+    browserOpen.style.display = "none";
+  };
+
+  /* ---------------- App Installed Event ---------------- */
+
+  window.addEventListener("appinstalled", () => {
+    localStorage.setItem("installed", "true");
+    disableInstall("App is installing");
+    if (isPWA()) {
+      setTimeout(() => {
+        location.href = "login/";
+      }, 300);
+    }
+  });
+
+  /* ---------------- Initial State ---------------- */
+
+  if (localStorage.getItem("installed") === "true") {
+    disableInstall();
+    enableBrowserOpen();
+  }
+
+  /* ---------------- Fallback (your 1s logic) ---------------- */
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(() => {
+      if (!deferredPrompt) {
+        enableBrowserOpen();
+      }
+    }, 2000);
+  });
+
+</script>
 {% endblock %}
