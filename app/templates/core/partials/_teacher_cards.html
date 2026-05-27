@@ -1,0 +1,44 @@
+{% for teacher in teachers %}
+    <div class="teacher-card">
+        <div class="teacher-profile">
+            <div class="avatar">
+                {% if teacher.user.full_name %}{{ teacher.user.full_name|slice:":1"|upper }}{% else %}T{% endif %}
+            </div>
+            <div class="teacher-name">
+                <h2>
+                    {% if teacher.user.full_name %}{{ teacher.user.full_name }}{% else %}Name not added{% endif %}
+                </h2>
+                <p>{{ teacher.user.email }}</p>
+            </div>
+        </div>
+
+        <div class="teacher-details">
+            <div class="detail-box">
+                <div class="detail-label">Employee Code</div>
+                <div class="detail-value">
+                    {% if teacher.employee_id %}{{ teacher.employee_id }}
+                    {% else %}<span class="missing">Not added</span>{% endif %}
+                </div>
+            </div>
+            <div class="detail-box">
+                <div class="detail-label">Department</div>
+                <div class="detail-value">
+                    {% if teacher.department %}{{ teacher.department }}
+                    {% else %}<span class="missing">Not added</span>{% endif %}
+                </div>
+            </div>
+            <div class="detail-box">
+                <div class="detail-label">Assigned Batches</div>
+                <div class="detail-value">
+                    <span class="batch-badge">
+                        {{ teacher.batches.all|length }} Batch{{ teacher.batches.all|length|pluralize:"es" }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-area">
+            <a href="{% url 'admin_teacher_detail' teacher.id %}" class="btn">Edit Details</a>
+        </div>
+    </div>
+{% endfor %}

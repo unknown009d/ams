@@ -2263,16 +2263,44 @@ def admin_teachers(request):
     if request.user.role != "admin":
         return render(request, "core/unauthorized.html", status=403)
 
-    teachers = TeacherProfile.objects.select_related(
-        "user"
-    ).prefetch_related(
-        "batches",
-        "batches__course",
-        "batches__course__course_type"
+    teachers_qs = TeacherProfile.objects.select_related("user").prefetch_related(
+        "batches", "batches__course", "batches__course__course_type"
     ).order_by("user__full_name")
+    
+    q = request.GET.get("q", "").strip()
+    if q:
+        teachers_qs = teachers_qs.filter(
+            Q(user__full_name__icontains=q)
+            | Q(user__email__icontains=q)
+            | Q(employee_id__icontains=q)
+            | Q(department__icontains=q)
+        )
+
+    total_teachers = teachers_qs.count
+    paginator = Paginator(teachers_qs, 10)
+    page_obj = paginator.get_page(request.GET.get("page", 1))
+
+    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+    if is_ajax:
+        html = render_to_string(
+            "core/partials/_teacher_cards.html",
+            {"teachers": page_obj.object_list},
+            request=request,
+        )
+        return JsonResponse({
+            "html": html,
+            "has_next": page_obj.has_next(),
+            "next_page": page_obj.next_page_number() if page_obj.has_next() else None,
+            "total_count": paginator.count,
+        })
 
     return render(request, "core/admin_teachers.html", {
-        "teachers": teachers,
+        "teachers": page_obj.object_list,
+        "total_teachers": total_teachers,
+        "has_next": page_obj.has_next(),
+        "next_page": page_obj.next_page_number() if page_obj.has_next() else None,
+        "total_count": paginator.count,
+        "query": q,
     })
 
 @login_required

@@ -393,7 +393,7 @@
             </div>
 
             <div class="count-badge" id="teacherCount">
-                {{ teachers|length }} Teacher{{ teachers|length|pluralize }}
+                {{ total_teachers }} Teacher{{ total_teachers|pluralize }}
             </div>
         </div>
 
@@ -410,120 +410,102 @@
     </section>
 
     <section class="teacher-list" id="teacherList">
-        {% for teacher in teachers %}
-            <div
-                class="teacher-card"
-                data-search="
-                    {{ teacher.user.full_name|default:'' }}
-                    {{ teacher.user.email|default:'' }}
-                    {{ teacher.employee_id|default:'' }}
-                    {{ teacher.department|default:'' }}
-                    {{ teacher.batches.all|length }}
-                "
-            >
+        {% include "core/partials/_teacher_cards.html" with teachers=teachers %}
 
-                <div class="teacher-profile">
-                    <div class="avatar">
-                        {% if teacher.user.full_name %}
-                            {{ teacher.user.full_name|slice:":1"|upper }}
-                        {% else %}
-                            T
-                        {% endif %}
-                    </div>
+        {% if not teachers %}
+            <div class="empty" id="emptyState">No teachers found.</div>
+        {% endif %}
 
-                    <div class="teacher-name">
-                        <h2>
-                            {% if teacher.user.full_name %}
-                                {{ teacher.user.full_name }}
-                            {% else %}
-                                Name not added
-                            {% endif %}
-                        </h2>
-                        <p>{{ teacher.user.email }}</p>
-                    </div>
-                </div>
+        <div class="empty hidden" id="noSearchResult">No matching teacher found.</div>
 
-                <div class="teacher-details">
-                    <div class="detail-box">
-                        <div class="detail-label">Employee Code</div>
-                        <div class="detail-value">
-                            {% if teacher.employee_id %}
-                                {{ teacher.employee_id }}
-                            {% else %}
-                                <span class="missing">Not added</span>
-                            {% endif %}
-                        </div>
-                    </div>
+        <div id="loader" class="empty hidden">Loading more teachers…</div>
 
-                    <div class="detail-box">
-                        <div class="detail-label">Department</div>
-                        <div class="detail-value">
-                            {% if teacher.department %}
-                                {{ teacher.department }}
-                            {% else %}
-                                <span class="missing">Not added</span>
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Assigned Batches</div>
-                        <div class="detail-value">
-                            <span class="batch-badge">
-                                {{ teacher.batches.all|length }} Batch{{ teacher.batches.all|length|pluralize:"es" }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="action-area">
-                    <a href="{% url 'admin_teacher_detail' teacher.id %}" class="btn">
-                        Edit Details
-                    </a>
-                </div>
-
-            </div>
-        {% empty %}
-            <div class="empty">
-                No teachers found.
-            </div>
-        {% endfor %}
-
-        <div class="empty hidden" id="noSearchResult">
-            No matching teacher found.
-        </div>
+        <div id="scrollSentinel" style="height: 1px;"
+            data-has-next="{{ has_next|yesno:'1,0' }}"
+            data-next-page="{{ next_page|default:'' }}"></div>
     </section>
 
 </div>
 
 <script>
-    const searchInput = document.getElementById("teacherSearch");
-    const teacherCards = document.querySelectorAll(".teacher-card");
+    const searchInput   = document.getElementById("teacherSearch");
+    const teacherList   = document.getElementById("teacherList");
+    const teacherCount  = document.getElementById("teacherCount");
+    const sentinel      = document.getElementById("scrollSentinel");
+    const loader        = document.getElementById("loader");
     const noSearchResult = document.getElementById("noSearchResult");
-    const teacherCount = document.getElementById("teacherCount");
 
-    searchInput.addEventListener("input", function () {
-        const searchValue = this.value.toLowerCase().trim();
-        let visibleCount = 0;
+    let currentQuery = "";
+    let nextPage = sentinel.dataset.nextPage ? parseInt(sentinel.dataset.nextPage) : null;
+    let hasNext = sentinel.dataset.hasNext === "1";
+    let isLoading = false;
 
-        teacherCards.forEach(function (card) {
-            const searchableText = card.dataset.search.toLowerCase();
+    function buildUrl(page, q) {
+        const params = new URLSearchParams();
+        if (page) params.set("page", page);
+        if (q) params.set("q", q);
+        return window.location.pathname + "?" + params.toString();
+    }
 
-            if (searchableText.includes(searchValue)) {
-                card.classList.remove("hidden");
-                visibleCount++;
-            } else {
-                card.classList.add("hidden");
+    async function fetchPage(page, q, { replace = false } = {}) {
+        if (isLoading) return;
+        isLoading = true;
+        loader.classList.remove("hidden");
+
+        try {
+            const res = await fetch(buildUrl(page, q), {
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+            });
+            const data = await res.json();
+
+            if (replace) {
+                // Wipe everything except the sentinel/loader/noSearchResult
+                document.querySelectorAll(".teacher-card").forEach(el => el.remove());
+                const oldEmpty = document.getElementById("emptyState");
+                if (oldEmpty) oldEmpty.remove();
             }
-        });
 
-        if (visibleCount === 0 && teacherCards.length > 0) {
-            noSearchResult.classList.remove("hidden");
-        } else {
-            noSearchResult.classList.add("hidden");
+            // Insert new cards before the loader
+            loader.insertAdjacentHTML("beforebegin", data.html);
+
+            hasNext = data.has_next;
+            nextPage = data.next_page;
+
+            // Update count
+            teacherCount.textContent =
+                data.total_count + " Teacher" + (data.total_count === 1 ? "" : "s");
+
+            // Empty / no-results UI
+            if (data.total_count === 0) {
+                noSearchResult.classList.remove("hidden");
+            } else {
+                noSearchResult.classList.add("hidden");
+            }
+        } catch (err) {
+            console.error("Failed to load teachers:", err);
+        } finally {
+            loader.classList.add("hidden");
+            isLoading = false;
         }
+    }
 
-        teacherCount.textContent = visibleCount + " Teacher" + (visibleCount === 1 ? "" : "s");
+    // Infinite scroll via IntersectionObserver
+    const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasNext && !isLoading) {
+            fetchPage(nextPage, currentQuery);
+        }
+    }, { rootMargin: "200px" });
+    observer.observe(sentinel);
+
+    // Debounced server-side search
+    let searchTimer = null;
+    searchInput.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        const value = this.value.trim();
+        searchTimer = setTimeout(() => {
+            currentQuery = value;
+            fetchPage(1, currentQuery, { replace: true });
+        }, 300);
     });
 </script>
 
