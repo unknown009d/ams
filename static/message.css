@@ -16,9 +16,9 @@
     min-width: 280px;
     max-width: 380px;
 
-    background: #ecfdf5;
-    color: #166534;
-    border: 1px solid #bbf7d0;
+    background: #eceefd;
+    color: #162b65;
+    border: 1px solid #bbc9f7;
 
     padding: 12px 14px;
     border-radius: 10px;
@@ -41,19 +41,19 @@
 .message.error {
     background: #fef2f2;
     color: #991b1b;
-    border: 1px solid #fecaca;
+    border-color: #fecaca;
 }
 
 .message.success {
     background: #ecfdf5;
     color: #166534;
-    border: #bbf7d0;
+    border-color: #bbf7d0;
 }
 
 .message.info {
     background: #fffbeb;
     color: #92400e;
-    border: 1px solid #fde68a;
+    border-color: #fde68a;
 }
 
 /* Mobile */
