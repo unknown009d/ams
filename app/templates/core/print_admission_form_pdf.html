@@ -1,4 +1,5 @@
 {% load static %}
+{% load custom_filters %}
 <!DOCTYPE html>
 <html lang="en">
 
@@ -271,7 +272,7 @@
         <div class="grid">
             <div class="row"><div class="label">Course Name</div><div class="value">{{ batch.course.name|default:"Not Assigned" }}</div></div>
             <div class="row"><div class="label">Course Type</div><div class="value">{% if batch.course and batch.course.course_type %}{{ batch.course.course_type.name }}{% else %}Not Assigned{% endif %}</div></div>
-            <div class="row full"><div class="label">Full Name</div><div class="value">{{ item.student.user.full_name|default:"" }}</div></div>
+            <div class="row"><div class="label">Full Name</div><div class="value">{{ item.student.user.full_name|default:"" }}</div></div>
             <div class="row"><div class="label">Father's Name</div><div class="value">{{ item.student.father_name|default:"" }}</div></div>
             <div class="row"><div class="label">Mother's Name</div><div class="value">{{ item.student.mother_name|default:"" }}</div></div>
             <div class="row"><div class="label">Date of Birth</div><div class="value">{{ item.student.dob|date:"d-m-Y" }}</div></div>
@@ -284,9 +285,9 @@
             <div class="row"><div class="label">Roll Number</div><div class="value">{{ item.student.id }}</div></div>
             <div class="row"><div class="label">Aadhaar Number</div><div class="value">{{ item.student.aadhar_no|default:"" }}</div></div>
             <div class="row"><div class="label">APAAR ID</div><div class="value">{{ item.student.apaar_id|default:"" }}</div></div>
-            <div class="row"><div class="label">Institute Name</div><div class="value">{{ item.student.institute_name|default:"" }}</div></div>
-            <div class="row"><div class="label">Department</div><div class="value">{{ item.student.department_name|default:"" }}</div></div>
             <div class="row"><div class="label">Highest Qualification</div><div class="value">{{ item.student.highest_education|default:"" }}</div></div>
+            <div class="row full"><div class="label">Institute Name</div><div class="value">{{ item.student.institute_name|default:"" }}</div></div>
+            <div class="row"><div class="label">Department</div><div class="value">{{ item.student.department_name|default:"" }}</div></div>
             <div class="row"><div class="label">Year of Passing</div><div class="value">{{ item.student.year_of_passing|default:"" }}</div></div>
             <div class="row"><div class="label">Village</div><div class="value">{{ item.student.village|default:"" }}</div></div>
             <div class="row"><div class="label">Post Office</div><div class="value">{{ item.student.post_office|default:"" }}</div></div>
