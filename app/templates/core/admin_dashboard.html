@@ -215,7 +215,7 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="7" class="empty">No batches found.</td>
+                        <td colspan="8" class="empty">No batches found.</td>
                     </tr>
                 {% endfor %}
                 </tbody>
@@ -247,7 +247,7 @@
                         </thead>
 
                         <tbody>
-                        {% for batch in teacher.batches.all %}
+                        {% for batch in teacher.active_batches %}
                             <tr>
                                 <td class="fill-space">
                                     <p class="table-label">Course:</p>
@@ -265,7 +265,7 @@
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="4" class="empty">No batch assigned.</td>
+                                <td colspan="3" class="empty">No batch assigned.</td>
                             </tr>
                         {% endfor %}
                         </tbody>

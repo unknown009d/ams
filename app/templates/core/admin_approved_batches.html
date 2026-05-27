@@ -732,7 +732,7 @@
                 </a>
 
                 <div class="header-count">
-                    {{ batches|length }} Approved Batch{{ batches|length|pluralize:"es" }}
+                    {{ total_count }} Approved Batch{{ total_count|pluralize:"es" }}
                 </div>
 
             </div>
@@ -787,187 +787,21 @@
         </form>
     </section>
 
-    <section class="batch-list">
+    <section class="batch-list" id="batchList">
 
-        {% for batch in batches %}
+        {% include "core/partials/_batch_cards.html" with batches=batches %}
 
-        <article class="batch-card">
-
-            <div class="batch-top">
-
-                <div class="batch-main">
-
-                    <div class="batch-icon">
-                        {{ batch.name|slice:":1"|upper }}
-                    </div>
-
-                    <div class="batch-title">
-                        <h2>{{ batch.name }}</h2>
-                        <p>
-                            {% if batch.course %}
-                                Created From <strong>{{ batch.created_at|date:"d-m-y" }}</strong> • Updated to <strong>{{ batch.updated_at|date:"d-m-y" }}</strong>
-                            {% else %}
-                                No course assigned
-                            {% endif %}
-                        </p>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <p>
-                                Center:
-                                <strong>
-                                    {% if batch.centre %}
-                                        {{ batch.centre.centre_name }}
-                                    {% else %}
-                                        No Center Assigned
-                                    {% endif %}
-                                </strong>
-                            •
-                            </p>
-                            <p>
-                                Teacher:
-                                <strong>
-                                    {{ batch.assigned_teacher.user.full_name|default:"Not Assigned" }}
-                                </strong>
-                            </p>
-                        </div>
-                    </div>
-
-                </div>
-
-                <div class="menu-wrapper">
-
-                    {% if batch.active_link %}
-                    <button
-                        type="button"
-                        class="open-qr-btn btnwithicon menu-button"
-                        onclick="openQR('{{ batch.id }}')"
-                        title="Show QR Link"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-qr-code-icon lucide-qr-code"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
-                    </button>
-                    <div id="qr-modal-{{ batch.id }}" class="qr-modal">
-                        <div class="qr-modal-box">
-                            <button
-                                type="button"
-                                class="qr-close"
-                                onclick="closeQR('{{ batch.id }}')"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                            </button>
-
-                            <h3>{{ batch.name }}</h3>
-
-                            <img
-                                src="data:image/png;base64,{{ batch.qr_code }}"
-                                alt="QR Code for {{ batch.name }}"
-                                class="qr-modal-img"
-                            >
-
-                            <div class="btn-together">
-                                <input type="text" value="{{ batch.registration_url }}" class="qr-inside-link">
-                                <button type="button" onclick="copytoclipboard(this,'{{ batch.registration_url }}')" title="Copy Public Link" class="menu-button" copy-text>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-icon lucide-clipboard"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
-                                </button>
-                            </div>
-
-                            <p>Scan this QR code to open the registration form.</p>
-                        </div>
-                    </div>
-                    {% endif %}
-
-                    <button type="button" class="menu-button"
-                        onclick="toggleMenu(event, '{{ batch.id }}')">⋮</button>
-
-                    <div id="menu-{{ batch.id }}" class="dropdown-menu">
-
-                        <a href="{% url 'edit_batch' batch.id %}" class="primary-link">
-                            Edit Batch
-                        </a>
-                        <a href="{% url 'batch_sessions' batch.id %}" class="primary-link">
-                            Take Attendance
-                        </a>
-                        <a href="{% url 'batch_student_list' batch.id %}" class="primary-link">
-                            View Students
-                        </a>
-
-                        <!-- ADDED REPORT BUTTON -->
-                        <a href="{% url 'batch_attendance_report' batch.id %}" class="primary-link">
-                            Attendance Report
-                        </a>
-
-                        {% if not batch.is_closed %}
-
-                            {% if not batch.active_link %}
-                                <a href="{% url 'activate_batch' batch.id %}" class="text-green">
-                                    Activate Link
-                                </a>
-                            {% else %}
-                                <a href="{% url 'deactivate_batch' batch.id %}" class="deactivatelink">
-                                    Deactivate Link
-                                </a>
-                            {% endif %}
-
-                            <a href="{% url 'manual_register_student' batch.id %}">
-                                Manual Registration
-                            </a>
-
-                            <form method="post"
-                                  action="{% url 'archive_batch' batch.id %}"
-                                  onsubmit="return confirm('Are you sure you want to archive this batch?');">
-                                {% csrf_token %}
-                                <button type="submit" class="danger-action">
-                                    Archive Batch
-                                </button>
-                            </form>
-
-                        {% else %}
-                            <span class="closed-text">
-                                Batch ended on {{ batch.ended_at|date:"d-m-Y h:i A" }}
-                            </span>
-                        {% endif %}
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="details-grid">
-
-                <div class="detail-box">
-                    <div class="detail-label">Course Type</div>
-                    <div class="detail-value">
-                        {{ batch.course.course_type.name|default:"No Course Type" }}
-                    </div>
-                </div>
-
-                <div class="detail-box">
-                    <div class="detail-label">Course Name</div>
-                    <div class="detail-value">
-                        {{ batch.course.name|default:"No Course" }}
-                    </div>
-                </div>
-
-                <div class="detail-box">
-                    <div class="detail-label">Start Date:</div>
-                    <div class="detail-value">
-                        {{ batch.start_date|date:"d-m-Y" }} {{ batch.start_time|date:"h:i A" }}
-                    </div>
-                </div>
-
-                <div class="detail-box">
-                    <div class="detail-label">End Date:</div>
-                    <div class="detail-value">
-                        {{ batch.end_date|date:"d-m-Y" }} {{ batch.end_time|date:"h:i A" }}
-                    </div>
-                </div>
-
-            </div>
-
-        </article>
-
-        {% empty %}
+        {% if total_count == 0 %}
             <div class="empty">No approved batches found.</div>
-        {% endfor %}
+        {% endif %}
+
+        <div id="loader" class="empty" style="display: none;">
+            Loading more batches…
+        </div>
+
+        <div id="scrollSentinel" style="height: 1px;"
+            data-has-next="{{ has_next|yesno:'1,0' }}"
+            data-next-page="{{ next_page|default:'' }}"></div>
 
     </section>
 
@@ -1030,29 +864,117 @@ function closeQR(batchId) {
     }
 }
 
-</script>
+/* ==== infinite scrolling ==== */
+function toggleMenu(event, batchId) {
+    event.stopPropagation();
+    const menu = document.getElementById("menu-" + batchId);
 
+    document.querySelectorAll(".dropdown-menu.show").forEach(m => {
+        if (m !== menu) m.classList.remove("show");
+    });
 
-<script>
-    function copytoclipboard(el, input) {
+    menu.classList.toggle("show");
+}
+
+// Delegated click-outside: works for dynamically loaded menus too
+document.addEventListener("click", function (e) {
+    if (e.target.closest(".dropdown-menu")) return;
+    document.querySelectorAll(".dropdown-menu.show").forEach(menu => {
+        menu.classList.remove("show");
+    });
+});
+
+function openQR(batchId) {
+    const modal = document.getElementById("qr-modal-" + batchId);
+    if (modal) modal.classList.add("show");
+}
+
+function closeQR(batchId) {
+    const modal = document.getElementById("qr-modal-" + batchId);
+    if (modal) modal.classList.remove("show");
+}
+
+function copytoclipboard(el, input) {
     const previous = el.innerHTML;
-
-    if (!input) {
-        return;
-    }
+    if (!input) return;
 
     navigator.clipboard.writeText(input)
         .then(() => {
             el.disabled = true;
-            el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-icon lucide-check"><path d="M20 6 9 17l-5-5"/></svg>`;
+            el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
             setTimeout(() => {
                 el.disabled = false;
                 el.innerHTML = previous;
             }, 3000);
         })
         .catch(() => {
-            el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+            el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
         });
+}
+
+// Infinite scroll
+(function () {
+    const sentinel = document.getElementById("scrollSentinel");
+    const loader = document.getElementById("loader");
+    if (!sentinel) return;
+
+    let nextPage = sentinel.dataset.nextPage ? parseInt(sentinel.dataset.nextPage) : null;
+    let hasNext = sentinel.dataset.hasNext === "1";
+    let isLoading = false;
+
+    async function loadMore() {
+        if (isLoading || !hasNext) return;
+        isLoading = true;
+        loader.style.display = "block";
+
+        try {
+            const params = new URLSearchParams(window.location.search);
+            params.set("page", nextPage);
+
+            const res = await fetch(window.location.pathname + "?" + params.toString(), {
+                headers: { "X-Requested-With": "XMLHttpRequest" },
+            });
+            const data = await res.json();
+
+            loader.insertAdjacentHTML("beforebegin", data.html);
+            hasNext = data.has_next;
+            nextPage = data.next_page;
+        } catch (err) {
+            console.error("Failed to load more batches:", err);
+        } finally {
+            loader.style.display = "none";
+            isLoading = false;
+        }
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) loadMore();
+    }, { rootMargin: "200px" });
+
+    observer.observe(sentinel);
+})();
+/* ==== infinite scrolling ==== */
+
+
+function copytoclipboard(el, input) {
+const previous = el.innerHTML;
+
+if (!input) {
+    return;
+}
+
+navigator.clipboard.writeText(input)
+    .then(() => {
+        el.disabled = true;
+        el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-icon lucide-check"><path d="M20 6 9 17l-5-5"/></svg>`;
+        setTimeout(() => {
+            el.disabled = false;
+            el.innerHTML = previous;
+        }, 3000);
+    })
+    .catch(() => {
+        el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+    });
 }
 </script>
 </body>

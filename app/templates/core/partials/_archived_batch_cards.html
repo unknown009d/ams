@@ -1,0 +1,86 @@
+{% for batch in batches %}
+    <article class="batch-card">
+
+        <div class="batch-main">
+            <div class="batch-icon">
+                {{ batch.name|slice:":1"|upper }}
+            </div>
+
+            <div class="batch-title">
+                <h2>{{ batch.name }}</h2>
+
+                <p>
+                    {% if batch.course and batch.course.course_type %}
+                        {{ batch.course.course_type.name }} · {{ batch.course.name }}
+                    {% elif batch.course %}
+                        {{ batch.course.name }}
+                    {% else %}
+                        No course assigned
+                    {% endif %}
+                </p>
+
+                <p>
+                    Teacher:
+                    {% if batch.assigned_teacher %}
+                        <strong>{{ batch.assigned_teacher.user.full_name }}</strong>
+                    {% else %}
+                        <strong>Not Assigned</strong>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="details-grid">
+            <div class="detail-box">
+                <div class="detail-label">Course Type</div>
+                <div class="detail-value">
+                    {% if batch.course and batch.course.course_type %}
+                        {{ batch.course.course_type.name }}
+                    {% else %}
+                        No Course Type
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Course Name</div>
+                <div class="detail-value">
+                    {% if batch.course %}{{ batch.course.name }}{% else %}No Course{% endif %}
+                </div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Created At</div>
+                <div class="detail-value">{{ batch.created_at|date:"d-m-Y h:i A" }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Archived At</div>
+                <div class="detail-value">{{ batch.ended_at|date:"d-m-Y h:i A" }}</div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Status</div>
+                <div class="detail-value"><span class="badge">Archived</span></div>
+            </div>
+
+            <div class="detail-box">
+                <div class="detail-label">Updated At</div>
+                <div class="detail-value">{{ batch.updated_at|date:"d-m-Y h:i A" }}</div>
+            </div>
+        </div>
+
+        <div class="menu-wrapper">
+            <button type="button" class="menu-button"
+                    onclick="toggleMenu('{{ batch.id }}')"
+                    aria-label="Open batch actions">⋮</button>
+
+            <div id="menu-{{ batch.id }}" class="dropdown-menu">
+                <a href="{% url 'edit_batch' batch.id %}" class="primary-link">Edit Batch</a>
+                <a href="{% url 'batch_student_list' batch.id %}" class="primary-link">View Students</a>
+                <a href="{% url 'batch_sessions' batch.id %}" class="primary-link">View Sessions</a>
+            </div>
+        </div>
+
+    </article>
+{% endfor %}

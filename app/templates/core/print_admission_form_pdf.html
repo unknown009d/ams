@@ -186,6 +186,7 @@
         .notes strong{ font-size: 0.95rem; }
         .notes ol{ margin-left: 1.5rem; margin-top: 0.25rem; }
         .notes ol li{ font-size: 0.8rem; }
+        .btnwithicon { display: flex; gap: 0.5rem; font-weight: 600; }
     </style>
 </head>
 
@@ -193,6 +194,9 @@
 
 <div class="print-actions">
     <a href="javascript:window.close();" class="btn btn-secondary">Close</a>
+    <button class="btn btn-secondary btnwithicon" id="toggle-docs-btn">
+        {% include '../icons/eye.html' %} Documents
+    </button>
     <button onclick="window.print()" class="btn" id="print-btn" disabled>Loading documents…</button>
 </div>
 
@@ -280,7 +284,8 @@
             <div class="row"><div class="label">Roll Number</div><div class="value">{{ item.student.id }}</div></div>
             <div class="row"><div class="label">Aadhaar Number</div><div class="value">{{ item.student.aadhar_no|default:"" }}</div></div>
             <div class="row"><div class="label">APAAR ID</div><div class="value">{{ item.student.apaar_id|default:"" }}</div></div>
-            <div class="row full"><div class="label">Institute Name</div><div class="value">{{ item.student.institute_name|default:"" }}</div></div>
+            <div class="row"><div class="label">Institute Name</div><div class="value">{{ item.student.institute_name|default:"" }}</div></div>
+            <div class="row"><div class="label">Department</div><div class="value">{{ item.student.department_name|default:"" }}</div></div>
             <div class="row"><div class="label">Highest Qualification</div><div class="value">{{ item.student.highest_education|default:"" }}</div></div>
             <div class="row"><div class="label">Year of Passing</div><div class="value">{{ item.student.year_of_passing|default:"" }}</div></div>
             <div class="row"><div class="label">Village</div><div class="value">{{ item.student.village|default:"" }}</div></div>
@@ -334,7 +339,7 @@
     <div class="notes">
         <strong>IMPORTANT:</strong>
         <ol>
-            <li>All required documents must be attached to this form.</li>
+            <li>Submit photocopies of Aadhaar Card, APAAR ID, Latest Marksheet, Caste Certificate (if available).</li>
             <li>Ensure all mandatory fields are properly filled in (if any blank spaces exist).</li>
         </ol>
     </div>
@@ -416,7 +421,7 @@
 {% endfor %}
 
 <!-- PDF.js for rendering embedded PDFs as printable canvas pages -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="{% static 'pdf.min.js' %}"></script>
 <script>
 (function () {
     const printBtn = document.getElementById("print-btn");
@@ -430,7 +435,6 @@
     }
 
     if (containers.length === 0) {
-        // No PDFs to render — enable Print immediately
         readyToPrint();
         return;
     }
@@ -529,6 +533,52 @@
         }
         readyToPrint();
     })();
+
+})();
+(function () {
+
+    const toggleBtn = document.getElementById("toggle-docs-btn");
+
+    let documentsDisabled = false;
+
+    function toggleDocuments() {
+
+        // Select all document pages
+        const documentPages = document.querySelectorAll(".document-page");
+        const pdfContainers = document.querySelectorAll(".pdf-container");
+
+        documentsDisabled = !documentsDisabled;
+
+        if (documentsDisabled) {
+
+            // Hide all document pages
+            documentPages.forEach(page => {
+                page.style.display = "none";
+            });
+
+            pdfContainers.forEach(container => {
+                container.style.display = "none";
+            });
+
+            toggleBtn.innerHTML = `{% include '../icons/eye_close.html' %} Documents`;
+
+        } else {
+
+            // Show all document pages
+            documentPages.forEach(page => {
+                page.style.display = "";
+            });
+
+            pdfContainers.forEach(container => {
+                container.style.display = "";
+            });
+
+            toggleBtn.innerHTML = `{% include '../icons/eye.html' %} Documents`;
+        }
+    }
+
+    toggleBtn.addEventListener("click", toggleDocuments);
+
 })();
 </script>
 

@@ -1,0 +1,116 @@
+{% for batch in batches %}
+    <article class="batch-card">
+        <div class="batch-top">
+            <div class="batch-main">
+                <div class="batch-icon">
+                    {{ batch.name|slice:":1"|upper }}
+                </div>
+
+                <div class="batch-title">
+                    <h2>{{ batch.name }}</h2>
+                    <p>
+                        {% if batch.course %}
+                            Created From <strong>{{ batch.created_at|date:"d-m-y" }}</strong> • Updated to <strong>{{ batch.updated_at|date:"d-m-y" }}</strong>
+                        {% else %}
+                            No course assigned
+                        {% endif %}
+                    </p>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <p>
+                            Center:
+                            <strong>
+                                {% if batch.centre %}{{ batch.centre.centre_name }}{% else %}No Center Assigned{% endif %}
+                            </strong>
+                        •
+                        </p>
+                        <p>
+                            Teacher:
+                            <strong>{{ batch.assigned_teacher.user.full_name|default:"Not Assigned" }}</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-wrapper">
+
+                {% if batch.active_link %}
+                <button type="button" class="open-qr-btn btnwithicon menu-button"
+                        onclick="openQR('{{ batch.id }}')" title="Show QR Link">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-qr-code-icon lucide-qr-code"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg>
+                </button>
+                <div id="qr-modal-{{ batch.id }}" class="qr-modal">
+                    <div class="qr-modal-box">
+                        <button type="button" class="qr-close" onclick="closeQR('{{ batch.id }}')">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        </button>
+
+                        <h3>{{ batch.name }}</h3>
+
+                        <img src="data:image/png;base64,{{ batch.qr_code }}"
+                             alt="QR Code for {{ batch.name }}" class="qr-modal-img">
+
+                        <div class="btn-together">
+                            <input type="text" value="{{ batch.registration_url }}" class="qr-inside-link">
+                            <button type="button" onclick="copytoclipboard(this,'{{ batch.registration_url }}')"
+                                    title="Copy Public Link" class="menu-button" copy-text>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-clipboard-icon lucide-clipboard"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                            </button>
+                        </div>
+
+                        <p>Scan this QR code to open the registration form.</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <button type="button" class="menu-button"
+                        onclick="toggleMenu(event, '{{ batch.id }}')">⋮</button>
+
+                <div id="menu-{{ batch.id }}" class="dropdown-menu">
+                    <a href="{% url 'edit_batch' batch.id %}" class="primary-link">Edit Batch</a>
+                    <a href="{% url 'batch_sessions' batch.id %}" class="primary-link">Take Attendance</a>
+                    <a href="{% url 'batch_student_list' batch.id %}" class="primary-link">View Students</a>
+                    <a href="{% url 'batch_attendance_report' batch.id %}" class="primary-link">Attendance Report</a>
+
+                    {% if not batch.is_closed %}
+                        {% if not batch.active_link %}
+                            <a href="{% url 'activate_batch' batch.id %}" class="text-green">Activate Link</a>
+                        {% else %}
+                            <a href="{% url 'deactivate_batch' batch.id %}" class="deactivatelink">Deactivate Link</a>
+                        {% endif %}
+
+                        <a href="{% url 'manual_register_student' batch.id %}">Manual Registration</a>
+
+                        <form method="post" action="{% url 'archive_batch' batch.id %}"
+                              onsubmit="return confirm('Are you sure you want to archive this batch?');">
+                            {% csrf_token %}
+                            <button type="submit" class="danger-action">Archive Batch</button>
+                        </form>
+                    {% else %}
+                        <span class="closed-text">
+                            Batch ended on {{ batch.ended_at|date:"d-m-Y h:i A" }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="details-grid">
+            <div class="detail-box">
+                <div class="detail-label">Course Type</div>
+                <div class="detail-value">{{ batch.course.course_type.name|default:"No Course Type" }}</div>
+            </div>
+            <div class="detail-box">
+                <div class="detail-label">Course Name</div>
+                <div class="detail-value">{{ batch.course.name|default:"No Course" }}</div>
+            </div>
+            <div class="detail-box">
+                <div class="detail-label">Start Date:</div>
+                <div class="detail-value">{{ batch.start_date|date:"d-m-Y" }} {{ batch.start_time|date:"h:i A" }}</div>
+            </div>
+            <div class="detail-box">
+                <div class="detail-label">End Date:</div>
+                <div class="detail-value">{{ batch.end_date|date:"d-m-Y" }} {{ batch.end_time|date:"h:i A" }}</div>
+            </div>
+        </div>
+    </article>
+{% endfor %}

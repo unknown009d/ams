@@ -331,7 +331,20 @@
 
                     <div class="form-group">
                         <label>Institute Name</label>
-                        <input type="text" name="institute_name" value="{{ student_profile.institute_name|default_if_none:'' }}" disabled>
+                        <input type="text" name="institute_name" value="{{ student_profile.institute_name|default_if_none:'' }}" required disabled>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Department Name</label>
+                    
+                        <input
+                            type="text"
+                            name="department_name"
+                            value="{{ student_profile.department_name|default_if_none:'' }}"
+                            required
+                            disabled
+                        >
+
                     </div>
 
                     <div class="form-group">

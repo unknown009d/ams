@@ -1699,6 +1699,7 @@ def export_batch_students_csv(request, batch_id):
         "Category",
         "Religion",
         "Institute Name",
+        "Department",
         "Highest Qualification",
         "Year Of Passing",
         "Village",
@@ -1708,6 +1709,9 @@ def export_batch_students_csv(request, batch_id):
         "State",
         "PIN Code",
         "Photo",
+        "Signature",
+        "Aadhaar",
+        "AAPAR",
         "Course",
         "Course Type",
         "Batch",
@@ -1736,6 +1740,7 @@ def export_batch_students_csv(request, batch_id):
             student.category,
             student.religion,
             student.institute_name,
+            student.department_name,
             student.highest_education,
             student.year_of_passing,
             student.village,
@@ -1746,6 +1751,12 @@ def export_batch_students_csv(request, batch_id):
             f'="{student.pin_code}"' if student.pin_code else "",
             request.build_absolute_uri(student.photo.url)
             if student.photo else "",
+            request.build_absolute_uri(student.signature.url)
+            if student.signature else "",
+            request.build_absolute_uri(student.aadhar_card.url)
+            if student.aadhar_card else "",
+            request.build_absolute_uri(student.apaar_card.url)
+            if student.apaar_card else "",
             batch.course.name if batch.course else "",
             (
                 batch.course.course_type.name
@@ -1804,10 +1815,15 @@ INSERT INTO students (
     dob,
     category,
     religion,
+    institute_name,
+    department_name,
     district,
     state,
     pin_code,
     photo,
+    signature,
+    aadhar_link,
+    aapar_link,
     batch_name,
     exported_at
 ) VALUES (
@@ -1821,12 +1837,26 @@ INSERT INTO students (
     {sql_escape(student.dob)},
     {sql_escape(student.category)},
     {sql_escape(student.religion)},
+    {sql_escape(student.institute_name)},
+    {sql_escape(student.department_name)},
     {sql_escape(student.district)},
     {sql_escape(student.state)},
     {sql_escape(student.pin_code)},
     {sql_escape(
         request.build_absolute_uri(student.photo.url)
         if student.photo else None
+    )}
+    {sql_escape(
+        request.build_absolute_uri(student.signature.url)
+        if student.signature else None
+    )}
+    {sql_escape(
+        request.build_absolute_uri(student.aadhar_card.url)
+        if student.aadhar_card else None
+    )}
+    {sql_escape(
+        request.build_absolute_uri(student.apaar_card.url)
+        if student.apaar_card else None
     )}
     {sql_escape(item.batch.name)},
     NOW()
@@ -2204,6 +2234,7 @@ def _extract_student_form_data(request, include_password=False):
         "religion": request.POST.get("religion") or None,
         "apaar_id": request.POST.get("apaar_id", "").strip() or None,
         "institute_name": request.POST.get("institute_name", "").strip() or None,
+        "department_name": request.POST.get("department_name", "").strip() or None,
         "highest_education": request.POST.get("highest_education", "").strip() or None,
         "year_of_passing": request.POST.get("year_of_passing", "").strip(),
         "village": request.POST.get("village", "").strip() or None,
@@ -2233,6 +2264,7 @@ def _apply_student_profile_from_data(student_profile, data):
     student_profile.aadhar_no = data["aadhar_no"]
     student_profile.apaar_id = data["apaar_id"]
     student_profile.institute_name = data["institute_name"]
+    student_profile.department_name = data["department_name"]
     student_profile.highest_education = data["highest_education"]
     student_profile.year_of_passing = int(data["year_of_passing"]) if data["year_of_passing"] else None
     student_profile.village = data["village"]
@@ -2641,8 +2673,6 @@ DOC_FIELDS = ("photo", "signature", "aadhar_card", "apaar_card")
 
 @login_required
 def complete_profile(request):
-    if request.user.role != "student":
-        return redirect_dashboard(request.user)
 
     profile, _ = StudentProfile.objects.get_or_create(user=request.user)
 

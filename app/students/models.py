@@ -31,6 +31,8 @@ class StudentProfile(models.Model):
     null=True
     )
 
+    department_name = models.CharField(max_length=255, blank=True, null=True)
+
     highest_education = models.CharField(
         max_length=150,
         blank=True,

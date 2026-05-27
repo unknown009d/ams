@@ -331,128 +331,26 @@
             </div>
 
             <div class="header-count">
-                {{ batches|length }} Archived Batch{{ batches|length|pluralize:"es" }}
+                {{ total_count }} Archived Batch{{ total_count|pluralize:"es" }}
             </div>
         </div>
     </section>
+        
+    <section class="batch-list" id="batchList">
 
-    <section class="batch-list">
+        {% include "core/partials/_archived_batch_cards.html" with batches=batches %}
 
-        {% for batch in batches %}
-            <article class="batch-card">
+        {% if total_count == 0 %}
+            <div class="empty">No archived batches found.</div>
+        {% endif %}
 
-                <div class="batch-main">
-                    <div class="batch-icon">
-                        {{ batch.name|slice:":1"|upper }}
-                    </div>
+        <div id="loader" class="empty" style="display: none;">
+            Loading more batches…
+        </div>
 
-                    <div class="batch-title">
-                        <h2>{{ batch.name }}</h2>
-
-                        <p>
-                            {% if batch.course and batch.course.course_type %}
-                                {{ batch.course.course_type.name }} · {{ batch.course.name }}
-                            {% elif batch.course %}
-                                {{ batch.course.name }}
-                            {% else %}
-                                No course assigned
-                            {% endif %}
-                        </p>
-
-                        <p>
-                            Teacher:
-                            {% if batch.assigned_teacher %}
-                                <strong>{{ batch.assigned_teacher.user.full_name }}</strong>
-                            {% else %}
-                                <strong>Not Assigned</strong>
-                            {% endif %}
-                        </p>
-                    </div>
-                </div>
-
-                <div class="details-grid">
-                    <div class="detail-box">
-                        <div class="detail-label">Course Type</div>
-                        <div class="detail-value">
-                            {% if batch.course and batch.course.course_type %}
-                                {{ batch.course.course_type.name }}
-                            {% else %}
-                                No Course Type
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Course Name</div>
-                        <div class="detail-value">
-                            {% if batch.course %}
-                                {{ batch.course.name }}
-                            {% else %}
-                                No Course
-                            {% endif %}
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Created At</div>
-                        <div class="detail-value">
-                            {{ batch.created_at|date:"d-m-Y h:i A" }}
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Archived At</div>
-                        <div class="detail-value">
-                            {{ batch.ended_at|date:"d-m-Y h:i A" }}
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Status</div>
-                        <div class="detail-value">
-                            <span class="badge">Archived</span>
-                        </div>
-                    </div>
-
-                    <div class="detail-box">
-                        <div class="detail-label">Updated At</div>
-                        <div class="detail-value">
-                            {{ batch.updated_at|date:"d-m-Y h:i A" }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="menu-wrapper">
-                    <button
-                        type="button"
-                        class="menu-button"
-                        onclick="toggleMenu('{{ batch.id }}')"
-                        aria-label="Open batch actions"
-                    >
-                        ⋮
-                    </button>
-
-                    <div id="menu-{{ batch.id }}" class="dropdown-menu">
-                        <a href="{% url 'edit_batch' batch.id %}" class="primary-link">
-                            Edit Batch
-                        </a>
-
-                        <a href="{% url 'batch_student_list' batch.id %}" class="primary-link">
-                            View Students
-                        </a>
-
-                        <a href="{% url 'batch_sessions' batch.id %}" class="primary-link">
-                            View Sessions
-                        </a>
-                    </div>
-                </div>
-
-            </article>
-        {% empty %}
-            <div class="empty">
-                No archived batches found.
-            </div>
-        {% endfor %}
+        <div id="scrollSentinel" style="height: 1px;"
+            data-has-next="{{ has_next|yesno:'1,0' }}"
+            data-next-page="{{ next_page|default:'' }}"></div>
 
     </section>
 
@@ -486,6 +384,47 @@
             closeAllMenus();
         }
     });
+    // Infinite scroll
+    (function () {
+        const sentinel = document.getElementById("scrollSentinel");
+        const loader = document.getElementById("loader");
+        if (!sentinel) return;
+
+        let nextPage = sentinel.dataset.nextPage ? parseInt(sentinel.dataset.nextPage) : null;
+        let hasNext = sentinel.dataset.hasNext === "1";
+        let isLoading = false;
+
+        async function loadMore() {
+            if (isLoading || !hasNext) return;
+            isLoading = true;
+            loader.style.display = "block";
+
+            try {
+                const params = new URLSearchParams(window.location.search);
+                params.set("page", nextPage);
+
+                const res = await fetch(window.location.pathname + "?" + params.toString(), {
+                    headers: { "X-Requested-With": "XMLHttpRequest" },
+                });
+                const data = await res.json();
+
+                loader.insertAdjacentHTML("beforebegin", data.html);
+                hasNext = data.has_next;
+                nextPage = data.next_page;
+            } catch (err) {
+                console.error("Failed to load more batches:", err);
+            } finally {
+                loader.style.display = "none";
+                isLoading = false;
+            }
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) loadMore();
+        }, { rootMargin: "200px" });
+
+        observer.observe(sentinel);
+    })();
 </script>
 
 </body>

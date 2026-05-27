@@ -711,7 +711,7 @@
             </div>
 
             <div class="form-group">
-                <label>Institute Name</label>
+                <label>Institute Name <span class="required">*</span></label>
             
                 <input
                     type="text"
@@ -719,6 +719,7 @@
                     list="agartala-colleges"
                     placeholder="Which college are you from?"
                     value="{{ request.POST.institute_name }}"
+                    required
                     disabled
                 >
 
@@ -741,6 +742,19 @@
                     <option value="Women's College Agartala">WCA</option>
                     <option value="Government Degree College Khumulwng">GDCK</option>
                 </datalist>
+            </div>
+
+            <div class="form-group">
+                <label>Department Name <span class="required">*</span></label>
+            
+                <input
+                    type="text"
+                    name="department_name"
+                    value="{{ request.POST.department_name }}"
+                    required
+                    disabled
+                >
+
             </div>
 
             <div class="form-group">
