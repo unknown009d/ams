@@ -78,27 +78,40 @@ def create_course_type(request):
             "core/unauthorized.html",
             status=403
         )
-    
+
     if request.method == "POST":
         name = request.POST.get("name", "").strip()
         is_active = request.POST.get("is_active") == "on"
-        if name:
-            CourseType.objects.create(
-                name=name,
-                is_active=is_active
-            )
-            messages.success(
-                request,
-                "Course type created successfully."
-            )
-            return redirect("create_course_type")
-        else:
+
+        if not name:
             messages.error(
                 request,
                 "Course type name is required."
             )
 
-    return render(request, "core/create_course_type.html")
+        elif CourseType.objects.filter(name__iexact=name).exists():
+            messages.error(
+                request,
+                "Course type already exists."
+            )
+
+        else:
+            CourseType.objects.create(
+                name=name,
+                is_active=is_active
+            )
+
+            messages.success(
+                request,
+                "Course type created successfully."
+            )
+
+            return redirect("create_course_type")
+
+    return render(
+        request,
+        "core/create_course_type.html"
+    )
 
 @login_required
 def create_course(request):
@@ -461,6 +474,13 @@ def admin_approved_batches(request):
         "course__course_type",
         "assigned_teacher",
         "assigned_teacher__user",
+    ).prefetch_related(
+        "registration_links"
+    ).annotate(
+        student_count=Count(
+            "batch_students",
+            filter=Q(batch_students__is_approved=True)
+        )
     ).order_by("-created_at")
 
     if request.user.role == "teacher":

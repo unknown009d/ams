@@ -1,17 +1,21 @@
+
+{% extends "../base.html" %}
 {% load static %}
 {% load custom_filters %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Print Admission Forms</title>
+{% block title %}
+Print Admission Forms
+{% endblock %}
 
+{% block head %}
     <style>
         @page{ size:A4; margin-top:1.5mm; margin-right:2mm; margin-bottom:2mm; margin-left:2mm; }
 
-        *{ margin:0; padding:0; box-sizing:border-box; font-family:"Times New Roman", serif; }
+        *{ margin:0; padding:0; box-sizing:border-box; }
+
+        *:not(.print-actions):not(.print-actions *) {
+            font-family: "Times New Roman", serif !important;
+        }
 
         :root { --primary:#2563eb; --primary-dark:#1d4ed8; --primary-soft:#eff6ff; }
 
@@ -23,8 +27,7 @@
             border:none; background:var(--primary-dark);
             transition: background-color 200ms ease-in-out;
             color:#fff; padding:10px 16px; cursor:pointer;
-            font-size:14px; font-weight:bold; text-decoration:none;
-            font-family: sans-serif; border-radius: 0.8rem;
+            font-size:14px; font-weight:bold; text-decoration:none; border-radius: 0.8rem;
         }
         .btn:hover{ background-color: var(--primary); }
         .btn:disabled{ background:#9ca3af; cursor:not-allowed; }
@@ -189,9 +192,9 @@
         .notes ol li{ font-size: 0.8rem; }
         .btnwithicon { display: flex; gap: 0.5rem; font-weight: 600; }
     </style>
-</head>
+{% endblock %}
 
-<body>
+{% block content %}
 
 <div class="print-actions">
     <a href="javascript:window.close();" class="btn btn-secondary">Close</a>
@@ -583,5 +586,4 @@
 })();
 </script>
 
-</body>
-</html>
+{% endblock %}

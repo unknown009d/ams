@@ -1,10 +1,11 @@
+{% extends "../base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Batch Sessions</title>
+
+{% block title %}
+Batch Session
+{% endblock %}
+
+{% block head %}
     <link rel="stylesheet" href="{% static 'extra.css' %}">
     <script src="{% static 'main.js' %}" defer></script>
     <style>
@@ -113,17 +114,6 @@
             display: flex;
             gap: 10px;
             flex-wrap: wrap;
-        }
-
-        .message {
-            background: var(--success-bg);
-            color: var(--success-text);
-            border: 1px solid #bbf7d0;
-            padding: 13px 16px;
-            border-radius: 14px;
-            margin-bottom: 14px;
-            font-weight: 700;
-            font-size: 14px;
         }
 
         .summary-grid {
@@ -516,10 +506,10 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
 
+{% block content %}
 <div class="page">
     <div class="container">
 
@@ -552,14 +542,6 @@
                 </div>
             </div>
         </section>
-
-        {% if messages %}
-            {% for message in messages %}
-                <div class="message">
-                    {{ message }}
-                </div>
-            {% endfor %}
-        {% endif %}
 
         <section class="summary-grid">
             <div class="summary-card">
@@ -725,5 +707,4 @@
     </div>
 </div>
 
-</body>
-</html>
+{% endblock %}

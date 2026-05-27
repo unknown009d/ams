@@ -1,10 +1,11 @@
+{% extends "../base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Complete Your Profile</title>
+
+{% block title %}
+Complete your profile
+{% endblock %}
+
+{% block head %}
   <link rel="stylesheet" href="{% static 'extra.css' %}">
   <script src="{% static 'main.js' %}" defer></script>
   <style>
@@ -48,10 +49,6 @@
     .upload-btn:hover{background:var(--primary-soft);}
     .upload-btn.icon-only{padding:8px 10px;}
     .visually-hidden{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
-    .message{padding:12px 14px;border-radius:12px;font-size:14px;font-weight:700;margin-bottom:12px;}
-    .message.error{background:var(--danger-bg);color:var(--danger-text);border:1px solid var(--danger-border);}
-    .message.success{background:var(--success-bg);color:var(--success-text);border:1px solid var(--success-border);}
-    .message.info{background:#fffbeb;color:#92400e;border:1px solid #fde68a;}
     .submit-row{display:flex;justify-content:flex-end;margin-top:18px;}
     .submit-btn{background:var(--primary);color:#fff;border:none;padding:13px 22px;
                 border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;min-width:170px;}
@@ -98,18 +95,13 @@
       .crop-modal-content{padding:14px;}
     }
   </style>
-</head>
-<body>
+{% endblock %}
+
+{% block content %}
   <div class="page">
     <div class="card">
       <h1>Complete Your Profile</h1>
       <p class="lede">Please upload the following documents to finish your registration. You can take a photo with your camera or choose an existing file from your gallery.</p>
-
-      {% if messages %}
-        {% for message in messages %}
-          <div class="message {{ message.tags }}">{{ message }}</div>
-        {% endfor %}
-      {% endif %}
 
       <form method="POST" enctype="multipart/form-data" id="profile-form">
         {% csrf_token %}
@@ -772,5 +764,4 @@
   
 
   </script>
-</body>
-</html>
+{% endblock %}

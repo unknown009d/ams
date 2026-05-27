@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Batch Students</title>
+{% extends "../base.html" %}
+{% load static %}
 
+{% block title %}
+Batch Students List
+{% endblock %}
+
+{% block head %}
     <style>
         :root {
             --bg: #eef3fb;
@@ -444,10 +445,9 @@
             min-width: 100px
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-
+{% block content %}
 <div class="page">
 
     <a href="javascript:history.back()" class="back-link">
@@ -691,6 +691,4 @@
     </section>
 
 </div>
-
-</body>
-</html>
+{% endblock %}

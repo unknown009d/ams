@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registration Successful</title>
+{% extends "../base.html" %}
+{% load static %}
 
+{% block title %}
+Registration Completed
+{% endblock %}
+
+{% block head %}
     <style>
         :root {
             --bg: #f4f6f9;
@@ -66,7 +67,7 @@
             margin-bottom: 10px;
         }
 
-        .message {
+        .messageinput {
             color: var(--success-text);
             background: var(--success-bg);
             border: 1px solid var(--success-border);
@@ -146,10 +147,9 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
-
+{% block content %}
 <div class="card">
     <div class="icon">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-check-icon lucide-check-check"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></svg>
@@ -157,7 +157,7 @@
 
     <h1>Registration Completed</h1>
 
-    <div class="message">
+    <div class="messageinput">
         {{ message }}
     </div>
 
@@ -186,6 +186,4 @@
         {% endif %}
     </div>
 </div>
-
-</body>
-</html>
+{% endblock %}

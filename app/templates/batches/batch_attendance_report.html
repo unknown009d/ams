@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Attendance Report</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "../base.html" %}
+{% load static %}
 
+{% block title %}
+Attendance Report
+{% endblock %}
+
+{% block head %}
     <style>
         :root {
             --primary: #2563eb;
@@ -321,9 +322,10 @@
             font-weight: 600;
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
+
+{% block content %}
 
 <div class="cont">
     <a href="javascript:history.back()" class="back-link">
@@ -424,5 +426,4 @@
 
 </div>
 
-</body>
-</html>
+{% endblock %}

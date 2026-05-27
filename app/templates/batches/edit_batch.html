@@ -1,10 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Edit Batch</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "../base.html" %}
+{% load static %}
 
+{% block title %}
+Edit Batch
+{% endblock %}
+
+{% block head %}
     <style>
         :root {
             --primary: #2563eb;
@@ -21,7 +22,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;            
         }
 
         body {
@@ -38,10 +39,15 @@
         .back-link {
             display: flex;
             gap: 0.5rem;
+            align-items: center;
             margin-bottom: 18px;
             color: var(--text);
             text-decoration: none;
             font-weight: 800;
+            &:focus{
+                outline: none;
+                color: var(--primary);
+            }
         }
 
         .back-link:hover {
@@ -160,11 +166,62 @@
                 text-align: center;
             }
         }
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .form-group.full {
+            grid-column: 1 / -1;
+        }
+
+        .errorlist {
+            list-style: none;
+            margin: 8px 0 0;
+            padding: 0;
+            color: #dc2626;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .errorlist li {
+            margin: 0;
+        }
+
+        .btn-row {
+            grid-column: 1 / -1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 700px) {
+            form {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-row {
+                justify-content: stretch;
+            }
+
+            .btn-row .btn,
+            .btn-row button {
+                width: 100%;
+            }
+        }
     </style>
-</head>
+{% endblock %}
 
-<body>
 
+{% block content %}
 <div class="page">
 
     <a href="{% url 'admin_approved_batches' %}" class="back-link">
@@ -180,7 +237,25 @@
         <form method="post">
             {% csrf_token %}
 
-            {{ form.as_p }}
+            {% for field in form %}
+                <div class="form-group
+                    {% if forloop.counter == 5 or forloop.counter == 6 %}
+                        full
+                    {% endif %}
+                ">
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <ul class="errorlist">
+                            {% for error in field.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
+            {% endfor %}
 
             <div class="btn-row">
                 <button type="submit">Save Changes</button>
@@ -193,6 +268,4 @@
     </section>
 
 </div>
-
-</body>
-</html>
+{% endblock %}

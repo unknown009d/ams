@@ -1,11 +1,11 @@
+{% extends "../base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Take Attendance</title>
+{% block title %}
+Take Attendance
+{% endblock %}
+
+{% block head %}
     
     <link rel="stylesheet" href="{% static 'extra.css' %}">
     <script src="{% static 'main.js' %}" defer></script>
@@ -334,9 +334,10 @@
             }
         }
     </style>
-</head>
+{% endblock %}
 
-<body>
+
+{% block content %}
 
     <div class="page">
         <section class="topbar">
@@ -563,14 +564,5 @@
 
     });
 
-    // Attendance save alert
-    document.querySelector("form").addEventListener("submit", function () {
-
-        alert("Attendance Saved Successfully");
-
-    });
-
 </script>
-</body>
-
-</html>
+{% endblock %}
