@@ -1274,19 +1274,3 @@ th {
         padding: 28px 18px;
     }
 }
-@media only screen and (max-width: 250px) {
-    body{
-        display: none;
-    }
-    html{
-        &::after{
-            content: "Seriously?";
-            display: grid;
-            place-items: center;
-            min-height: 90vh;
-            text-align: center;
-            font-size: 1.5rem;
-            font-weight: bold;
-        }
-    }
-}
