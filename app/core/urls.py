@@ -3,9 +3,12 @@ from . import views
 
 from django.conf import settings
 from django.conf.urls.static import static
+from core.views import save_subscription, service_worker 
 
 
 urlpatterns = [
+
+    path("sw.js", service_worker, name="service_worker"),
 
     # Landing page
     path(
@@ -252,6 +255,8 @@ urlpatterns = [
         views.live_student_approvals,
         name="live_student_approvals"
     ),
+
+    path("push/subscribe/", save_subscription, name="push_subscribe"),
 
 ]
 
