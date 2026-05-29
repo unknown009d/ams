@@ -52,7 +52,20 @@ from django.conf import settings
 from django.core.paginator import Paginator
 from django.http import JsonResponse
 
+import json
+from .models import PushSubscription
+from django.views.decorators.http import require_POST
+from django.contrib.staticfiles import finders
 
+
+def service_worker(request):
+    path = finders.find("sw.js")
+    if not path:
+        raise Http404("sw.js not found")
+    with open(path, encoding="utf-8") as f:
+        return HttpResponse(f.read(), content_type="application/javascript")
+
+        
 def preview_otp_email(request):
     if not settings.DEBUG:
         from django.http import Http404
@@ -1112,6 +1125,8 @@ def teacher_dashboard(request):
         "has_student_profile": has_student_profile,
 
         "has_active_links": has_active_links,
+
+        "vapid_public_key": settings.VAPID_PUBLIC_KEY,
 
     })
 
@@ -2482,3 +2497,19 @@ def edit_attendance_session(request, session_id):
             "form": form,
         }
     )
+
+
+@login_required
+@require_POST
+def save_subscription(request):
+    data = json.loads(request.body)
+    keys = data.get("keys", {})
+    PushSubscription.objects.update_or_create(
+        endpoint=data["endpoint"],
+        defaults={
+            "user": request.user,
+            "p256dh": keys.get("p256dh", ""),
+            "auth": keys.get("auth", ""),
+        },
+    )
+    return JsonResponse({"ok": True})

@@ -43,6 +43,8 @@ from django.http import JsonResponse
 
 from core.utils.email import send_html_email
 import time
+from core.push import send_push_to_user
+
 
 
 User = get_user_model()
@@ -2594,6 +2596,20 @@ def student_registration_form(request, token):
                     registration_link=reg_link,
                     is_approved=False,
                 )
+
+                # Sending notification to the teacher
+                teacher_user = batch.assigned_teacher.user if batch.assigned_teacher else None
+                if teacher_user:
+                    full_name = data["full_name"]
+                    batch_name = getattr(batch, "name", "your batch")
+                    transaction.on_commit(
+                        lambda: send_push_to_user(
+                            teacher_user,
+                            title="New student registration",
+                            body=f"{full_name} registered for {batch_name}. Approval pending.",
+                            url="/student-approvals/live/",
+                        )
+                    )
 
         except ValidationError as e:
             return _registration_error(

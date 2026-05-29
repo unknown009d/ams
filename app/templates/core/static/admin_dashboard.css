@@ -1223,6 +1223,32 @@ th {
     margin-top: 4px;
 }
 
+.warning-section .enable-btn {
+    margin-top: 12px;
+    padding: 10px 18px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    color: #fff;
+    background: var(--warning-text);
+
+    border: none;
+    border-radius: 10px;
+
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.warning-section .enable-btn:hover {
+    opacity: 0.9;
+}
+
+.warning-section .enable-btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
 /* Pending registrations card */
 .registration-card {
     background: var(--card);
