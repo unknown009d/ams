@@ -444,6 +444,75 @@ Batch Students List
         .stats-grid .meta-card {
             min-width: 100px
         }
+        .context-menu {
+            position: fixed;
+            z-index: 1000;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            padding: 6px;
+            min-width: 210px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .context-menu[hidden] { display: none; }
+        .context-menu button {
+            border: none;
+            background: transparent;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            color: var(--text);
+        }
+        .context-menu button:hover { background: var(--primary-soft); color: var(--primary); }
+        .context-menu button:disabled { opacity: .45; cursor: not-allowed; }
+        .row-selected td { background: var(--primary-soft) !important; }
+        .context-menu button[hidden] { display: none; }
+        tbody tr[data-student-id] { -webkit-touch-callout: none; }
+        .context-menu button[hidden] { display: none; }
+
+        tbody tr[data-student-id] {
+            -webkit-touch-callout: none;
+            user-select: none;          /* clean long-press; remove if you need to copy cell text */
+            cursor: pointer;
+        }
+
+        .selection-bar {
+            position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+            z-index: 900; display: flex; align-items: center; gap: 16px;
+            background: #fff; border: 1px solid var(--border); border-radius: 999px;
+            box-shadow: var(--shadow); padding: 10px 14px 10px 20px;
+            @media only screen and (max-width: 560px) {
+                position: sticky;
+                left: auto;
+                transform: none;
+                bottom: 12px;
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                border-radius: 16px;
+            }
+        }
+        .selection-bar[hidden] { display: none; }
+        .selection-bar .sel-count { font-weight: 800; font-size: 14px; }
+        .selection-bar .sel-actions { display: flex; gap: 8px; }
+        .selection-bar .btn { min-height: 38px; padding: 9px 14px; }
+        @media (max-width: 600px) {
+            .selection-bar { left: 12px; right: 12px; transform: none;
+                            justify-content: space-between; border-radius: 16px; }
+        }
+        .icon-btn {
+            border: 1px solid var(--border); background: #fff; color: var(--muted);
+            width: 38px; height: 38px; border-radius: 10px;
+            display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .icon-btn:hover { background: #f8fafc; color: var(--text); }
+        .context-menu .ctx-divider { height: 1px; background: var(--border); margin: 4px 6px; }
     </style>
 {% endblock %}
 
@@ -598,97 +667,192 @@ Batch Students List
                 </thead>
 
                 <tbody>
-
                     {% for item in batch_students %}
-
                         {% if item.is_approved %}
-
-                            <tr>
+                            <tr data-student-id="{{ item.student.id }}" 
+                                data-edit-url="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}"
+                                data-attendance-url="{% url 'batch_student_attendance_admin' batch.id item.student.id %}"
+                            >
 
                                 <td>{{ forloop.counter }}.</td>
 
-                                <td>
-                                    <span class="pill">
-                                        {{ item.student.id }}
-                                    </span>
-                                </td>
+                                <td><span class="pill">{{ item.student.id }}</span></td>
 
                                 <td>
                                     <div class="student-box">
-                                        <span class="student-name">
-                                            {{ item.student.user.full_name|upper}}
-                                        </span>
+                                        <span class="student-name">{{ item.student.user.full_name|upper }}</span>
                                     </div>
                                 </td>
 
-                                <td>
-                                    <span class="pill">
-                                        {{ item.student.aadhar_no|default:"Not Added" }}
-                                    </span>
-                                </td>
+                                <td><span class="pill">{{ item.student.aadhar_no|default:"Not Added" }}</span></td>
+                                <td><span class="pill">{{ item.student.apaar_id|default:"Not Added" }}</span></td>
+                                <td><span class="pill">{{ item.student.phone_number|default:"Not Added" }}</span></td>
+                                <td><span class="pill">{{ item.student.gender|upper|default:"Not Added" }}</span></td>
+                                <td><span class="pill">{{ item.student.category|upper|default:"Not Added" }}</span></td>
 
                                 <td>
-                                    <span class="pill">
-                                        {{ item.student.apaar_id|default:"Not Added" }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <span class="pill">
-                                        {{ item.student.phone_number|default:"Not Added" }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <span class="pill">
-                                        {{ item.student.gender|upper|default:"Not Added" }}
-                                    </span>
-                                </td>
-
-                                <td>
-                                    <span class="pill">
-                                        {{ item.student.category|upper|default:"Not Added" }}
-                                    </span>
-                                </td>
-
-                                <td>
-
                                     <div class="row-actions">
-
-                                        <a
-                                            href="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}"
-                                            class="btn btn-edit"
-                                            title="Edit Student"
-                                        >
-                                            {% include "../icons/edit.html" %}
-                                        </a>
-
+                                        <button type="button" class="icon-btn row-menu-btn" title="More options" aria-label="More options">
+                                            {% include "../icons/menudots.html" %}
+                                        </button>
                                     </div>
-
                                 </td>
 
                             </tr>
-
                         {% endif %}
-
                     {% empty %}
-
                         <tr>
-                            <td colspan="9" class="empty">
-                                No students found in this batch.
-                            </td>
+                            <td colspan="10" class="empty">No students found in this batch.</td>
                         </tr>
-
                     {% endfor %}
-
                 </tbody>
 
             </table>
 
         </div>
 
-
     </section>
-
+    <div id="rowContextMenu" class="context-menu" hidden
+        data-print-url="{% url 'print_batch_student_forms' batch.id %}">
+        <button type="button" data-action="edit">Edit student</button>
+        <button type="button" data-action="attendance">View attendance</button>
+        <button type="button" data-action="print-one">Print this form</button>
+        <div class="ctx-divider"></div>
+        <button type="button" data-action="toggle-select" id="ctxSelectBtn">Select this student</button>
+        <button type="button" data-action="print-selected" id="ctxPrintSelected" hidden>
+            Print selected (<span id="ctxCount">0</span>)
+        </button>
+    </div>
+    <div id="selectionBar" class="selection-bar" hidden>
+        <span class="sel-count"><strong id="selCount">0</strong> selected</span>
+        <div class="sel-actions">
+            <button type="button" id="selPrint" class="btn">Print selected</button>
+            <button type="button" id="selClear" class="btn btn-soft">Clear</button>
+        </div>
+    </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const menu = document.getElementById('rowContextMenu');
+    const bar  = document.getElementById('selectionBar');
+    if (!menu) { console.warn('rowContextMenu not found'); return; }
+
+    const printBase        = menu.dataset.printUrl;
+    const ctxSelectBtn     = document.getElementById('ctxSelectBtn');
+    const ctxPrintSelected = document.getElementById('ctxPrintSelected');
+    const ctxCount         = document.getElementById('ctxCount');
+    const selCount         = document.getElementById('selCount');
+
+    const selected = new Set();
+    let activeStudentId = null;
+    let longPressed = false, pressTimer = null;
+    let startX = 0, startY = 0, lastPointerType = 'mouse';
+    let activeEditUrl = null;
+    let activeAttendanceUrl = null;
+
+    const inSelectionMode = () => selected.size > 0;
+
+    function syncUI() {
+        document.querySelectorAll('tr[data-student-id]').forEach(row =>
+            row.classList.toggle('row-selected', selected.has(row.dataset.studentId)));
+        if (bar) { selCount.textContent = selected.size; bar.hidden = selected.size === 0; }
+    }
+    function toggleSelect(id) {
+        selected.has(id) ? selected.delete(id) : selected.add(id);
+        syncUI();
+    }
+    function openPrint(ids) {
+        ids = ids.filter(Boolean);
+        if (!ids.length) return;
+        window.open(printBase + '?student_ids=' + ids.join(','), '_blank');
+    }
+    function openMenuAt(id, x, y) {
+        activeStudentId = id;
+        const row = document.querySelector(`tr[data-student-id="${CSS.escape(id)}"]`);
+        activeEditUrl = row ? row.dataset.editUrl : null;
+        activeAttendanceUrl = row ? row.dataset.attendanceUrl : null;
+        ctxSelectBtn.textContent = selected.has(id) ? 'Deselect this student' : 'Select this student';
+        ctxCount.textContent = selected.size;
+        ctxPrintSelected.hidden = selected.size === 0;
+        menu.hidden = false;
+        const mw = menu.offsetWidth, mh = menu.offsetHeight;
+        if (x + mw > window.innerWidth)  x = window.innerWidth  - mw - 8;
+        if (y + mh > window.innerHeight) y = window.innerHeight - mh - 8;
+        menu.style.left = Math.max(8, x) + 'px';
+        menu.style.top  = Math.max(8, y) + 'px';
+    }
+
+
+    // long-press to select — TOUCH ONLY (mouse uses the menu / ctrl+click instead)
+    document.addEventListener('pointerdown', function (e) {
+        lastPointerType = e.pointerType;
+        if (e.pointerType !== 'touch') return;
+        const row = e.target.closest('tbody tr[data-student-id]');
+        if (!row || e.target.closest('a, button')) return;
+        longPressed = false;
+        startX = e.clientX; startY = e.clientY;
+        pressTimer = setTimeout(function () {
+            longPressed = true;
+            toggleSelect(row.dataset.studentId);
+            if (navigator.vibrate) navigator.vibrate(15);
+        }, 450);
+    });
+    document.addEventListener('pointermove', function (e) {
+        if (pressTimer && (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10)) {
+            clearTimeout(pressTimer); pressTimer = null;
+        }
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
+        document.addEventListener(ev, () => { clearTimeout(pressTimer); pressTimer = null; }));
+
+    // plain click toggles when already selecting; ctrl/⌘+click starts a selection (PC habit)
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('a, button')) return;
+        const row = e.target.closest('tbody tr[data-student-id]');
+        if (!row) return;
+        if (longPressed) { longPressed = false; return; }
+        if (e.ctrlKey || e.metaKey) { toggleSelect(row.dataset.studentId); return; }
+        if (inSelectionMode()) toggleSelect(row.dataset.studentId);
+    });
+
+    // desktop right-click menu (suppressed on touch)
+    document.addEventListener('contextmenu', function (e) {
+        if (lastPointerType === 'touch') { e.preventDefault(); return; }
+        const row = e.target.closest('tbody tr[data-student-id]');
+        if (!row) return;
+        e.preventDefault();
+        openMenuAt(row.dataset.studentId, e.clientX, e.clientY);
+    });
+    menu.addEventListener('click', function (e) {
+        const action = e.target.closest('button')?.dataset.action;
+        if (action === 'edit')                { if (activeEditUrl) window.location.href = activeEditUrl; }
+        else if (action === 'attendance') { if (activeAttendanceUrl) window.location.href = activeAttendanceUrl; }
+        else if (action === 'print-one')      openPrint([activeStudentId]);
+        else if (action === 'toggle-select')  toggleSelect(activeStudentId);
+        else if (action === 'print-selected') openPrint(Array.from(selected));
+        menu.hidden = true;
+    });
+    document.addEventListener('click', function (e) {
+        const trigger = e.target.closest('.row-menu-btn');
+        if (!trigger) return;
+        const row = trigger.closest('tr[data-student-id]');
+        const r = trigger.getBoundingClientRect();
+        openMenuAt(row.dataset.studentId, r.left, r.bottom + 4);
+    });
+
+    // selection bar
+    if (bar) {
+        document.getElementById('selPrint').addEventListener('click', () => openPrint(Array.from(selected)));
+        document.getElementById('selClear').addEventListener('click', () => { selected.clear(); syncUI(); });
+    }
+
+    // dismiss menu
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('#rowContextMenu') || e.target.closest('.row-menu-btn')) return;
+        menu.hidden = true;
+    });
+    window.addEventListener('scroll', () => { menu.hidden = true; }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.hidden = true; });
+});
+</script>
 {% endblock %}

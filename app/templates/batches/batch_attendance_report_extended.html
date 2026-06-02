@@ -368,7 +368,7 @@ Detailed Attendance Report
                 {% for row in matrix_rows %}
                     <tr>
                         <td class="col-roll">{{ row.roll }}</td>
-                        <td class="col-name">{{ row.name }}</td>
+                        <td class="col-name">{{ row.name|upper }}</td>
                         {% for cell in row.cells %}
                             <td class="cell-{{ cell.css }}">{{ cell.status }}</td>
                         {% endfor %}

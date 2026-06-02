@@ -258,6 +258,12 @@ urlpatterns = [
 
     path("push/subscribe/", save_subscription, name="push_subscribe"),
 
+    path(
+        "batches/<int:batch_id>/students/<int:student_id>/attendance/",
+        views.batch_student_attendance_admin, 
+        name="batch_student_attendance_admin"
+    ),
+
 ]
 
 if settings.DEBUG:
