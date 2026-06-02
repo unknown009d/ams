@@ -312,7 +312,7 @@ Print Admission Forms
 
             <div class="signature-box">
                 {% if item.student.signature and item.student.signature.url %}
-                    <img src="{{ item.student.signature.url }}" alt="Student Signature" class="signature-img">
+                    <img src="{{ item.student.signature.url }}?v={{ item.student.updated_at|date:'U' }}" alt="Student Signature" class="signature-img">
                 {% endif %}
                 Student Signature
             </div>
@@ -373,7 +373,7 @@ Print Admission Forms
                         <div class="document-meta">{{ item.student.user.full_name }} &middot; Form No. {{ forloop.counter }}</div>
                     </div>
                     <div class="document-image-wrap">
-                        <img src="{{ aurl }}" alt="Aadhaar Card">
+                        <img src="{{ aurl }}?v={{ item.student.updated_at|date:'U' }}" alt="Aadhaar Card">
                     </div>
                 </div>
             </div>
@@ -404,7 +404,7 @@ Print Admission Forms
                         <div class="document-meta">{{ item.student.user.full_name }} &middot; Form No. {{ forloop.counter }}</div>
                     </div>
                     <div class="document-image-wrap">
-                        <img src="{{ purl }}" alt="APAAR Card">
+                        <img src="{{ purl }}?v={{ item.student.updated_at|date:'U' }}" alt="APAAR Card">
                     </div>
                 </div>
             </div>
@@ -530,11 +530,23 @@ Print Admission Forms
         }
     }
 
+    function waitForImages() {
+        const imgs = Array.from(document.images);
+        return Promise.all(imgs.map(img =>
+            img.complete ? Promise.resolve()
+            : new Promise(res => {
+                img.addEventListener("load",  res, { once: true });
+                img.addEventListener("error", res, { once: true });
+            })
+        ));
+    }
+
     // Render sequentially to keep memory predictable on large batches.
     (async () => {
         for (const c of containers) {
             await renderOne(c);
         }
+        await waitForImages();
         readyToPrint();
     })();
 
