@@ -55,12 +55,26 @@ class StudentProfile(models.Model):
     signature   = models.ImageField(upload_to="student_signatures/", null=True, blank=True)
     aadhar_card = models.FileField (upload_to="student_documents/aadhar/", null=True, blank=True)
     apaar_card  = models.FileField (upload_to="student_documents/apaar/",  null=True, blank=True)
+    latest_marksheet  = models.FileField(upload_to="student_documents/marksheet/", null=True, blank=True)
+    caste_certificate = models.FileField(upload_to="student_documents/caste/",     null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    # Add/remove values here (must match the lowercase values stored in `category`).
+    CASTE_CERT_CATEGORIES = {"sc", "st"}
+
+    def requires_caste_certificate(self):
+        return (self.category or "").lower() in self.CASTE_CERT_CATEGORIES
+
     def is_profile_complete(self):
-        return bool(self.photo and self.signature and self.aadhar_card and self.apaar_card)
+        required = [
+            self.photo, self.signature, self.aadhar_card,
+            self.apaar_card, self.latest_marksheet,
+        ]
+        if self.requires_caste_certificate():
+            required.append(self.caste_certificate)
+        return all(required)
 
     def __str__(self):
         return f"{self.full_name} ({self.id})"
