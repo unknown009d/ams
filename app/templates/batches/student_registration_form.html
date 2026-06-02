@@ -604,6 +604,7 @@ Student Registration Form
                     pattern="\d{12}"
                     id="aadhar"
                     value="{{ request.POST.aadhar_no }}"
+                    title="Aadhaar must be exactly 12 digits"
                     required
                     disabled
                 >
@@ -624,6 +625,7 @@ Student Registration Form
                     pattern="\d{12}"
                     maxlength="12"
                     value="{{ request.POST.apaar_id }}"
+                    title="APAAR must be 12 digits and no hypen or spaces allowed"
                     required
                     disabled
                 >

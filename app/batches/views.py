@@ -1562,6 +1562,8 @@ def batch_student_list(request, batch_id):
         "total_obc": total_obc,
         "total_general": total_general,
     })
+
+# WHY IS THIS HERE?
 @login_required
 def student_admission_form(request, batch_id, student_id):
     batch = get_object_or_404(
@@ -1639,7 +1641,7 @@ def export_attendance_report(request, batch_id):
 
     for r in records:
         ws.append([
-            r.student.user.full_name,
+            r.student.user.full_name.upper(),
             r.present,
             r.absent,
             r.percentage
@@ -1729,7 +1731,7 @@ def export_batch_students_csv(request, batch_id):
         writer.writerow([
             index,
             student.id,
-            user.full_name,
+            (user.full_name or "").upper(),
             user.email,
             f'="{student.phone_number}"' if student.phone_number else "",
             f'="{student.aadhar_no}"' if student.aadhar_no else "",
@@ -1830,7 +1832,7 @@ INSERT INTO students (
     exported_at
 ) VALUES (
     {sql_escape(student.id)},
-    {sql_escape(full_name)},
+    {sql_escape((user.full_name or "").upper())},
     {sql_escape(email)},
     {sql_escape(student.aadhar_no)},
     {sql_escape(student.apaar_id)},
@@ -2022,7 +2024,7 @@ def export_attendance_xlsx(request, batch_id):
         student = bs.student
         user = getattr(student, "user", None)
         roll = getattr(student, "roll_number", student.id)  # fall back to PK
-        name = user.full_name if user else ""
+        name = (user.full_name or "").upper() if user else ""
 
         present_count = 0
         ws.cell(row=row_idx, column=1, value=roll)

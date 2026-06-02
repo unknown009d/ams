@@ -609,7 +609,7 @@ Batch Attendance
     </section>
 
     <section class="card">
-        <form method="get" action="{% url 'student_batch_attendance' batch.id %}" class="filter-form">
+        <form method="get" action="{{ attendance_filter_url }}" class="filter-form">
             <label for="month">Filter by Month</label>
 
             <select name="month" id="month">
