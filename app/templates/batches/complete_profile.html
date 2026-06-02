@@ -94,6 +94,11 @@ Complete your profile
       .submit-btn{width:100%;}
       .crop-modal-content{padding:14px;}
     }
+    #crop-rotate{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
   </style>
 {% endblock %}
 
@@ -260,6 +265,7 @@ Complete your profile
         <div class="crop-frame" id="crop-frame"></div>
       </div>
       <div class="crop-controls">
+        <button type="button" class="crop-zoom-btn" id="crop-rotate" aria-label="Rotate 90°" title="Rotate">{% include "../icons/rotate.html" %}</button>
         <button type="button" class="crop-zoom-btn" id="zoom-out" aria-label="Zoom out">-</button>
         <input type="range" id="zoom-slider" min="0" max="100" value="0" aria-label="Zoom">
         <button type="button" class="crop-zoom-btn" id="zoom-in" aria-label="Zoom in">+</button>
@@ -267,7 +273,7 @@ Complete your profile
       <div class="crop-actions">
         <button type="button" class="crop-close" id="crop-cancel">{% include "../icons/x.html" %}</button>
         <button type="button" class="crop-cancel" id="use-full-image">
-            Cancel Crop
+            Don't crop
         </button>
         <button type="button" class="crop-confirm" id="crop-confirm">Apply Crop</button>
       </div>
@@ -327,6 +333,44 @@ Complete your profile
       });
     }
 
+    async function looksLikeSignature(file) {
+      const bmp = await createImageBitmap(file);
+      const W = 220, H = Math.max(1, Math.round(220 * bmp.height / bmp.width));
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const cx = cv.getContext("2d", { willReadFrequently: true });
+      cx.drawImage(bmp, 0, 0, W, H);
+      bmp.close?.();
+
+      const { data } = cx.getImageData(0, 0, W, H);
+      const total = W * H;
+
+      let sRG = 0, sRG2 = 0, sYB = 0, sYB2 = 0, sBright = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const rg = r - g;
+        const yb = 0.5 * (r + g) - b;
+        sRG += rg; sRG2 += rg * rg;
+        sYB += yb; sYB2 += yb * yb;
+        sBright += (r + g + b) / 3;
+      }
+      const stdRG = Math.sqrt(Math.max(0, sRG2 / total - (sRG / total) ** 2));
+      const stdYB = Math.sqrt(Math.max(0, sYB2 / total - (sYB / total) ** 2));
+      const colorfulness = Math.sqrt(stdRG * stdRG + stdYB * stdYB);
+      const meanBright = sBright / total;
+
+      const inkCut = Math.min(meanBright - 35, 150);
+      let ink = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if ((data[i] + data[i + 1] + data[i + 2]) / 3 < inkCut) ink++;
+      }
+      const inkFrac = ink / total;
+
+      const ok = colorfulness < 32 && inkFrac > 0.004 && inkFrac < 0.5;
+      return { ok, colorfulness, inkFrac, meanBright };
+    }
+
+
     async function handleFile(input, ctx) {
       ctx.errorEl.textContent = "";
       ctx.filenameEl.textContent = "";
@@ -365,6 +409,19 @@ Complete your profile
             return;
           }
           finalFile = cropped;
+          if (ctx.name === "signature") {
+            try {
+              const v = await looksLikeSignature(finalFile);
+              if (!v.ok) {
+                fail(ctx, input,
+                  "This doesn't look like a signature. Please upload a photo of your signature on white paper, not an ID card or photo.");
+                return;
+              }
+            } catch (err) {
+              // If the check itself fails, don't block the user — let it through.
+              console.warn("Signature check skipped:", err);
+            }
+          }
         } catch (err) {
           console.warn("Crop failed:", err);
           fail(ctx, input, "Could not crop the image. Please try again.");
@@ -458,13 +515,13 @@ Complete your profile
 
       let state = null;
       let resolveFn = null;
+      let geom = null;
 
       function open(file, opts) {
         return new Promise(resolve => {
           resolveFn = resolve;
           titleEl.textContent = opts.title || "Adjust image";
 
-          // Scale the frame down if it doesn't fit the viewport, keeping its ratio.
           const margin = 40;
           const maxStageW = Math.min(window.innerWidth - 60, 380);
           const maxStageH = Math.min(window.innerHeight - 280, 500);
@@ -485,29 +542,10 @@ Complete your profile
           stage.style.width = stageW + "px";
           stage.style.height = stageH + "px";
 
+          geom = { frameW, frameH, stageW, stageH, opts };
+
           const fileUrl = URL.createObjectURL(file);
-
-          imgEl.onload = () => {
-            const natW = imgEl.naturalWidth;
-            const natH = imgEl.naturalHeight;
-            // Min scale so image always covers the frame
-            const minScale = Math.max(frameW / natW, frameH / natH);
-            const maxScale = Math.max(minScale * 5, 1);
-            const startScale = minScale;
-            const tx = (stageW - natW * startScale) / 2;
-            const ty = (stageH - natH * startScale) / 2;
-
-            state = {
-              fileUrl, natW, natH, minScale, maxScale,
-              scale: startScale, tx, ty,
-              stageW, stageH, frameW, frameH,
-              outputW: opts.outputW, outputH: opts.outputH,
-              mime: opts.mime || "image/jpeg",
-              filename: file.name
-            };
-            slider.value = 0;
-            applyTransform();
-          };
+          imgEl.onload = () => initState(fileUrl, file.name);
           imgEl.onerror = () => {
             URL.revokeObjectURL(fileUrl);
             close();
@@ -516,6 +554,53 @@ Complete your profile
           imgEl.src = fileUrl;
           modal.hidden = false;
         });
+      }
+
+      // (Re)build state from whatever image is currently in imgEl.
+      // Used on first open and after each rotation.
+      function initState(fileUrl, filename) {
+        const { frameW, frameH, stageW, stageH, opts } = geom;
+        const natW = imgEl.naturalWidth;
+        const natH = imgEl.naturalHeight;
+        const minScale = Math.max(frameW / natW, frameH / natH);
+        const maxScale = Math.max(minScale * 5, 1);
+        const startScale = minScale;
+        const tx = (stageW - natW * startScale) / 2;
+        const ty = (stageH - natH * startScale) / 2;
+
+        state = {
+          fileUrl, natW, natH, minScale, maxScale,
+          scale: startScale, tx, ty,
+          stageW, stageH, frameW, frameH,
+          outputW: opts.outputW, outputH: opts.outputH,
+          mime: opts.mime || "image/jpeg",
+          filename
+        };
+        slider.value = 0;
+        applyTransform();
+      }
+
+      // Rotate the working image 90° clockwise by baking it into a new bitmap.
+      function rotate() {
+        if (!state) return;
+        const { natW, natH, mime, filename, fileUrl } = state;
+        const c = document.createElement("canvas");
+        c.width = natH;          // dimensions swap on a 90° turn
+        c.height = natW;
+        const cx = c.getContext("2d");
+        cx.imageSmoothingQuality = "high";
+        cx.translate(c.width / 2, c.height / 2);
+        cx.rotate(Math.PI / 2);
+        cx.drawImage(imgEl, -natW / 2, -natH / 2);
+
+        const outMime = mime === "image/png" ? "image/png" : "image/jpeg";
+        c.toBlob(blob => {
+          if (!blob) return;
+          const newUrl = URL.createObjectURL(blob);
+          if (fileUrl) URL.revokeObjectURL(fileUrl);   // free the previous one
+          imgEl.onload = () => initState(newUrl, filename);
+          imgEl.src = newUrl;
+        }, outMime, 0.95);
       }
 
       function applyTransform() {
@@ -633,6 +718,8 @@ Complete your profile
       document
         .getElementById("use-full-image")
         .addEventListener("click", useFullImage);
+
+      document.getElementById("crop-rotate").addEventListener("click", rotate);
 
       async function produce() {
         if (!state) return null;
@@ -760,8 +847,7 @@ Complete your profile
       return { open };
     })();
 
-  })();
-  
+})();
 
   </script>
 {% endblock %}

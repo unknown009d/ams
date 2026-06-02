@@ -1884,7 +1884,35 @@ def edit_student_profile_admin(request, student_id):
     # =========================
 
     if request.method == "POST":
+        delete_document = request.POST.get("delete_document")
 
+        if delete_document:
+
+            if request.user.role not in ["admin", "teacher"]:
+                return render(request, "core/unauthorized.html", status=403)
+
+            deletable_docs = {"signature", "aadhar_card", "apaar_card"}
+
+            if delete_document in deletable_docs:
+
+                file_field = getattr(student_profile, delete_document)
+
+                if file_field:
+                    file_field.delete(save=True)   # removes file from storage + clears the field
+
+                messages.success(
+                    request,
+                    f"{delete_document.replace('_', ' ').title()} deleted. "
+                    "The student can now upload a new one."
+                )
+
+            else:
+                messages.error(request, "Invalid document.")
+
+            return redirect(
+                f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
+            )
+        
         full_name = request.POST.get(
             "full_name",
             ""
@@ -2111,6 +2139,7 @@ def edit_student_profile_admin(request, student_id):
         "enrolled_batches": enrolled_batches,
         "next_url": next_url,
         "back_text": back_text,
+        "can_delete_docs": request.user.role in ["admin", "teacher"],
 
     })
     

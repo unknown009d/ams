@@ -86,58 +86,67 @@ Edit Student Profile
         /* ---------- Uploaded Documents ---------- */
         .docs-grid{
             display:grid;
-            grid-template-columns:repeat(auto-fit, minmax(230px, 1fr));
-            gap:14px;
+            grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+            gap:16px;
         }
         .doc-item{
-            border:1px solid var(--border);
-            background:#f9fafb;
-            border-radius:14px;
-            padding:14px;
-        }
-        .doc-item .doc-label{
-            font-size:13px;
-            font-weight:900;
-            color:#374151;
-            margin-bottom:10px;
-        }
-        .doc-link{
             display:flex;
-            align-items:center;
-            gap:12px;
-            text-decoration:none;
-            color:var(--primary);
-            font-weight:800;
-            font-size:13px;
-        }
-        .doc-link:hover{color:var(--primary-dark);}
-        .doc-link:hover .doc-thumb{border-color:var(--primary);}
-        .doc-thumb{
-            width:70px;height:70px;
-            border-radius:10px;
+            flex-direction:column;
             border:1px solid var(--border);
             background:#fff;
-            object-fit:cover;
-            flex-shrink:0;
+            border-radius:16px;
+            padding:16px;
             transition:.2s ease;
         }
-        .doc-thumb.signature-thumb{
-            width:96px;height:42px;
-            object-fit:contain;
-            padding:4px;
+        .doc-head{
+            display:flex;align-items:center;justify-content:space-between;
+            margin-bottom:12px;
         }
+        .doc-item .doc-label{font-size:13px;font-weight:900;color:#374151;}
+        .doc-badge{
+            font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;
+            background:var(--success-bg);color:var(--success-text);border:1px solid #bbf7d0;
+        }
+        .doc-badge.missing{background:#f1f5f9;color:var(--muted);border-color:var(--border);}
+        .doc-thumb-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 120px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 14px;
+
+            /* Checkerboard pattern */
+            background:
+                repeating-conic-gradient(
+                    #f2f2f2 0% 25%,
+                    #ffffff 0% 50%
+                ) 0 0 / 20px 20px;
+        }
+        .doc-thumb{max-width:100%;max-height:100%;object-fit:contain;}
         .doc-thumb.doc-pdf{
+            width:64px;height:64px;border-radius:12px;
             display:flex;align-items:center;justify-content:center;
-            font-size:14px;font-weight:900;
-            color:var(--primary);
-            background:var(--primary-soft);
+            font-size:14px;font-weight:900;color:var(--primary);
+            background:var(--primary-soft);border:1px solid #dbeafe;
         }
-        .doc-view-action{text-decoration:underline;}
+        .doc-actions{display:flex;gap:8px;margin-top:auto;}
+        .doc-btn{
+            flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+            padding:9px 10px;border-radius:11px;font-size:13px;font-weight:800;
+            text-decoration:none;cursor:pointer;border:1px solid transparent;transition:.15s ease;
+        }
+        .doc-btn svg{width:15px;height:15px;}
+        .doc-btn-view{background:var(--primary-soft);color:var(--primary-dark);border-color:#dbeafe;}
+        .doc-btn-view:hover{background:#dbeafe;}
+        .doc-btn-delete{background:#fff;color:var(--danger-dark);border-color:#fecaca;}
+        .doc-btn-delete:hover{background:var(--danger-soft);border-color:var(--danger);}
         .doc-empty{
-            color:var(--muted);
-            font-size:13px;
-            font-style:italic;
-            padding:6px 0;
+            display:flex;align-items:center;justify-content:center;height:120px;
+            border-radius:12px;border:1px dashed var(--border);background:#f9fafb;
+            color:var(--muted);font-size:13px;font-style:italic;
         }
 
         @media(max-width:750px){
@@ -156,6 +165,19 @@ Edit Student Profile
         .photo-filename{font-size:13px;color:var(--muted);}
         .photo-error{color:var(--danger);font-size:13px;font-weight:800;margin-top:4px;}
         .note{font-size:12px;color:var(--muted);margin-top:1rem;}
+        .doc-delete-btn{
+            margin-top:10px;
+            width:max-content;
+            background:var(--danger);
+            color:#fff;
+            border:none;
+            border-radius:10px;
+            padding:7px 12px;
+            font-size:12px;
+            font-weight:800;
+            cursor:pointer;
+        }
+        .doc-delete-btn:hover{background:var(--danger-dark);}
     </style>
 {% endblock %}
 
@@ -391,61 +413,112 @@ Edit Student Profile
                     Click any document to open it in a new tab.
                 </p>
 
+                
                 <div class="docs-grid">
 
                     <!-- Signature -->
                     <div class="doc-item">
-                        <div class="doc-label">Signature</div>
+                        <div class="doc-head">
+                            <span class="doc-label">Signature</span>
+                            <span class="doc-badge {% if not student_profile.signature %}missing{% endif %}">
+                                {% if student_profile.signature %}Uploaded{% else %}Missing{% endif %}
+                            </span>
+                        </div>
                         {% if student_profile.signature %}
-                            <a href="{{ student_profile.signature.url }}" target="_blank" rel="noopener" class="doc-link">
-                                <img src="{{ student_profile.signature.url }}" alt="Signature" class="doc-thumb signature-thumb">
-                                <span class="doc-view-action">View</span>
-                            </a>
+                            <div class="doc-thumb-wrap">
+                                <img src="{{ student_profile.signature.url }}?v={% now 'U' %}" alt="Signature" class="doc-thumb">
+                            </div>
+                            <div class="doc-actions">
+                                <a href="{{ student_profile.signature.url }}?v={% now 'U' %}" target="_blank" rel="noopener" class="doc-btn doc-btn-view">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    View
+                                </a>
+                                {% if can_delete_docs %}
+                                    <button type="submit" name="delete_document" value="signature"
+                                            class="doc-btn doc-btn-delete" formnovalidate
+                                            onclick="return confirm('Delete the signature? The student can upload a new one.');">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                                        Delete
+                                    </button>
+                                {% endif %}
+                            </div>
                         {% else %}
                             <div class="doc-empty">Not uploaded</div>
                         {% endif %}
-                        {# Future edit: uncomment to allow re-upload #}
-                        {# <input type="file" name="signature" accept="image/*" hidden> #}
                     </div>
 
                     <!-- Aadhaar Card -->
                     <div class="doc-item">
-                        <div class="doc-label">Aadhaar Card</div>
+                        <div class="doc-head">
+                            <span class="doc-label">Aadhaar Card</span>
+                            <span class="doc-badge {% if not student_profile.aadhar_card %}missing{% endif %}">
+                                {% if student_profile.aadhar_card %}Uploaded{% else %}Missing{% endif %}
+                            </span>
+                        </div>
                         {% if student_profile.aadhar_card %}
                             {% with url=student_profile.aadhar_card.url %}
-                                <a href="{{ url }}" target="_blank" rel="noopener" class="doc-link">
+                                <div class="doc-thumb-wrap">
                                     {% if url|lower|slice:"-4:" == ".pdf" %}
                                         <div class="doc-thumb doc-pdf">PDF</div>
                                     {% else %}
-                                        <img src="{{ url }}" alt="Aadhaar Card" class="doc-thumb">
+                                        <img src="{{ url }}?v={% now 'U' %}" alt="Aadhaar Card" class="doc-thumb">
                                     {% endif %}
-                                    <span class="doc-view-action">View</span>
-                                </a>
+                                </div>
+                                <div class="doc-actions">
+                                    <a href="{{ url }}?v={% now 'U' %}" target="_blank" rel="noopener" class="doc-btn doc-btn-view">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        View
+                                    </a>
+                                    {% if can_delete_docs %}
+                                        <button type="submit" name="delete_document" value="aadhar_card"
+                                                class="doc-btn doc-btn-delete" formnovalidate
+                                                onclick="return confirm('Delete the Aadhaar card? The student can upload a new one.');">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                                            Delete
+                                        </button>
+                                    {% endif %}
+                                </div>
                             {% endwith %}
                         {% else %}
                             <div class="doc-empty">Not uploaded</div>
                         {% endif %}
-                        {# Future edit: <input type="file" name="aadhar_card" accept="image/*,application/pdf" hidden> #}
                     </div>
 
                     <!-- APAAR / ABC ID Card -->
                     <div class="doc-item">
-                        <div class="doc-label">APAAR / ABC ID Card</div>
+                        <div class="doc-head">
+                            <span class="doc-label">APAAR / ABC ID Card</span>
+                            <span class="doc-badge {% if not student_profile.apaar_card %}missing{% endif %}">
+                                {% if student_profile.apaar_card %}Uploaded{% else %}Missing{% endif %}
+                            </span>
+                        </div>
                         {% if student_profile.apaar_card %}
                             {% with url=student_profile.apaar_card.url %}
-                                <a href="{{ url }}" target="_blank" rel="noopener" class="doc-link">
+                                <div class="doc-thumb-wrap">
                                     {% if url|lower|slice:"-4:" == ".pdf" %}
                                         <div class="doc-thumb doc-pdf">PDF</div>
                                     {% else %}
-                                        <img src="{{ url }}" alt="APAAR Card" class="doc-thumb">
+                                        <img src="{{ url }}?v={% now 'U' %}" alt="APAAR Card" class="doc-thumb">
                                     {% endif %}
-                                    <span class="doc-view-action">View</span>
-                                </a>
+                                </div>
+                                <div class="doc-actions">
+                                    <a href="{{ url }}?v={% now 'U' %}" target="_blank" rel="noopener" class="doc-btn doc-btn-view">
+                                        {% include "../icons/eye.html" %}
+                                        View
+                                    </a>
+                                    {% if can_delete_docs %}
+                                        <button type="submit" name="delete_document" value="apaar_card"
+                                                class="doc-btn doc-btn-delete" formnovalidate
+                                                onclick="return confirm('Delete the APAAR card? The student can upload a new one.');">
+                                            {% include "../icons/trash.html" %}
+                                            Delete
+                                        </button>
+                                    {% endif %}
+                                </div>
                             {% endwith %}
                         {% else %}
                             <div class="doc-empty">Not uploaded</div>
                         {% endif %}
-                        {# Future edit: <input type="file" name="apaar_card" accept="image/*,application/pdf" hidden> #}
                     </div>
 
                 </div>
