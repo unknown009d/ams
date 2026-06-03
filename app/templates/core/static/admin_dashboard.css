@@ -1238,6 +1238,15 @@ th {
 
     cursor: pointer;
     transition: opacity 0.15s ease;
+
+    &.ghost{
+        background-color: transparent;
+        color: var(--warning-text);
+        transition: background-color 200ms;
+        &:hover{
+            background-color: var(--warning-bg-dark);
+        }
+    }
 }
 
 .warning-section .enable-btn:hover {
@@ -1247,6 +1256,17 @@ th {
 .warning-section .enable-btn:disabled {
     opacity: 0.5;
     cursor: default;
+}
+
+.push-notification-button{
+    flex-wrap: wrap;
+    @media only screen and (max-width: 560px) {
+        gap: 0;
+        margin-top: 1rem;
+        .ghost{
+            margin-top: 0.5rem;
+        }
+    }
 }
 
 /* Pending registrations card */

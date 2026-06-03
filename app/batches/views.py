@@ -316,7 +316,7 @@ def student_email_otp_entry(request, token):
                         "error": "Assigned teacher cannot be linked as a student in this batch."
                     })
 
-                BatchStudent.objects.get_or_create(
+                _, created = BatchStudent.objects.get_or_create(
                     batch=reg_link.batch,
                     student=existing_student,
                     defaults={
@@ -326,6 +326,23 @@ def student_email_otp_entry(request, token):
                 )
 
                 clear_student_registration_session(request)
+
+                # Notify teacher only if this is a new batch join request
+                if created:
+                    teacher_user = (
+                        reg_link.batch.assigned_teacher.user
+                        if reg_link.batch.assigned_teacher else None
+                    )
+                    if teacher_user:
+                        try:
+                            send_push_to_user(
+                                teacher_user,
+                                title="New batch join request",
+                                body=f"{existing_student.full_name or existing_student.user.full_name} has requested to join {reg_link.batch.name}. Approval pending.",
+                                url="/student-approvals/live/",
+                            )
+                        except Exception:
+                            pass 
 
                 return render(request, "batches/registration_success.html", {
                     "batch": reg_link.batch,
