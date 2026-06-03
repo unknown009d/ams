@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
             clickedButton.innerHTML = `
                 <span class="btn-loader-wrap">
                     <span class="spinner"></span>
-                    Processing...
+                    ${clickedButton.getAttribute("data-processing") ? "Processing..." : ""}
                 </span>
             `;
         });
