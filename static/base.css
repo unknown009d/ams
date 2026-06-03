@@ -42,3 +42,52 @@
         transform:rotate(360deg);
     }
 }
+
+/* 
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: ease-out;
+}
+
+::view-transition-old(root) {
+  animation-name: slide-out;
+}
+
+::view-transition-new(root) {
+  animation-name: slide-in;
+}
+
+@keyframes slide-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes slide-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+aside{
+    view-transition-name: site-aside;
+}
+
+h1{
+    view-transition-name: site-heading;
+}
+
+.title{
+    view-transition-name: site-title;
+}
+
+.top-title{
+    view-transition-name: site-top-title;
+}
+
+.footer-text{
+    view-transition-name: site-footer-text;
+} */

@@ -334,7 +334,7 @@ Batch Students List
 
         @media (max-width: 900px) {
             .meta-grid {
-                grid-template-columns: repeat(2, 1fr);
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             }
         }
 
@@ -349,6 +349,16 @@ Batch Students List
                 border-radius: 18px;
             }
 
+            .topbar{
+                position: relative;
+                h1{
+                    width: 80%;
+                }
+                .subtitle{
+                    width: 80%;
+                }
+            }
+
             .topbar h1 {
                 font-size: 25px;
             }
@@ -358,13 +368,15 @@ Batch Students List
                 display: block;
             }
 
+            .section-header {
+                div:nth-child(1) {
+                    margin-bottom: 1rem;
+                }
+            }
+
             .top-actions {
                 margin-top: 14px;
                 display: grid;
-                grid-template-columns: 1fr;
-            }
-
-            .meta-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -382,6 +394,13 @@ Batch Students List
 
             .btn {
                 width: 100%;
+            }
+            #printListBtn{
+                position: absolute;
+                top: 0;
+                right: 0;
+                margin: 1rem;
+                width: fit-content;
             }
         }
         
@@ -513,6 +532,73 @@ Batch Students List
         }
         .icon-btn:hover { background: #f8fafc; color: var(--text); }
         .context-menu .ctx-divider { height: 1px; background: var(--border); margin: 4px 6px; }
+
+        @media print {
+            @page { margin: 14mm; }
+
+            body {
+                background: #fff !important;
+                padding: 0 !important;
+                color: #000;
+            }
+
+            /* hide everything that isn't the data */
+            .back-link,
+            .top-actions,
+            .btn-together,
+            .subtitle,
+            .section-header p,
+            .row-actions,
+            .context-menu,
+            .selection-bar {
+                display: none !important;
+            }
+
+            /* drop the Action (last) column */
+            table th:last-child,
+            table td:last-child { display: none !important; }
+
+            .page { max-width: none; }
+
+            .topbar,
+            .card {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin-bottom: 16px;
+            }
+
+            .meta-card {
+                background: #fff !important;
+                border: 1px solid #ccc !important;
+            }
+
+            .table-wrap {
+                overflow: visible !important;
+                border: 1px solid #ccc !important;
+                border-radius: 0 !important;
+            }
+
+            table { min-width: 0 !important; width: 100% !important; }
+
+            th {
+                background: #f0f0f0 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .pill {
+                background: transparent !important;
+                border: none !important;
+                padding: 0 !important;
+            }
+
+            tr { page-break-inside: avoid; }
+            thead { display: table-header-group; }
+            h2{
+                display: none;
+            }
+        }
     </style>
 {% endblock %}
 
@@ -526,13 +612,17 @@ Batch Students List
     <section class="topbar">
         <div class="topbar-head">
             <div>
-                <h1>Students in Batch</h1>
+                <h1>Batch Students List</h1>
                 <p class="subtitle">
                     View, edit, preview and print student admission forms linked with this batch.
                 </p>
             </div>
 
             <div class="top-actions">
+                <button type="button" id="printListBtn" title="Print Student List" 
+                class="btn btn-outline btnwithicon" onclick="window.print()">
+                    {% include "../icons/print.html" %}
+                </button>
                 <a
                     href="{% url 'export_batch_students_sql' batch.id %}"
                     class="btn btn-sql btnwithicon"
@@ -551,7 +641,6 @@ Batch Students List
                     Print All Forms
                     {% include "../icons/print.html" %}
                 </a>
-
             </div>
         </div>
 
