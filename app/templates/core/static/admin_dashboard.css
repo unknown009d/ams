@@ -1320,3 +1320,30 @@ th {
         padding: 28px 18px;
     }
 }
+
+.compose-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+}
+
+.compose-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.compose-form .actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+}
+
+.attach-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.attach-btn {
+    display: inline-flex; align-items: center; gap: 0.45rem; width: auto;
+    padding: 9px 12px; background: #eef2ff; color: var(--primary);
+    border: 1px dashed #c7d2fe; border-radius: 8px;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.attach-btn:hover { background: #dbeafe; }
+.file-info { font-size: 13px; color: var(--muted); }

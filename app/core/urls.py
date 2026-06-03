@@ -263,6 +263,9 @@ urlpatterns = [
         views.batch_student_attendance_admin, 
         name="batch_student_attendance_admin"
     ),
+    
+    path("email/student/<int:student_id>/", views.compose_email_student, name="compose_email_student"),
+    # path("email/batch/<int:batch_id>/", views.compose_email_batch, name="compose_email_batch"),
 
 ]
 

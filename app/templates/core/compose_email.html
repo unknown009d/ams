@@ -1,0 +1,108 @@
+{% extends "core/dashboard/common.html" %}
+
+{% block title %}Send Email {% endblock %}
+{% block maincontent %}
+
+<div class="compose-wrap">
+
+    <a href="{{ next_url }}" class="back-link">
+        {% include "../icons/back.html" %} Back
+    </a>
+
+    <section class="section">
+
+        <div class="section-head">
+            <h2>Compose Message</h2>
+        </div>
+
+        <form method="post" class="compose-form" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next_url }}">
+
+            <div class="form-group">
+                <label>To</label>
+                <input type="text" value="{{ recipients_display }}" readonly>
+            </div>
+
+            <div class="form-group">
+                <label for="id_subject">Subject</label>
+                {{ form.subject }}
+                {% if form.subject.errors %}
+                    <div class="field-errors">{{ form.subject.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="id_body">Message</label>
+                {{ form.body }}
+                {% if form.body.errors %}
+                    <div class="field-errors">{{ form.body.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>Attachment (PDF, optional)</label>
+                <div class="attach-row">
+                    <label class="attach-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                        Attach PDF
+                        <input type="file" id="attachments" name="attachments" accept="application/pdf" multiple hidden>
+                    </label>
+                    <span id="file-info" class="file-info"></span>
+                </div>
+                {% if form.attachments.errors %}
+                    <div class="field-errors">{{ form.attachments.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btnwithicon btn-fit-content">
+                    Send Email
+                </button>
+            </div>
+        </form>
+
+    </section>
+
+</div>
+
+<script>
+    const MAX_BYTES = 10 * 1024 * 1024;
+    const fileInput = document.getElementById("attachments");
+    const fileInfo = document.getElementById("file-info");
+    const composeForm = fileInput.closest("form");
+
+    function validateFiles() {
+        let total = 0;
+        for (const f of fileInput.files) {
+            const isPdf = f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
+            if (!isPdf) {
+                alert(`"${f.name}" is not a PDF.`);
+                fileInput.value = "";
+                fileInfo.textContent = "";
+                return false;
+            }
+            total += f.size;
+        }
+        if (total > MAX_BYTES) {
+            alert("Attachments are larger than 10 MB — please attach a smaller file.");
+            fileInput.value = "";
+            fileInfo.textContent = "";
+            return false;
+        }
+        if (fileInput.files.length) {
+            const names = [...fileInput.files].map(f => f.name).join(", ");
+            fileInfo.textContent = `${(total / 1048576).toFixed(1)} MB — ${names}`;
+        } else {
+            fileInfo.textContent = "";
+        }
+        return true;
+    }
+
+    fileInput.addEventListener("change", validateFiles);
+    composeForm.addEventListener("submit", (e) => {
+        if (!validateFiles()) e.preventDefault();
+    });
+</script>
+
+{% endblock %}
