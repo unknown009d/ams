@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Offline {% endblock %}
+{% block content %}
+<section style="max-width:640px;margin:2rem auto;padding:0 1rem;">
+  <h2>You're offline</h2>
+  <p>No connection right now but you can still open the student lists for
+     batches you've already visited:</p>
+  <ul id="offline-batches"><li>Checking saved batches…</li></ul>
+</section>
+<script>
+(async () => {
+  const list = document.getElementById("offline-batches");
+  try {
+    const names = await caches.keys();
+    const name = names.find((n) => n.endsWith("-batches"));
+    const cache = name ? await caches.open(name) : null;
+    const reqs = cache ? await cache.keys() : [];
+    if (!reqs.length) {
+      list.innerHTML = "<li>You haven't opened any batches yet.</li>";
+      return;
+    }
+    const items = await Promise.all(reqs.map(async (req) => {
+      const resp = await cache.match(req);
+      const html = await resp.text();
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      const label = (doc.querySelector("h1")?.textContent
+                     || doc.title || req.url).trim();
+      return `<li><a href="${new URL(req.url).pathname}">${label}</a></li>`;
+    }));
+    list.innerHTML = items.join("");
+  } catch (e) {
+    list.innerHTML = "<li>Couldn't read saved batches.</li>";
+  }
+})();
+</script>
+{% endblock %}

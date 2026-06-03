@@ -2617,3 +2617,7 @@ def compose_email_student(request, student_id):
         "recipients_display": student.user.email,
         "next_url": next_url,
     })
+
+
+def offline(request):
+    return render(request, "offline.html")

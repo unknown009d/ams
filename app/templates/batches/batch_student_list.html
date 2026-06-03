@@ -2,7 +2,7 @@
 {% load static %}
 
 {% block title %}
-Batch Students List
+{{ batch.name|default:"Batch" }} Students List
 {% endblock %}
 
 {% block head %}
@@ -612,7 +612,7 @@ Batch Students List
     <section class="topbar">
         <div class="topbar-head">
             <div>
-                <h1>Batch Students List</h1>
+                <h1>{{ batch.name|default:"Batch" }} Students List</h1>
                 <p class="subtitle">
                     View, edit, preview and print student admission forms linked with this batch.
                 </p>
