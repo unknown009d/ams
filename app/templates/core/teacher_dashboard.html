@@ -2,16 +2,22 @@
 
 {% block maincontent %}
         <section class="section warning-section" id="push-enable-section" style="display: none;">
-            <h1>Enable Push Notifications</h1>
+            <h1 class="btn-together">{% include "../icons/bell-ring.html" %} Enable Push Notifications</h1>
 
             <p class="mt-1">
                 Get notified the moment a student registers in one of your batches —
                 even when this page is closed.
             </p>
 
-            <button type="button" id="enable-notifications" class="enable-btn">
-                Enable notifications
-            </button>
+            <div class="btn-together push-notification-button">
+                <button type="button" id="enable-notifications" class="enable-btn">
+                    Enable notifications
+                </button>
+                <button type="button" id="disable-notifications" class="enable-btn ghost">
+                    Dismiss
+                </button>
+            </div>
+
 
             <p class="mt-1" id="push-status" style="display: none;"></p>
         </section>
@@ -287,6 +293,7 @@
 
         const pushSection = document.getElementById("push-enable-section");
         const enableBtn   = document.getElementById("enable-notifications");
+        const disableBtn   = document.getElementById("disable-notifications");
         const statusEl    = document.getElementById("push-status");
 
         const pushSupported =
@@ -295,24 +302,30 @@
         "Notification" in window;
 
         async function initPushUI() {
-        if (!pushSupported) return;                 // not supported -> stay hidden
+            if (!pushSupported) return;   
+            
+            const dismissCount = parseInt(localStorage.getItem("push_dismiss_count") || "0");
+            if (dismissCount >= 3) return;
+            else if (dismissCount == 2) {
+                disableBtn.innerText = "Don't show this again"
+            }
 
-        const reg = await navigator.serviceWorker.register("/sw.js");
-        await navigator.serviceWorker.ready;
+            const reg = await navigator.serviceWorker.register("/sw.js");
+            await navigator.serviceWorker.ready;
 
-        const existing = await reg.pushManager.getSubscription();
-        if (existing) return;                        // already enabled -> stay hidden
+            const existing = await reg.pushManager.getSubscription();
+            if (existing) return;                        
 
-        if (Notification.permission === "denied") {  // blocked earlier -> show how to fix
-            pushSection.style.display = "";
-            enableBtn.style.display = "none";
-            statusEl.style.display = "";
-            statusEl.textContent =
-            "Notifications are blocked for this site. Enable them in your browser settings, then reload.";
-            return;
-        }
+            if (Notification.permission === "denied") {  
+                pushSection.style.display = "";
+                enableBtn.style.display = "none";
+                statusEl.style.display = "";
+                statusEl.textContent =
+                "Notifications are blocked for this site. Enable them in your browser settings, then reload.";
+                return;
+            }
 
-        pushSection.style.display = "";              // supported & not yet enabled -> show button
+            pushSection.style.display = "";              
         }
 
         async function enablePush() {
@@ -351,8 +364,16 @@
         }
 
         if (pushSupported && enableBtn) {
-        enableBtn.addEventListener("click", enablePush);
-        initPushUI();
+            enableBtn.addEventListener("click", enablePush);
+            initPushUI();
+        }
+
+        if (pushSupported && disableBtn) {
+            disableBtn.addEventListener("click", () => {
+                const count = parseInt(localStorage.getItem("push_dismiss_count") || "0") + 1;
+                localStorage.setItem("push_dismiss_count", count);
+                pushSection.style.display = "none";
+            });
         }
         </script>
 
