@@ -117,48 +117,24 @@ Batches
             data-next-page="{{ next_page|default:'' }}"></div>
 
     </section>
+
+    <div id="batchContextMenu" class="context-menu" hidden>
+        <button type="button" data-action="edit">Edit batch</button>
+        <button type="button" data-action="attendance">Take attendance</button>
+        <button type="button" data-action="students">View students</button>
+        <button type="button" data-action="report">Attendance report</button>
+        <button type="button" data-action="email">Send mail to all</button>
+        <div class="ctx-divider" id="ctxDivider"></div>
+        <button type="button" data-action="activate" class="text-green"   id="ctxActivate">Activate link</button>
+        <button type="button" data-action="deactivate" class="deactivatelink" id="ctxDeactivate">Deactivate link</button>
+        <button type="button" data-action="manual"     id="ctxManual">Manual registration</button>
+        <button type="button" data-action="archive"    id="ctxArchive" class="danger-action">Archive batch</button>
+    </div>
+
+    <form id="ctxArchiveForm" method="post" style="display:none;">{% csrf_token %}</form>
 </div>
 
-<script>
-
-function toggleMenu(event, batchId) {
-
-    // prevent document click
-    event.stopPropagation();
-
-    const menu = document.getElementById("menu-" + batchId);
-
-    // close all other menus
-    document.querySelectorAll(".dropdown-menu.show").forEach(m => {
-        if (m !== menu) {
-            m.classList.remove("show");
-        }
-    });
-
-    menu.classList.toggle("show");
-}
-
-
-// click outside closes menu
-document.addEventListener("click", function () {
-
-    document.querySelectorAll(".dropdown-menu.show").forEach(menu => {
-        menu.classList.remove("show");
-    });
-
-});
-
-
-// prevent closing when clicking inside menu
-document.querySelectorAll(".dropdown-menu").forEach(menu => {
-
-    menu.addEventListener("click", function (event) {
-        event.stopPropagation();
-    });
-
-});
-
-    
+<script> 
         
 function openQR(batchId) {
     const modal = document.getElementById("qr-modal-" + batchId);
@@ -224,6 +200,8 @@ function copytoclipboard(el, input) {
         });
 }
 
+
+
 // Infinite scroll
 (function () {
     const sentinel = document.getElementById("scrollSentinel");
@@ -265,6 +243,8 @@ function copytoclipboard(el, input) {
 
     observer.observe(sentinel);
 })();
+
+
 /* ==== infinite scrolling ==== */
 function copytoclipboard(el, input) {
     const previous = el.innerHTML;
@@ -286,5 +266,89 @@ function copytoclipboard(el, input) {
             el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
         });
 }
+</script>
+<script>
+    (function () {
+        const menu = document.getElementById('batchContextMenu');
+        if (!menu) return;
+
+        const ctxActivate   = document.getElementById('ctxActivate');
+        const ctxDeactivate = document.getElementById('ctxDeactivate');
+        const ctxManual     = document.getElementById('ctxManual');
+        const ctxArchive    = document.getElementById('ctxArchive');
+        const ctxDivider    = document.getElementById('ctxDivider');
+        const archiveForm   = document.getElementById('ctxArchiveForm');
+
+        let activeCard = null;
+
+        function openMenuAt(card, x, y) {
+            activeCard = card;
+            const closed  = card.dataset.isClosed === '1';
+            const hasLink = card.dataset.hasLink === '1';
+
+            ctxActivate.hidden   = closed || hasLink;
+            ctxDeactivate.hidden = closed || !hasLink;
+            ctxManual.hidden     = closed;
+            ctxArchive.hidden    = closed;
+            ctxDivider.hidden    = closed;          // hide separator if nothing follows
+
+            menu.hidden = false;
+            const mw = menu.offsetWidth, mh = menu.offsetHeight;
+            if (x + mw > window.innerWidth)  x = window.innerWidth  - mw - 8;
+            if (y + mh > window.innerHeight) y = window.innerHeight - mh - 8;
+            menu.style.left = Math.max(8, x) + 'px';
+            menu.style.top  = Math.max(8, y) + 'px';
+        }
+
+        // right-click any batch card (works on infinite-scroll cards via delegation)
+        document.addEventListener('contextmenu', function (e) {
+            // let users right-click inside the QR modal / inputs normally (e.g. copy link)
+            if (e.target.closest('.qr-modal') || e.target.closest('input')) return;
+            const card = e.target.closest('.batch-card');
+            if (!card) return;
+            e.preventDefault();
+            openMenuAt(card, e.clientX, e.clientY);
+        });
+
+        menu.addEventListener('click', function (e) {
+            const action = e.target.closest('button')?.dataset.action;
+            if (!action || !activeCard) { menu.hidden = true; return; }
+            const d = activeCard.dataset;
+
+            if      (action === 'edit')       location.href = d.editUrl;
+            else if (action === 'attendance') location.href = d.attendanceUrl;
+            else if (action === 'students')   location.href = d.studentsUrl;
+            else if (action === 'report')     location.href = d.reportUrl;
+            else if (action === 'email')      location.href = d.emailUrl;
+            else if (action === 'activate')   location.href = d.activateUrl;
+            else if (action === 'deactivate') location.href = d.deactivateUrl;
+            else if (action === 'manual')     location.href = d.manualUrl;
+            else if (action === 'archive') {
+                if (confirm('Are you sure you want to archive this batch?')) {
+                    archiveForm.action = d.archiveUrl;
+                    archiveForm.submit();
+                }
+            }
+            menu.hidden = true;
+        });
+
+        // dismiss
+        document.addEventListener('click', function (e) {
+            if (e.target.closest('#batchContextMenu')) return;
+            menu.hidden = true;
+        });
+        window.addEventListener('scroll', () => { menu.hidden = true; }, true);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') menu.hidden = true; });
+        
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('.batch-menu-btn');
+            if (!btn) return;
+            e.stopPropagation();
+            const card = btn.closest('.batch-card');
+            if (!card) return;
+            const r = btn.getBoundingClientRect();
+            openMenuAt(card, r.left, r.bottom + 4);
+        });
+    })();
 </script>
 {% endblock %}

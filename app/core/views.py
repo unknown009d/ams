@@ -56,6 +56,7 @@ import json
 from .models import PushSubscription
 from django.views.decorators.http import require_POST
 from django.contrib.staticfiles import finders
+from students.utils import process_uploaded_photo
 
 
 def service_worker(request):
@@ -2544,3 +2545,75 @@ def save_subscription(request):
         },
     )
     return JsonResponse({"ok": True})
+
+    from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .forms import ComposeEmailForm
+from .utils.email import send_custom_email
+
+from students.models import StudentProfile
+# from batches.models import BatchStudent, Batch   # for the batch version
+
+
+def _compose_email(request, recipients, heading, recipients_display):
+    next_url = request.GET.get("next") or request.POST.get("next") or "/"
+
+    if request.method == "POST":
+        form = ComposeEmailForm(request.POST)
+        if form.is_valid():
+            sent = send_custom_email(
+                subject=form.cleaned_data["subject"],
+                body=form.cleaned_data["body"],
+                recipients=recipients,
+            )
+            if sent:
+                messages.success(request, "Email sent successfully.")
+            else:
+                messages.error(request, "No valid recipients — nothing was sent.")
+            return redirect(next_url)
+    else:
+        form = ComposeEmailForm()
+
+    return render(request, "core/compose_email.html", {
+        "form": form,
+        "heading": heading,
+        "recipients_display": recipients_display,
+        "next_url": next_url,
+    })
+
+
+@login_required
+def compose_email_student(request, student_id):
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
+
+    student = get_object_or_404(StudentProfile, id=student_id)
+    recipients = [student.user.email]
+
+    next_url = request.GET.get("next") or request.POST.get("next") or "/"
+
+    if request.method == "POST":
+        form = ComposeEmailForm(request.POST, request.FILES)
+        if form.is_valid():
+            sent = send_custom_email(
+                subject=form.cleaned_data["subject"],
+                body=form.cleaned_data["body"],
+                recipients=recipients,
+                attachments=form.cleaned_data.get("attachments"),
+            )
+            if sent:
+                messages.success(request, "Email sent successfully.")
+            else:
+                messages.error(request, "No valid recipients — nothing was sent.")
+            return redirect(next_url)
+    else:
+        form = ComposeEmailForm()
+
+    return render(request, "core/compose_email.html", {
+        "form": form,
+        "heading": f"Email {student.user.full_name}",
+        "recipients_display": student.user.email,
+        "next_url": next_url,
+    })

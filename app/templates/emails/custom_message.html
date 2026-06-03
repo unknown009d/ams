@@ -1,0 +1,7 @@
+{% extends "emails/base_email.html" %}
+
+{% block title %}{{ subject }}{% endblock %}
+
+{% block content %}
+    {{ body|linebreaks }}
+{% endblock %}

@@ -2752,3 +2752,53 @@ def media_auth(request):
         return HttpResponse(status=401)
 
     return HttpResponse(status=200)
+
+from core.forms import ComposeEmailForm
+from core.utils.email import send_custom_email
+
+
+@login_required
+def compose_email_batch(request, batch_id):
+    batch = get_object_or_404(Batch, id=batch_id)
+
+    if not can_manage_batch(request.user, batch):
+        return HttpResponseForbidden("You are not allowed to email this batch.")
+
+    recipients = list(
+        batch.batch_students
+        .filter(is_approved=True)
+        .values_list("student__user__email", flat=True)
+        .distinct()
+    )
+    recipients = [e for e in recipients if e]
+
+    next_url = (
+        request.GET.get("next")
+        or request.POST.get("next")
+        or request.META.get("HTTP_REFERER")
+        or "/"
+    )
+
+    if request.method == "POST":
+        form = ComposeEmailForm(request.POST, request.FILES)
+        if form.is_valid():
+            sent = send_custom_email(
+                subject=form.cleaned_data["subject"],
+                body=form.cleaned_data["body"],
+                recipients=recipients,
+                attachments=form.cleaned_data.get("attachments"),
+            )
+            if sent:
+                messages.success(request, f"Email sent to {len(recipients)} student(s).")
+            else:
+                messages.error(request, "No approved students with an email address in this batch.")
+            return redirect(next_url)
+    else:
+        form = ComposeEmailForm()
+
+    return render(request, "core/compose_email.html", {
+        "form": form,
+        "heading": f"Email all students — {batch.name}",
+        "recipients_display": f"{len(recipients)} student(s) in {batch.name}",
+        "next_url": next_url,
+    })

@@ -56,8 +56,7 @@
         </span>
 
         <a
-            href="mailto:{{ student.user.email }}"
-            target="_blank"
+            href="{% url 'compose_email_student' student.id %}?next={{ request.get_full_path|urlencode }}"
             class="btn btn-danger-soft btnwithicon btn-fit-content" title="Send mail"
 
         >

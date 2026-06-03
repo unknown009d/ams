@@ -20,7 +20,6 @@ class BatchCreateForm(forms.ModelForm):
             "name",
             "assigned_teacher",
             "whatsapp_link",
-            # NEW FIELDS
             "start_date",
             "end_date",
             "start_time",
@@ -33,8 +32,6 @@ class BatchCreateForm(forms.ModelForm):
             "name": "Batch Name",
             "assigned_teacher": "Assign Teacher",
             "whatsapp_link":"WhatsApp Group Link",
-
-            # NEW LABELS
             "start_date": "Start Date",
             "end_date": "End Date",
             "start_time": "Start Time",
@@ -134,8 +131,6 @@ class TeacherBatchCreateForm(forms.ModelForm):
             "course": "Course",
             "name": "Batch Name",
             "whatsapp_link": "WhatsApp Group Link",
-
-            # NEW LABELS
             "start_date": "Start Date",
             "end_date": "End Date",
             "start_time": "Start Time",
@@ -202,8 +197,6 @@ class BatchEditForm(forms.ModelForm):
             "course",
             "assigned_teacher",
             "whatsapp_link",
-
-            # NEW FIELDS
             "start_date",
             "end_date",
             "start_time",
@@ -216,8 +209,6 @@ class BatchEditForm(forms.ModelForm):
             "name": "Batch Name",
             "assigned_teacher": "Assign Teacher",
             "whatsapp_link": "WhatsApp Group Link",
-
-            # NEW LABELS
             "start_date": "Start Date",
             "end_date": "End Date",
             "start_time": "Start Time",

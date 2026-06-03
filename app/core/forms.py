@@ -52,3 +52,42 @@ class AttendanceSessionEditForm(forms.ModelForm):
             )
 
         return session_date
+
+
+class MultipleFileInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class MultipleFileField(forms.FileField):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("widget", MultipleFileInput(attrs={"accept": "application/pdf"}))
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        single = super().clean
+        if isinstance(data, (list, tuple)):
+            return [single(d, initial) for d in data]
+        return single(data, initial)
+
+class ComposeEmailForm(forms.Form):
+    subject = forms.CharField(
+        max_length=255,
+        widget=forms.TextInput(attrs={"placeholder": "Subject"}),
+    )
+    body = forms.CharField(
+        widget=forms.Textarea(attrs={"placeholder": "Write your message…", "rows": 10}),
+    )
+
+    attachments = MultipleFileField(required=False)
+
+    def clean_attachments(self):
+        files = self.cleaned_data.get("attachments") or []
+        total = 0
+        for f in files:
+            is_pdf = f.content_type == "application/pdf" or f.name.lower().endswith(".pdf")
+            if not is_pdf:
+                raise forms.ValidationError("Only PDF files can be attached.")
+            total += f.size
+        if total > 10 * 1024 * 1024:
+            raise forms.ValidationError("Attachments exceed 10 MB.")
+        return files

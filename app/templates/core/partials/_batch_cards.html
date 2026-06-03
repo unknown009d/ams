@@ -1,5 +1,22 @@
 {% for batch in batches %}
-    <article class="batch-card">
+    <article class="batch-card"
+            data-batch-id="{{ batch.id }}"
+            data-edit-url="{% url 'edit_batch' batch.id %}"
+            data-attendance-url="{% url 'batch_sessions' batch.id %}"
+            data-students-url="{% url 'batch_student_list' batch.id %}"
+            data-report-url="{% url 'batch_attendance_report' batch.id %}"
+            data-email-url="{% url 'compose_email_batch' batch.id %}?next={{ request.get_full_path|urlencode }}"
+            data-is-closed="{{ batch.is_closed|yesno:'1,0' }}"
+            data-has-link="{{ batch.active_link|yesno:'1,0' }}"
+            {% if not batch.is_closed %}
+                {% if not batch.active_link %}
+                    data-activate-url="{% url 'activate_batch' batch.id %}"
+                {% else %}
+                    data-deactivate-url="{% url 'deactivate_batch' batch.id %}"
+                {% endif %}
+                data-manual-url="{% url 'manual_register_student' batch.id %}"
+                data-archive-url="{% url 'archive_batch' batch.id %}"
+            {% endif %}>
         <div class="batch-top">
             <div class="batch-main">
                 <div class="batch-icon">
@@ -128,14 +145,17 @@
                 </div>
                 {% endif %}
 
-                <button type="button" class="menu-button"
-                        onclick="toggleMenu(event, '{{ batch.id }}')">⋮</button>
+                <button type="button"
+                    class="menu-button batch-menu-btn"
+                    title="More options"
+                    aria-label="More options">{% include "../../icons/menudots.html" %}</button>
 
                 <div id="menu-{{ batch.id }}" class="dropdown-menu">
                     <a href="{% url 'edit_batch' batch.id %}" class="primary-link">Edit Batch</a>
                     <a href="{% url 'batch_sessions' batch.id %}" class="primary-link">Take Attendance</a>
                     <a href="{% url 'batch_student_list' batch.id %}" class="primary-link">View Students</a>
                     <a href="{% url 'batch_attendance_report' batch.id %}" class="primary-link">Attendance Report</a>
+                    <a href="{% url 'compose_email_batch' batch.id %}?next={{ request.get_full_path|urlencode }}" class="primary-link">Send mail to all</a>
 
                     {% if not batch.is_closed %}
                         {% if not batch.active_link %}

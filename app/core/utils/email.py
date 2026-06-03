@@ -43,3 +43,35 @@ def send_html_email(
     )
     msg.attach_alternative(html_body, "text/html")
     msg.send(fail_silently=fail_silently)
+
+
+def send_custom_email(subject, body, recipients, attachments=None, template="emails/custom_message.html"):
+    """Send a custom HTML email (wrapped in base_email.html) to one or many recipients."""
+    if isinstance(recipients, str):
+        recipients = [recipients]
+    recipients = [r for r in recipients if r]   # drop blanks
+    if not recipients:
+        return 0
+
+    context = {
+        "subject": subject,
+        "body": body,
+        "site_name": getattr(settings, "SITE_NAME", "NIELIT Agartala"),
+        "site": getattr(settings, "SITE_URL", ""),
+    }
+    html_content = render_to_string(template, context)
+    text_content = strip_tags(body)
+    from_email = getattr(settings, "DEFAULT_FROM_EMAIL", None)
+
+    if len(recipients) == 1:
+        msg = EmailMultiAlternatives(subject, text_content, from_email, to=recipients)
+    else:
+        # hide recipients from each other for batch sends
+        msg = EmailMultiAlternatives(subject, text_content, from_email, bcc=recipients)
+
+    msg.attach_alternative(html_content, "text/html")
+
+    for f in (attachments or []):
+        msg.attach(f.name, f.read(), f.content_type or "application/pdf")
+    
+    return msg.send()

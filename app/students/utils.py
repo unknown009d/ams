@@ -4,6 +4,8 @@ from PIL import Image, ImageOps
 from django.core.exceptions import ValidationError
 from django.core.files.storage import default_storage
 from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import InMemoryUploadedFile
+from django.utils.text import slugify
 
 
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024   # hard reject above this (safety net)
@@ -167,3 +169,56 @@ def process_uploaded_document(uploaded_file, doc_type, full_name, aadhar_no, old
     # Save and return the storage path
     return default_storage.save(upload_path, ContentFile(content))
 
+TARGET_SIZE = 2 * 1024 * 1024 # ~2 MB
+MAX_DIMENSION = 1600 # px
+def process_uploaded_photo(photo, full_name="", aadhar_no=None, old_photo=None):
+    """Validate, compress to <=~2MB JPEG, name it, and remove the old photo."""
+    if photo.size > MAX_UPLOAD_SIZE:
+        raise ValidationError(
+            "Image is %.1f MB. Maximum allowed is 10 MB."
+            % (photo.size / (1024 * 1024))
+        )
+
+    img = Image.open(photo)
+    img = ImageOps.exif_transpose(img)
+
+    # Flatten transparency, force RGB for JPEG
+    if img.mode in ("RGBA", "LA", "P"):
+        background = Image.new("RGB", img.size, (255, 255, 255))
+        img = img.convert("RGBA")
+        background.paste(img, mask=img.split()[-1])
+        img = background
+    else:
+        img = img.convert("RGB")
+
+    # Shrink oversized dimensions
+    img.thumbnail((MAX_DIMENSION, MAX_DIMENSION), Image.LANCZOS)
+
+    # Step quality down until under target
+    buffer = io.BytesIO()
+    quality = 90
+    while quality >= 30:
+        buffer.seek(0)
+        buffer.truncate(0)
+        img.save(buffer, format="JPEG", quality=quality, optimize=True)
+        if buffer.tell() <= TARGET_SIZE:
+            break
+        quality -= 10
+
+    buffer.seek(0)
+
+    # Build a meaningful filename from name + aadhaar
+    first_name = full_name.split()[0] if full_name.strip() else "student"
+    base = slugify(full_name) or "student"
+    if aadhar_no:
+        base = f"{base}_{aadhar_no[-4:]}"
+    new_name = f"{base}.jpg"
+
+    # Remove the previous photo file from storage
+    if old_photo:
+        old_photo.delete(save=False)
+
+    return InMemoryUploadedFile(
+        buffer, "photo", new_name, "image/jpeg",
+        buffer.getbuffer().nbytes, None
+    )

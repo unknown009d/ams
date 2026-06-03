@@ -588,6 +588,9 @@ Student Registration Form
                 <input
                     type="tel"
                     name="phone_number"
+                    maxlength="10"
+                    pattern="[1-9][0-9]{9}"
+                    title="Enter a 10-digit number that does not start with 0"
                     value="{{ request.POST.phone_number }}"
                     required
                     disabled
