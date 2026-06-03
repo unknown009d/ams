@@ -694,3 +694,31 @@ body {
 }
 .btnwithicon { display: flex; gap: 0.5rem; font-weight: 600; }
 
+.context-menu {
+    position: fixed;
+    z-index: 1000;
+    background: #fff;
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: 12px;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.09);
+    padding: 6px;
+    min-width: 210px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.context-menu[hidden] { display: none; }
+.context-menu button {
+    border: none;
+    background: transparent;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text, #111827);
+}
+.context-menu button:hover { background: #eff6ff; color: #2563eb; }
+.context-menu button[hidden] { display: none; }
+.context-menu .ctx-divider { height: 1px; background: var(--border, #e5e7eb); margin: 4px 6px; }
