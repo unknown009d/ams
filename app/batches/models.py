@@ -91,7 +91,11 @@ class Batch(models.Model):
         null=True,
         blank=True
     )
-
+    whatsapp_link = models.URLField(
+        max_length=500,
+        blank=True,
+        null=True
+    )
     created_at = models.DateTimeField(
         auto_now_add=True
     )

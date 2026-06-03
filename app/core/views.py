@@ -524,25 +524,41 @@ def admin_approved_batches(request):
 
         batch.registration_url = None
         batch.qr_code = None
-
+    
+        # WhatsApp QR
+        batch.whatsapp_qr = None
+    
+        if batch.whatsapp_link:
+            whatsapp_qr = qrcode.make(batch.whatsapp_link)
+    
+            whatsapp_buffer = BytesIO()
+            whatsapp_qr.save(whatsapp_buffer, format="PNG")
+    
+            batch.whatsapp_qr = base64.b64encode(
+                whatsapp_buffer.getvalue()
+            ).decode("utf-8")
+    
         active_link = BatchRegistrationLink.objects.filter(
             batch=batch,
             is_active=True
         ).first()
-
+    
         batch.active_link = active_link
-
+    
         if active_link:
             registration_url = request.build_absolute_uri(
                 reverse("student_email_otp_entry", args=[active_link.token])
             )
-
+    
             qr = qrcode.make(registration_url)
+    
             buffer = BytesIO()
             qr.save(buffer, format="PNG")
-
+    
             batch.registration_url = registration_url
-            batch.qr_code = base64.b64encode(buffer.getvalue()).decode("utf-8")
+            batch.qr_code = base64.b64encode(
+                buffer.getvalue()
+            ).decode("utf-8")
 
     is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
     if is_ajax:
