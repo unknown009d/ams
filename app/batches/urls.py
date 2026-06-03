@@ -152,4 +152,10 @@ urlpatterns = [
         name="media_auth"
     ),
 
+    path(
+        "batch/<int:batch_id>/email/",
+        views.compose_email_batch,
+        name="compose_email_batch"
+    ),
+
 ]

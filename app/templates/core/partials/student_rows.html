@@ -56,7 +56,7 @@
         </span>
 
         <a
-            href="{% if user.role == 'admin' %}{% url 'compose_email_student' student.id %}?next={{ request.get_full_path|urlencode }}{% else %}mailto:{{ student.user.email }}{% endif %}"
+            href="{% url 'compose_email_student' student.id %}?next={{ request.get_full_path|urlencode }}"
             class="btn btn-danger-soft btnwithicon btn-fit-content" title="Send mail"
 
         >

@@ -2585,11 +2585,11 @@ def _compose_email(request, recipients, heading, recipients_display):
 
 @login_required
 def compose_email_student(request, student_id):
-    if request.user.role != "admin":
-        return redirect("/")
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
 
     student = get_object_or_404(StudentProfile, id=student_id)
-    recipients = [student.user.email]          # <-- this line was missing
+    recipients = [student.user.email]
 
     next_url = request.GET.get("next") or request.POST.get("next") or "/"
 
@@ -2616,20 +2616,3 @@ def compose_email_student(request, student_id):
         "recipients_display": student.user.email,
         "next_url": next_url,
     })
-
-# --- For later: batch send. Adjust the query to your actual related names. ---
-# @login_required
-# def compose_email_batch(request, batch_id):
-#     if request.user.role != "admin":
-#         return redirect("/")
-#     batch = get_object_or_404(Batch, id=batch_id)
-#     emails = list(
-#         BatchStudent.objects.filter(batch_id=batch_id)
-#         .values_list("student__user__email", flat=True)
-#     )
-#     return _compose_email(
-#         request,
-#         recipients=emails,
-#         heading=f"Email all students — {batch.name}",
-#         recipients_display=f"{len(emails)} students in {batch.name}",
-#     )

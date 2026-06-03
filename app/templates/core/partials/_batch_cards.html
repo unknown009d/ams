@@ -136,6 +136,7 @@
                     <a href="{% url 'batch_sessions' batch.id %}" class="primary-link">Take Attendance</a>
                     <a href="{% url 'batch_student_list' batch.id %}" class="primary-link">View Students</a>
                     <a href="{% url 'batch_attendance_report' batch.id %}" class="primary-link">Attendance Report</a>
+                    <a href="{% url 'compose_email_batch' batch.id %}?next={{ request.get_full_path|urlencode }}" class="primary-link">Send mail to all</a>
 
                     {% if not batch.is_closed %}
                         {% if not batch.active_link %}
