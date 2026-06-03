@@ -19,7 +19,7 @@ class BatchCreateForm(forms.ModelForm):
             "course",
             "name",
             "assigned_teacher",
-
+            "whatsapp_link",
             # NEW FIELDS
             "start_date",
             "end_date",
@@ -32,6 +32,7 @@ class BatchCreateForm(forms.ModelForm):
             "course": "Course",
             "name": "Batch Name",
             "assigned_teacher": "Assign Teacher",
+            "whatsapp_link":"WhatsApp Group Link",
 
             # NEW LABELS
             "start_date": "Start Date",
@@ -85,6 +86,10 @@ class BatchCreateForm(forms.ModelForm):
 
         self.fields["assigned_teacher"].empty_label = "Select Teacher"
 
+        self.fields["whatsapp_link"].widget.attrs.update({
+            "placeholder": "https://chat.whatsapp.com/...",
+        })
+
         for field in self.fields.values():
 
             field.widget.attrs.update({
@@ -114,18 +119,21 @@ class TeacherBatchCreateForm(forms.ModelForm):
             "centre",
             "course",
             "name",
+            "whatsapp_link",
 
             # NEW FIELDS
             "start_date",
             "end_date",
             "start_time",
             "end_time",
+            
         ]
 
         labels = {
             "centre": "Centre",
             "course": "Course",
             "name": "Batch Name",
+            "whatsapp_link": "WhatsApp Group Link",
 
             # NEW LABELS
             "start_date": "Start Date",
@@ -135,6 +143,9 @@ class TeacherBatchCreateForm(forms.ModelForm):
         }
 
         widgets = {
+            "whatsapp_link": forms.URLInput(attrs={
+                "placeholder": "https://chat.whatsapp.com/..."
+            }),
 
             "start_date": forms.DateInput(attrs={
                 "type": "date"
@@ -190,6 +201,7 @@ class BatchEditForm(forms.ModelForm):
             "name",
             "course",
             "assigned_teacher",
+            "whatsapp_link",
 
             # NEW FIELDS
             "start_date",
@@ -203,6 +215,7 @@ class BatchEditForm(forms.ModelForm):
             "course": "Course",
             "name": "Batch Name",
             "assigned_teacher": "Assign Teacher",
+            "whatsapp_link": "WhatsApp Group Link",
 
             # NEW LABELS
             "start_date": "Start Date",
@@ -212,6 +225,10 @@ class BatchEditForm(forms.ModelForm):
         }
 
         widgets = {
+
+            "whatsapp_link": forms.URLInput(attrs={
+                "placeholder": "https://chat.whatsapp.com/..."
+            }),
 
             "start_date": forms.DateInput(attrs={
                 "type": "date"
