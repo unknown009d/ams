@@ -15,11 +15,11 @@ Batches
     <div class="page">
         {% if request.user.role == "admin" %}
             <a href="{% url 'admin_dashboard' %}" class="back-link">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>  Back to Admin Dashboard
+                {% include "../icons/back.html" %}  Back to Admin Dashboard
             </a>
         {% elif request.user.role == "teacher" %}
             <a href="{% url 'teacher_dashboard' %}" class="back-link">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-left-icon lucide-chevron-left"><path d="m15 18-6-6 6-6"/></svg>  Back to Teacher Dashboard
+                {% include "../icons/back.html" %}  Back to Teacher Dashboard
             </a>
         {% endif %}
     </div>
