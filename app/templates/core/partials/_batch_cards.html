@@ -36,6 +36,68 @@
             </div>
 
             <div class="menu-wrapper">
+                {% if batch.whatsapp_link %}
+                <button type="button"
+                        class="open-qr-btn btnwithicon menu-button"
+                        onclick="openQR('wp-{{ batch.id }}')"
+                        title="WhatsApp Group">
+                            
+                    {% include '../../icons/whatsapp.html' %}
+                            
+                </button>
+                
+                <div id="qr-modal-wp-{{ batch.id }}" class="qr-modal">
+                    <div class="qr-modal-box">
+                    
+                        <button type="button"
+                                class="qr-close"
+                                onclick="closeQR('wp-{{ batch.id }}')">
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="16"
+                                 height="16"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="2">
+                                <path d="M18 6 6 18"/>
+                                <path d="m6 6 12 12"/>
+                            </svg>
+                        </button>
+                    
+                        <h3>{{ batch.name }}</h3>
+                    
+                        <img src="data:image/png;base64,{{ batch.whatsapp_qr }}"
+                             alt="WhatsApp QR"
+                             class="qr-modal-img">
+                    
+                        <div class="btn-together">
+                            <input type="text"
+                                   value="{{ batch.whatsapp_link }}"
+                                   class="qr-inside-link"
+                                   readonly>
+                        
+                            <button type="button"
+                                    onclick="copytoclipboard(this,'{{ batch.whatsapp_link }}')"
+                                    class="menu-button"
+                                    copy-text>
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                     width="16"
+                                     height="16"
+                                     viewBox="0 0 24 24"
+                                     fill="none"
+                                     stroke="currentColor"
+                                     stroke-width="2">
+                                    <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+                                    <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    
+                        <p>Scan this QR code to join the WhatsApp group.</p>
+                    
+                    </div>
+                </div>
+                {% endif %}
 
                 {% if batch.active_link %}
                 <button type="button" class="open-qr-btn btnwithicon menu-button"
