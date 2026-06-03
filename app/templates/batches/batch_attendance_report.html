@@ -380,7 +380,7 @@ Attendance Report
 
         <thead>
             <tr>
-                <th>SL No</th>
+                <th>Roll No.</th>
                 <th>Student</th>
                 <th>Present</th>
                 <th>Absent</th>
@@ -393,8 +393,8 @@ Attendance Report
         {% for r in attendance_rows %}
 
             <tr>
-                <td>{{ forloop.counter }}</td>
-                <td>{{ r.student.user.full_name }}</td>
+                <td>{{ r.student.id }}</td>
+                <td>{{ r.student.user.full_name|upper }}</td>
                 <td><span class="badge green">{{ r.present }}</span></td>
                 <td><span class="badge red">{{ r.absent }}</span></td>
                 <td><span class="badge blue">{{ r.percentage }}%</span></td>

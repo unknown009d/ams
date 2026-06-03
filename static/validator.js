@@ -7,8 +7,8 @@
     father_name:   { allowed: /[A-Za-z .'-]/ },
     mother_name:   { allowed: /[A-Za-z .'-]/ },
 
-    phone_number:  { allowed: /[0-9]/, max: 10 },
-    aadhar_no:     { allowed: /[0-9]/, max: 12 },
+    phone_number:  { allowed: /[0-9]/, min:10, max: 10, pattern: /^[1-9][0-9]{9}$/ },
+    aadhar_no:     { allowed: /[0-9]/, min:12, max: 12 },
     apaar_id:      { allowed: /[0-9]/, max: 12 },
     pin_code:      { allowed: /[0-9]/, max: 6  },
     year_of_passing: { allowed: /[0-9]/, max: 4 },

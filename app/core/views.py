@@ -1304,96 +1304,75 @@ def student_dashboard(request):
         "batch_students": batch_students,
     })
 
-@login_required
-def student_batch_attendance(request, batch_id):
-
-    student_profile = get_object_or_404(
-        StudentProfile.objects.select_related("user"),
-        user=request.user
-    )
-
-    batch = get_object_or_404(
-        Batch.objects.select_related(
-            "course",
-            "course__course_type",
-            "assigned_teacher",
-            "assigned_teacher__user"
-        ),
-        id=batch_id
-    )
-
-    get_object_or_404(
-        BatchStudent,
-        batch=batch,
-        student=student_profile,
-        is_approved=True
-    )
-
-    selected_month = request.GET.get("month")
-
+def _batch_attendance_context(student_profile, batch, selected_month):
     attendance_qs = Attendance.objects.filter(
         student=student_profile,
-        session__batch=batch
-    ).select_related(
-        "session"
-    ).order_by(
-        "-session__session_date"
-    )
+        session__batch=batch,
+    ).select_related("session").order_by("-session__session_date")
+
     total_classes = attendance_qs.count()
+    present_days  = attendance_qs.filter(status="present").count()
+    absent_days   = attendance_qs.filter(status="absent").count()
 
-    present_days = attendance_qs.filter(
-        status="present"
-    ).count()
-    
-    absent_days = attendance_qs.filter(
-        status="absent"
-    ).count()
-    
     attendance_percentage = 0
-    
     if total_classes > 0:
-        attendance_percentage = round(
-            (present_days / total_classes) * 100,
-            2
-        )
+        attendance_percentage = round((present_days / total_classes) * 100, 2)
+
     available_months = []
-
-    for attendance in attendance_qs:
-        month_value = attendance.session.session_date.replace(day=1)
-
-        if month_value not in available_months:
-            available_months.append(month_value)
+    for a in attendance_qs:
+        m = a.session.session_date.replace(day=1)
+        if m not in available_months:
+            available_months.append(m)
 
     if selected_month:
         year, month = selected_month.split("-")
-
         attendance_qs = attendance_qs.filter(
             session__session_date__year=year,
-            session__session_date__month=month
+            session__session_date__month=month,
         )
 
     grouped_by_month = {}
+    for a in attendance_qs:
+        key = a.session.session_date.replace(day=1)
+        grouped_by_month.setdefault(key, []).append(a)
 
-    for attendance in attendance_qs:
-        month_key = attendance.session.session_date.replace(day=1)
-
-        if month_key not in grouped_by_month:
-            grouped_by_month[month_key] = []
-
-        grouped_by_month[month_key].append(attendance)
-
-    return render(request, "core/student_batch_attendance.html", {
+    return {
         "batch": batch,
         "student_profile": student_profile,
         "available_months": available_months,
         "selected_month": selected_month,
         "grouped_by_month": grouped_by_month,
-
         "total_classes": total_classes,
         "present_days": present_days,
         "absent_days": absent_days,
         "attendance_percentage": attendance_percentage,
-    })
+    }
+
+@login_required
+def student_batch_attendance(request, batch_id):
+    student_profile = get_object_or_404(StudentProfile.objects.select_related("user"), user=request.user)
+    batch = get_object_or_404(Batch.objects.select_related(
+        "course", "course__course_type", "assigned_teacher", "assigned_teacher__user"), id=batch_id)
+    get_object_or_404(BatchStudent, batch=batch, student=student_profile, is_approved=True)
+
+    ctx = _batch_attendance_context(student_profile, batch, request.GET.get("month"))
+    ctx["attendance_filter_url"] = reverse("student_batch_attendance", args=[batch.id])
+    return render(request, "core/student_batch_attendance.html", ctx)
+
+@login_required
+def batch_student_attendance_admin(request, batch_id, student_id):
+    batch = get_object_or_404(Batch.objects.select_related(
+        "course", "course__course_type", "assigned_teacher", "assigned_teacher__user"), id=batch_id)
+
+    if not can_manage_batch(request.user, batch):
+        return HttpResponseForbidden("You are not allowed to view this attendance.")
+
+    student_profile = get_object_or_404(StudentProfile.objects.select_related("user"), id=student_id)
+    get_object_or_404(BatchStudent, batch=batch, student=student_profile)  # must belong to this batch
+
+    ctx = _batch_attendance_context(student_profile, batch, request.GET.get("month"))
+    ctx["attendance_filter_url"] = reverse("batch_student_attendance_admin", args=[batch.id, student_profile.id])
+    return render(request, "core/student_batch_attendance.html", ctx)
 
 @login_required
 def create_class_session(request, batch_id):
@@ -1905,7 +1884,35 @@ def edit_student_profile_admin(request, student_id):
     # =========================
 
     if request.method == "POST":
+        delete_document = request.POST.get("delete_document")
 
+        if delete_document:
+
+            if request.user.role not in ["admin", "teacher"]:
+                return render(request, "core/unauthorized.html", status=403)
+
+            deletable_docs = {"signature", "aadhar_card", "apaar_card"}
+
+            if delete_document in deletable_docs:
+
+                file_field = getattr(student_profile, delete_document)
+
+                if file_field:
+                    file_field.delete(save=True)   # removes file from storage + clears the field
+
+                messages.success(
+                    request,
+                    f"{delete_document.replace('_', ' ').title()} deleted. "
+                    "The student can now upload a new one."
+                )
+
+            else:
+                messages.error(request, "Invalid document.")
+
+            return redirect(
+                f"{request.path}?next={next_url}&source_batch_id={source_batch_id or ''}"
+            )
+        
         full_name = request.POST.get(
             "full_name",
             ""
@@ -2132,6 +2139,7 @@ def edit_student_profile_admin(request, student_id):
         "enrolled_batches": enrolled_batches,
         "next_url": next_url,
         "back_text": back_text,
+        "can_delete_docs": request.user.role in ["admin", "teacher"],
 
     })
     
@@ -2421,7 +2429,14 @@ def print_batch_student_forms(request, batch_id):
         "student",
         "student__user",
         "registration_link"
-    ).order_by("student__user__full_name")
+    ).order_by("student__user__id")
+
+    # NEW — optionally narrow to specific students
+    raw_ids = request.GET.get("student_ids", "").strip()
+    if raw_ids:
+        id_list = [int(x) for x in raw_ids.split(",") if x.strip().isdigit()]
+        if id_list:
+            batch_students = batch_students.filter(student__id__in=id_list)
 
     back_url = request.GET.get("next") or reverse("batch_student_list", args=[batch.id])
 

@@ -17,3 +17,6 @@
         }
     }
 }
+.uppercase{
+    text-transform: uppercase;
+}
