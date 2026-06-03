@@ -7,7 +7,7 @@
     father_name:   { allowed: /[A-Za-z .'-]/ },
     mother_name:   { allowed: /[A-Za-z .'-]/ },
 
-    phone_number:  { allowed: /[0-9]/, min:10, max: 10, pattern: /^[1-9][0-9]{9}$/ },
+    phone_number: { allowed: /[0-9]/, max: 10, noLeadingZero: true },
     aadhar_no:     { allowed: /[0-9]/, min:12, max: 12 },
     apaar_id:      { allowed: /[0-9]/, max: 12 },
     pin_code:      { allowed: /[0-9]/, max: 6  },
@@ -43,6 +43,10 @@
       kept = kept.slice(0, rule.max);
     }
 
+    if (rule.noLeadingZero) {
+      kept = kept.replace(/^0+/, "");
+    }
+    
     if (kept === original) return; // nothing changed, leave caret alone
 
     el.value = kept;
@@ -130,35 +134,33 @@
       reader.readAsDataURL(file);
   }
 
-  cameraInput.addEventListener("change", function () {
+  if(cameraInput){
+    cameraInput.addEventListener("change", function () {
 
-      var file = cameraInput.files[0];
+        var file = cameraInput.files[0];
 
-      if (!file) return;
+        if (!file) return;
 
-      handleFile(file);
-  });
+        handleFile(file);
+    });
+  }
+  
+  if(galleryInput){
+    galleryInput.addEventListener("change", function () {
 
-  galleryInput.addEventListener("change", function () {
+        var file = galleryInput.files[0];
 
-      var file = galleryInput.files[0];
+        if (!file) return;
 
-      if (!file) return;
+        // validate + preview
+        handleFile(file);
 
-      // validate + preview
-      handleFile(file);
+        // copy gallery file into main upload input
+        var dt = new DataTransfer();
+        dt.items.add(file);
 
-      // copy gallery file into main upload input
-      var dt = new DataTransfer();
-      dt.items.add(file);
-
-      cameraInput.files = dt.files;
-  });
+        cameraInput.files = dt.files;
+    });
+  }
   
 })();
-
-function formatSize(bytes) {
-    if (bytes < 1024) return bytes + " B";
-    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
-}

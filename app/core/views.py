@@ -56,6 +56,7 @@ import json
 from .models import PushSubscription
 from django.views.decorators.http import require_POST
 from django.contrib.staticfiles import finders
+from students.utils import process_uploaded_photo
 
 
 def service_worker(request):

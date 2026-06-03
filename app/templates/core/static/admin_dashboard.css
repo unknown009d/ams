@@ -1143,6 +1143,9 @@ th {
     @media only screen and (max-width: 560px) {
         grid-template-columns: 1fr;
     }
+    .full {
+        grid-column: 1 / -1;
+    }
 }
 
 .teacher-form + .actions{
@@ -1164,12 +1167,6 @@ th {
 .field-errors ul {
     margin: 0;
     padding-left: 1rem;
-}
-
-.teacher-batch{
-    .form-group-name{
-        grid-column: 1 / -1;
-    }
 }
 
 .visually-hidden {
