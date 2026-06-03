@@ -2704,7 +2704,7 @@ def check_aadhar_exists(request):
     })
 
 COMPLETE_PROFILE_TEMPLATE = "batches/complete_profile.html"
-DOC_FIELDS = ("photo", "signature", "aadhar_card", "apaar_card")
+DOC_FIELDS = ("photo", "signature", "aadhar_card", "apaar_card","latest_marksheet", "caste_certificate")
 
 @login_required
 def complete_profile(request):

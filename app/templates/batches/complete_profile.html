@@ -245,6 +245,86 @@ Complete your profile
             <input type="file" id="apaar_card-gallery" name="apaar_card" accept="image/*,application/pdf" class="visually-hidden">
           </div>
         </div>
+        
+        <!-- LATEST MARKSHEET -->
+        <div class="doc-row" data-doc="latest_marksheet" data-image-only="false" data-compress="false">
+          <div class="doc-preview">
+            {% if profile.latest_marksheet %}
+              {% with url=profile.latest_marksheet.url %}
+                {% if url|lower|slice:"-4:" == ".pdf" %}
+                  <img id="latest_marksheet-preview" src="" alt="" style="display:none;">
+                  <span class="pdf-badge" id="latest_marksheet-placeholder">{% include 'batches/_pdf_icon.html' %} PDF</span>
+                {% else %}
+                  <img id="latest_marksheet-preview" src="{{ url }}" alt="Marksheet preview">
+                  <span class="placeholder" id="latest_marksheet-placeholder" style="display:none;"></span>
+                {% endif %}
+              {% endwith %}
+            {% else %}
+              <img id="latest_marksheet-preview" src="" alt="" style="display:none;">
+              <span class="placeholder" id="latest_marksheet-placeholder">No file</span>
+            {% endif %}
+          </div>
+          <div class="doc-info">
+            <div class="doc-header">
+              <div class="doc-label">Latest Marksheet *</div>
+              <span class="doc-status {% if profile.latest_marksheet %}done{% else %}pending{% endif %}">
+                {% if profile.latest_marksheet %}Uploaded{% else %}Pending{% endif %}
+              </span>
+            </div>
+            <div class="doc-hint">Your most recent marksheet. Photo or scan. JPG, PNG, or PDF. Max 10 MB.</div>
+            <div class="doc-filename" id="latest_marksheet-filename"></div>
+            <div class="doc-error" id="latest_marksheet-error"></div>
+            <div class="doc-actions">
+              <label for="latest_marksheet-camera" class="upload-btn">{% include 'batches/_camera_icon.html' %} Take Photo</label>
+              <label for="latest_marksheet-gallery" class="upload-btn icon-only" title="Choose from gallery">
+                {% include 'batches/_gallery_icon.html' %}
+              </label>
+            </div>
+            <input type="file" id="latest_marksheet-camera" name="latest_marksheet" accept="image/*" capture="environment" class="visually-hidden">
+            <input type="file" id="latest_marksheet-gallery" name="latest_marksheet" accept="image/*,application/pdf" class="visually-hidden">
+          </div>
+        </div>
+
+        <!-- CASTE CERTIFICATE (only for SC/ST etc.) -->
+        {% if profile.requires_caste_certificate %}
+        <div class="doc-row" data-doc="caste_certificate" data-image-only="false" data-compress="false">
+          <div class="doc-preview">
+            {% if profile.caste_certificate %}
+              {% with url=profile.caste_certificate.url %}
+                {% if url|lower|slice:"-4:" == ".pdf" %}
+                  <img id="caste_certificate-preview" src="" alt="" style="display:none;">
+                  <span class="pdf-badge" id="caste_certificate-placeholder">{% include 'batches/_pdf_icon.html' %} PDF</span>
+                {% else %}
+                  <img id="caste_certificate-preview" src="{{ url }}" alt="Caste certificate preview">
+                  <span class="placeholder" id="caste_certificate-placeholder" style="display:none;"></span>
+                {% endif %}
+              {% endwith %}
+            {% else %}
+              <img id="caste_certificate-preview" src="" alt="" style="display:none;">
+              <span class="placeholder" id="caste_certificate-placeholder">No file</span>
+            {% endif %}
+          </div>
+          <div class="doc-info">
+            <div class="doc-header">
+              <div class="doc-label">Caste Certificate *</div>
+              <span class="doc-status {% if profile.caste_certificate %}done{% else %}pending{% endif %}">
+                {% if profile.caste_certificate %}Uploaded{% else %}Pending{% endif %}
+              </span>
+            </div>
+            <div class="doc-hint">Required for SC/ST candidates. Photo or scan. JPG, PNG, or PDF. Max 10 MB.</div>
+            <div class="doc-filename" id="caste_certificate-filename"></div>
+            <div class="doc-error" id="caste_certificate-error"></div>
+            <div class="doc-actions">
+              <label for="caste_certificate-camera" class="upload-btn">{% include 'batches/_camera_icon.html' %} Take Photo</label>
+              <label for="caste_certificate-gallery" class="upload-btn icon-only" title="Choose from gallery">
+                {% include 'batches/_gallery_icon.html' %}
+              </label>
+            </div>
+            <input type="file" id="caste_certificate-camera" name="caste_certificate" accept="image/*" capture="environment" class="visually-hidden">
+            <input type="file" id="caste_certificate-gallery" name="caste_certificate" accept="image/*,application/pdf" class="visually-hidden">
+          </div>
+        </div>
+        {% endif %}
 
         <div class="submit-row">
           <button type="submit" class="submit-btn">Save & Continue</button>

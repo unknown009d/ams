@@ -35,6 +35,18 @@ DOCUMENT_CONFIGS = {
         "max_dimension": 1800,
         "target_size":   1024 * 1024,           # 1 MB
     },
+    "latest_marksheet": {
+        "upload_dir":    "students_marksheets",
+        "allow_pdf":     True,
+        "max_dimension": 1800,
+        "target_size":   1024 * 1024,
+    },
+    "caste_certificate": {
+        "upload_dir":    "students_caste_certs",
+        "allow_pdf":     True,
+        "max_dimension": 1800,
+        "target_size":   1024 * 1024,
+    },
 }
 
 
@@ -154,3 +166,4 @@ def process_uploaded_document(uploaded_file, doc_type, full_name, aadhar_no, old
 
     # Save and return the storage path
     return default_storage.save(upload_path, ContentFile(content))
+

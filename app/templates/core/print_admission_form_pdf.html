@@ -412,6 +412,68 @@ Print Admission Forms
     {% endwith %}
 {% endif %}
 
+<!-- ============ PAGE D: LATEST MARKSHEET ============ -->
+{% if item.student.latest_marksheet and item.student.latest_marksheet.url %}
+    {% with murl=item.student.latest_marksheet.url %}
+        {% if murl|lower|slice:"-4:" == ".pdf" %}
+            <div class="pdf-container"
+                 data-pdf-url="{{ murl }}"
+                 data-doc-name="Latest Marksheet"
+                 data-student="{{ item.student.user.full_name }}"
+                 data-form-no="{{ forloop.counter }}">
+                <div class="form-page document-page">
+                    <div class="inner">
+                        <div class="pdf-placeholder">Loading Latest Marksheet PDF…</div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="form-page document-page">
+                <div class="inner">
+                    <div class="document-header">
+                        <div class="document-title">LATEST MARKSHEET</div>
+                        <div class="document-meta">{{ item.student.user.full_name }} &middot; Form No. {{ forloop.counter }}</div>
+                    </div>
+                    <div class="document-image-wrap">
+                        <img src="{{ murl }}?v={{ item.student.updated_at|date:'U' }}" alt="Latest Marksheet">
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endwith %}
+{% endif %}
+
+<!-- ============ PAGE E: CASTE CERTIFICATE ============ -->
+{% if item.student.caste_certificate and item.student.caste_certificate.url %}
+    {% with curl=item.student.caste_certificate.url %}
+        {% if curl|lower|slice:"-4:" == ".pdf" %}
+            <div class="pdf-container"
+                 data-pdf-url="{{ curl }}"
+                 data-doc-name="Caste Certificate"
+                 data-student="{{ item.student.user.full_name }}"
+                 data-form-no="{{ forloop.counter }}">
+                <div class="form-page document-page">
+                    <div class="inner">
+                        <div class="pdf-placeholder">Loading Caste Certificate PDF…</div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="form-page document-page">
+                <div class="inner">
+                    <div class="document-header">
+                        <div class="document-title">CASTE CERTIFICATE</div>
+                        <div class="document-meta">{{ item.student.user.full_name }} &middot; Form No. {{ forloop.counter }}</div>
+                    </div>
+                    <div class="document-image-wrap">
+                        <img src="{{ curl }}?v={{ item.student.updated_at|date:'U' }}" alt="Caste Certificate">
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    {% endwith %}
+{% endif %}
+
 {% endif %}
 
 {% empty %}

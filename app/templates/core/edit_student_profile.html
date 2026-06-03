@@ -520,6 +520,82 @@ Edit Student Profile
                             <div class="doc-empty">Not uploaded</div>
                         {% endif %}
                     </div>
+                    
+                    <!-- Latest Marksheet -->
+                    <div class="doc-item">
+                        <div class="doc-head">
+                            <span class="doc-label">Latest Marksheet</span>
+                            <span class="doc-badge {% if not student_profile.latest_marksheet %}missing{% endif %}">
+                                {% if student_profile.latest_marksheet %}Uploaded{% else %}Missing{% endif %}
+                            </span>
+                        </div>
+                        {% if student_profile.latest_marksheet %}
+                            {% with url=student_profile.latest_marksheet.url %}
+                                <div class="doc-thumb-wrap">
+                                    {% if url|lower|slice:"-4:" == ".pdf" %}
+                                        <div class="doc-thumb doc-pdf">PDF</div>
+                                    {% else %}
+                                        <img src="{{ url }}?v={% now 'U' %}" alt="Latest Marksheet" class="doc-thumb">
+                                    {% endif %}
+                                </div>
+                                <div class="doc-actions">
+                                    <a href="{{ url }}?v={% now 'U' %}" target="_blank" rel="noopener" class="doc-btn doc-btn-view">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        View
+                                    </a>
+                                    {% if can_delete_docs %}
+                                        <button type="submit" name="delete_document" value="latest_marksheet"
+                                                class="doc-btn doc-btn-delete" formnovalidate
+                                                onclick="return confirm('Delete the marksheet? The student can upload a new one.');">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                                            Delete
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            {% endwith %}
+                        {% else %}
+                            <div class="doc-empty">Not uploaded</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Caste Certificate -->
+                    {% if student_profile.requires_caste_certificate or student_profile.caste_certificate %}
+                    <div class="doc-item">
+                        <div class="doc-head">
+                            <span class="doc-label">Caste Certificate</span>
+                            <span class="doc-badge {% if not student_profile.caste_certificate %}missing{% endif %}">
+                                {% if student_profile.caste_certificate %}Uploaded{% else %}Missing{% endif %}
+                            </span>
+                        </div>
+                        {% if student_profile.caste_certificate %}
+                            {% with url=student_profile.caste_certificate.url %}
+                                <div class="doc-thumb-wrap">
+                                    {% if url|lower|slice:"-4:" == ".pdf" %}
+                                        <div class="doc-thumb doc-pdf">PDF</div>
+                                    {% else %}
+                                        <img src="{{ url }}?v={% now 'U' %}" alt="Caste Certificate" class="doc-thumb">
+                                    {% endif %}
+                                </div>
+                                <div class="doc-actions">
+                                    <a href="{{ url }}?v={% now 'U' %}" target="_blank" rel="noopener" class="doc-btn doc-btn-view">
+                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        View
+                                    </a>
+                                    {% if can_delete_docs %}
+                                        <button type="submit" name="delete_document" value="caste_certificate"
+                                                class="doc-btn doc-btn-delete" formnovalidate
+                                                onclick="return confirm('Delete the caste certificate? The student can upload a new one.');">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+                                            Delete
+                                        </button>
+                                    {% endif %}
+                                </div>
+                            {% endwith %}
+                        {% else %}
+                            <div class="doc-empty">Not uploaded</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
 
                 </div>
 
