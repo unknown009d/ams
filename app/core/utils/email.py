@@ -45,11 +45,11 @@ def send_html_email(
     msg.send(fail_silently=fail_silently)
 
 
-def send_custom_email(subject, body, recipients, attachments=None, template="emails/custom_message.html"):
+def send_custom_email(subject, body, recipients, attachments=None, cc=None, template="emails/custom_message.html"):
     """Send a custom HTML email (wrapped in base_email.html) to one or many recipients."""
     if isinstance(recipients, str):
         recipients = [recipients]
-    recipients = [r for r in recipients if r]   # drop blanks
+    recipients = [r for r in recipients if r]
     if not recipients:
         return 0
 
@@ -66,8 +66,10 @@ def send_custom_email(subject, body, recipients, attachments=None, template="ema
     if len(recipients) == 1:
         msg = EmailMultiAlternatives(subject, text_content, from_email, to=recipients)
     else:
-        # hide recipients from each other for batch sends
-        msg = EmailMultiAlternatives(subject, text_content, from_email, bcc=recipients)
+        if isinstance(cc, str):
+            cc = [cc]
+        cc = [c for c in (cc or []) if c and c not in recipients]
+        msg = EmailMultiAlternatives(subject, text_content, from_email, bcc=recipients, cc=cc)
 
     msg.attach_alternative(html_content, "text/html")
 
