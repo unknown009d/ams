@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Offline {% endblock %}
+{% block content %}
+<style>
+  .off-wrap { 
+    min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 24px; 
+    @media only screen and (max-width: 560px) {
+      width: 100%;
+      padding: 0;
+    }
+  }
+  .off-card {
+    width: 100%; max-width: 520px; text-align: center; padding: 32px;
+    background: var(--card, #fff);
+    border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius, 22px);
+    box-shadow: var(--shadow, 0 18px 45px rgba(15,23,42,.09));
+    @media only screen and (max-width: 560px) {
+      border: none;
+      box-shadow: none;
+      width: 100%;
+    }
+  }
+  .off-icon {
+    width: 64px; height: 64px; margin: 0 auto 18px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--primary-soft, #eff6ff); color: var(--primary, #2563eb);
+  }
+  .off-icon svg { width: 32px; height: 32px; }
+  .off-card h2 { font-size: 24px; letter-spacing: -.4px; margin-bottom: 10px; color: var(--text, #111827); }
+  .off-msg { color: var(--muted, #6b7280); font-size: 15px; line-height: 1.6; }
+  .off-extra { margin: 32px 0 12px; font-weight: 800; font-size: 15px; color: var(--text, #111827); }
+  .off-batches { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; text-align: left; }
+  .off-batches a {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; border-radius: 14px; text-decoration: none; font-weight: 700; font-size: 14px;
+    background: #f8fafc; border: 1px solid var(--border, #e5e7eb); color: var(--text, #111827);
+    transition: background 160ms, border-color 160ms, color 160ms;
+  }
+  .off-batches a:hover { background: var(--primary-soft, #eff6ff); border-color: #bfdbfe; color: var(--primary-dark, #1d4ed8); }
+  .off-retry {
+    margin-top: 24px; border: none; cursor: pointer; min-height: 44px;
+    padding: 12px 20px; border-radius: 11px; font-weight: 900; font-size: 14px;
+    background: var(--primary, #2563eb); color: #fff;
+  }
+  .off-retry:hover { background: var(--primary-dark, #1d4ed8); }
+</style>
+
+<div class="off-wrap">
+  <div class="off-card">
+    <div class="off-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 1l22 22"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+        <line x1="12" y1="20" x2="12.01" y2="20"/>
+      </svg>
+    </div>
+    <h2>Looks like you're offline</h2>
+    <p id="offline-msg" class="off-msg">
+      Hey, I think the network's down. Try hopping onto a different network,
+      or check back in a bit (the server has its bad-downtime moments).
+    </p>
+    <button class="off-retry" onclick="location.reload()">Try again</button>
+    <p id="offline-extra" class="off-extra" style="display:none;">
+      Anyhow, here's what you've already opened that still works offline:
+    </p>
+    <ul id="offline-batches" class="off-batches" style="display:none;"></ul>
+  </div>
+</div>
+<script>
+(async () => {
+  const extra = document.getElementById("offline-extra");
+  const list  = document.getElementById("offline-batches");
+  try {
+    const names = await caches.keys();
+    const name  = names.find((n) => n.endsWith("-pages")); 
+    const cache = name ? await caches.open(name) : null;
+    const reqs  = cache ? await cache.keys() : [];
+    if (!reqs.length) return;
+
+    const items = await Promise.all(reqs.map(async (req) => {
+      const resp  = await cache.match(req);
+      const html  = await resp.text();
+      const doc   = new DOMParser().parseFromString(html, "text/html");
+      const label = (doc.querySelector("h1")?.textContent
+                     || doc.title || req.url).trim();
+      return `<li><a href="${new URL(req.url).pathname}">${label}{% include 'icons/chevron_right.html' %}</a></li>`;
+    }));
+
+    extra.style.display = "";
+    list.innerHTML = items.join("");
+    list.style.display = "";
+  } catch (e) { 
+    list.innerHTML = "<li>Couldn't read saved batches.</li>";
+  }
+})();
+</script>
+{% endblock %}

@@ -270,6 +270,8 @@ urlpatterns = [
     ),
     path("email/student/<int:student_id>/", views.compose_email_student, name="compose_email_student"),
 
+    path("offline/", views.offline, name="offline"),
+
 ]
 
 if settings.DEBUG:
