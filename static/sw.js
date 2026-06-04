@@ -1,6 +1,6 @@
 const VERSION = "ams-v3";
 const STATIC_CACHE = `${VERSION}-static`;
-const BATCH_CACHE  = `${VERSION}-batches`;
+const PAGE_CACHE     = `${VERSION}-pages`;
 
 // Must be available offline. Use the EXACT final URLs (trailing slashes!).
 const PRECACHE = [
@@ -16,7 +16,11 @@ const PRECACHE = [
   "/static/icons/favicon.ico",
 ];
 
-const BATCH_RE = /^\/batches\/batch\/\d+\/students\/?$/;
+const OFFLINE_PAGES = [
+  /^\/batches\/batch\/\d+\/students\/?$/,            
+  /^\/student-dashboard\/batch\/\d+\/attendance\/?$/,
+];
+const isOfflinePage = (path) => OFFLINE_PAGES.some((re) => re.test(path));
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -73,21 +77,21 @@ async function staleWhileRevalidate(request) {
 }
 
 async function handleNavigation(request, url) {
-  const isBatchPage = BATCH_RE.test(url.pathname);
+  const cacheable = isOfflinePage(url.pathname);
   try {
-    let response = await fetch(request);
-    response = await stripRedirect(response); // see note below
-    if (isBatchPage && response.ok) {
-      const cache = await caches.open(BATCH_CACHE);
-      cache.put(request, response.clone());    // save this batch for offline
+    const response = await fetch(request);
+    const wasRedirected = response.redirected;
+    const clean = await stripRedirect(response);
+    if (cacheable && clean.ok && !wasRedirected) {
+      const cache = await caches.open(PAGE_CACHE);
+      cache.put(request, clean.clone());
     }
-    return response;
+    return clean;
   } catch (err) {
-    // Offline.
     const cached = await caches.match(request);
-    if (cached) return cached;                 // visited this batch before
+    if (cached) return cached;
     const offline = await caches.match("/offline/");
-    return offline || Response.error();        // otherwise the offline page
+    return offline || Response.error();
   }
 }
 
