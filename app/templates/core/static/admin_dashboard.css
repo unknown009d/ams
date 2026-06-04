@@ -340,6 +340,14 @@ button:hover,
     font-size: 12px;
     font-weight: 800;
     white-space: nowrap;
+    width: fit-content;
+}
+
+input.badge{
+    cursor: pointer;
+    &:hover{
+        filter: brightness(105%);
+    }
 }
 
 .badge-muted {
