@@ -1,10 +1,9 @@
-const VERSION = "ams-v3";
+const VERSION = "ams-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGE_CACHE     = `${VERSION}-pages`;
 
 // Must be available offline. Use the EXACT final URLs (trailing slashes!).
 const PRECACHE = [
-  "/login/",
   "/offline/",
   "/static/output.css",
   "/static/fonts.css",
@@ -89,7 +88,7 @@ async function handleNavigation(request, url) {
     return clean;
   } catch (err) {
     const cached = await caches.match(request);
-    if (cached) return cached;
+    if (cached && !cached.redirected) return cached;
     const offline = await caches.match("/offline/");
     return offline || Response.error();
   }
