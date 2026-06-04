@@ -66,7 +66,6 @@
                     <th>Centre Code</th>
                     <th>Address</th>
                     <th>Status</th>
-                    <th>Action</th>
                 </tr>
             </thead>
 
@@ -92,30 +91,13 @@
                     </td>
 
                     <td class="badge-end">
-
-                        {% if centre.is_active %}
-                            <span class="badge badge-success">
-                                Active
-                            </span>
-                        {% else %}
-                            <span class="badge badge-pending">
-                                Inactive
-                            </span>
-                        {% endif %}
-
-                    </td>
-
-                    <td>
                         <form method="post" action="{% url 'toggle_centre_status' centre.id %}">
                             {% csrf_token %}
-
-                            <button type="submit" class="btnwithicon">
-                                {% if centre.is_active %}
-                                    Deactivate
-                                {% else %}
-                                    Activate
-                                {% endif %}
-                            </button>
+                            {% if centre.is_active %}
+                                <input type="submit" class="badge badge-success" value="Active" title="Activate Center">
+                            {% else %}
+                                <input type="submit" class="badge badge-pending" value="Inactive" title="Deactivate Center">
+                            {% endif %}
                         </form>
                     </td>
 

@@ -50,9 +50,8 @@
                     <th>Sl No.</th>
                     <th>Course Type</th>
                     <th>Course Name</th>
-                    <th>Status</th>
                     <th>Created On</th>
-                    <th>Action</th>
+                    <th>Status</th>
                 </tr>
             </thead>
 
@@ -63,26 +62,16 @@
                     <td>{{ course.course_type.name }}</td>
                     <td>{{ course.name }}</td>
 
-                    <td>
-                        {% if course.is_active %}
-                            Active
-                        {% else %}
-                            Inactive
-                        {% endif %}
-                    </td>
-
                     <td>{{ course.created_at|date:"d-m-Y H:i" }}</td>
 
                     <td>
                         <form method="post" action="{% url 'toggle_course_status' course.id %}">
                             {% csrf_token %}
-                            <button type="submit" class="btnwithicon">
                                 {% if course.is_active %}
-                                    Deactivate
+                                    <input type="submit" class="badge badge-success" value="Active" title="Activate Course">
                                 {% else %}
-                                    Activate
+                                    <input type="submit" class="badge badge-pending" value="Inactive" title="Deactivate Course">   
                                 {% endif %}
-                            </button>
                         </form>
                     </td>
                 </tr>
