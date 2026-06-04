@@ -1,6 +1,8 @@
 {% extends "core/dashboard/common.html" %}
-{% block title %}Create Course Type {% endblock %}
+{% block title %}Create Course Type{% endblock %}
+
 {% block maincontent %}
+
 <section id="create-course-type" class="card">
     <h2>Create Course Type</h2>
 
@@ -21,8 +23,44 @@
 
         <button type="submit" class="btnwithicon">
             Create
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus-icon lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"/>
+                <path d="M12 5v14"/>
+            </svg>
         </button>
     </form>
 </section>
+
+<section class="card">
+    <h2>Course Type List</h2>
+
+    {% if course_types %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Sl No.</th>
+                    <th>Course Type Name</th>
+                    <th>Created On</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for course_type in course_types %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ course_type.name }}</td>
+                    <td>{{ course_type.created_at|date:"d-m-Y H:i" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No course types available.</p>
+    {% endif %}
+</section>
+
 {% endblock %}

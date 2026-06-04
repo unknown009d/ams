@@ -1,12 +1,15 @@
 {% extends "core/dashboard/common.html" %}
-{% block title %}Create Course {% endblock %}
+{% block title %}Create Course{% endblock %}
+
 {% block maincontent %}
+
 <section id="create-course" class="card">
     <h2>Create Course</h2>
 
     <form method="post" action="{% url 'create_course' %}" class="course_form">
         {% csrf_token %}
         <input type="hidden" name="form_type" value="create_course">
+
         <div class="input-form">
 
             <div class="field">
@@ -22,10 +25,74 @@
             </div>
 
         </div>
+
         <button type="submit" class="btnwithicon">
             Create
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus-icon lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M5 12h14"/>
+                <path d="M12 5v14"/>
+            </svg>
         </button>
     </form>
 </section>
+
+<section class="card">
+    <h2>Course List</h2>
+
+    {% if courses %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Sl No.</th>
+                    <th>Course Type</th>
+                    <th>Course Name</th>
+                    <th>Status</th>
+                    <th>Created On</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ course.course_type.name }}</td>
+                    <td>{{ course.name }}</td>
+
+                    <td>
+                        {% if course.is_active %}
+                            Active
+                        {% else %}
+                            Inactive
+                        {% endif %}
+                    </td>
+
+                    <td>{{ course.created_at|date:"d-m-Y H:i" }}</td>
+
+                    <td>
+                        <form method="post" action="{% url 'toggle_course_status' course.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btnwithicon">
+                                {% if course.is_active %}
+                                    Deactivate
+                                {% else %}
+                                    Activate
+                                {% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No courses available.</p>
+    {% endif %}
+</section>
+
 {% endblock %}

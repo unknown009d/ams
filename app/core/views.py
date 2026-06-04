@@ -122,9 +122,16 @@ def create_course_type(request):
 
             return redirect("create_course_type")
 
+    course_types = CourseType.objects.all().order_by("-id")
+
+    context = {
+        "course_types": course_types,
+    }
+
     return render(
         request,
-        "core/create_course_type.html"
+        "core/create_course_type.html",
+        context
     )
 
 @login_required
@@ -135,12 +142,15 @@ def create_course(request):
             "core/unauthorized.html",
             status=403
         )
-    
+
     course_form = CourseCreateForm()
+
     if request.method == "POST":
         course_form = CourseCreateForm(request.POST)
+
         if course_form.is_valid():
             course_form.save()
+
             messages.success(
                 request,
                 "Course created successfully."
@@ -152,12 +162,41 @@ def create_course(request):
                 request,
                 "Please correct the course form errors."
             )
-            
+
+    # ADD THIS
+    courses = Course.objects.select_related(
+        "course_type"
+    ).order_by("-created_at")
+
     context = {
         "course_form": course_form,
+        "courses": courses,  # ADD THIS
     }
-    return render(request, "core/create_course.html", context)
 
+    return render(
+        request,
+        "core/create_course.html",
+        context
+    )
+def toggle_course_status(request, course_id):
+    if request.user.role != "admin":
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
+
+    course = get_object_or_404(Course, id=course_id)
+
+    course.is_active = not course.is_active
+    course.save()
+
+    messages.success(
+        request,
+        f"{course.name} status updated successfully."
+    )
+
+    return redirect("create_course")
 @login_required
 def create_batch(request):
 
