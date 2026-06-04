@@ -76,3 +76,53 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
+
+/* == GLOBAL BASIC SANITIZATION FOR ALL TEXT FIELDS == */
+// (function () {
+//   "use strict";
+
+//   var ALLOWED = /[A-Za-z0-9 \n.@,'\-_\/()&:;]/;
+
+//   var SKIP_TYPES = [
+//     "password", "file", "hidden", "checkbox", "radio",
+//     "range", "color", "date", "datetime-local",
+//     "month", "week", "time", "number", "url"
+//   ];
+
+//   function isSanitizable(el) {
+//     if (!el) return false;
+//     if (el.tagName === "TEXTAREA") return true;
+//     if (el.tagName !== "INPUT") return false;
+//     var type = (el.getAttribute("type") || "text").toLowerCase();
+//     return SKIP_TYPES.indexOf(type) === -1;
+//   }
+
+//   function sanitize(el) {
+//     if (el.hasAttribute("data-no-sanitize")) return;
+
+//     var original = el.value;
+//     var caret = el.selectionStart || 0;
+
+//     var kept = "";
+//     var removedBeforeCaret = 0;
+//     for (var i = 0; i < original.length; i++) {
+//       var ch = original[i];
+//       if (ALLOWED.test(ch)) {
+//         kept += ch;
+//       } else if (i < caret) {
+//         removedBeforeCaret++;
+//       }
+//     }
+
+//     if (kept === original) return; // nothing changed
+
+//     el.value = kept;
+//     var pos = Math.max(0, Math.min(kept.length, caret - removedBeforeCaret));
+//     try { el.setSelectionRange(pos, pos); } catch (e) {}
+//   }
+
+//   document.addEventListener("input", function (e) {
+//     if (isSanitizable(e.target)) sanitize(e.target);
+//   });
+// })();
