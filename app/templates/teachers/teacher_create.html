@@ -2,10 +2,23 @@
 
 {% block title %}Add Teacher {% endblock %}
 {% block maincontent %}
+    <style>
+        .header{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+    </style>
     <div class="card">
 
         <div class="header">
             <h2>Add Teacher</h2>
+            <div class="actions">
+                <a href="{% url 'admin_teachers' %}" class="btn btn-soft viewall">
+                    View All Teachers
+                </a>
+            </div>
         </div>
 
         <form method="post">

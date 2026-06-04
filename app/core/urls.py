@@ -268,6 +268,11 @@ urlpatterns = [
         views.toggle_course_status,
         name="toggle_course_status"
     ),
+    path(
+        "centre/<int:centre_id>/toggle-status/",
+        views.toggle_centre_status,
+        name="toggle_centre_status"
+    ),
     path("email/student/<int:student_id>/", views.compose_email_student, name="compose_email_student"),
 
     path("offline/", views.offline, name="offline"),

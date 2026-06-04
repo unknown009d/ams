@@ -865,7 +865,30 @@ def centre_management(request):
             "centres": centres,
         }
     )
+@login_required
+def toggle_centre_status(request, centre_id):
 
+    if request.user.role != "admin":
+        return render(
+            request,
+            "core/unauthorized.html",
+            status=403
+        )
+
+    centre = get_object_or_404(
+        Centre,
+        id=centre_id
+    )
+
+    centre.is_active = not centre.is_active
+    centre.save()
+
+    messages.success(
+        request,
+        f"{centre.centre_name} status updated successfully."
+    )
+
+    return redirect("centre_management")
 @login_required
 def archive_batch(request, batch_id):
     if request.user.role not in ["admin", "teacher"]:

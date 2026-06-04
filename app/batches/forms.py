@@ -77,8 +77,11 @@ class BatchCreateForm(forms.ModelForm):
             "user__full_name"
         )
 
-        self.fields["centre"].empty_label = "Select Centre"
+        self.fields["centre"].queryset = Centre.objects.filter(
+            is_active=True
+        ).order_by("centre_name")
 
+        self.fields["centre"].empty_label = "Select centre"
         self.fields["course"].empty_label = "Select Course"
 
         self.fields["assigned_teacher"].empty_label = "Select Teacher"
@@ -169,7 +172,10 @@ class TeacherBatchCreateForm(forms.ModelForm):
             "course_type"
         )
 
-        self.fields["centre"].empty_label = "Select Centre"
+        self.fields["centre"].queryset = Centre.objects.filter(
+            is_active=True
+        ).order_by("centre_name")
+        self.fields["centre"].empty_label = "Select centre"
 
         self.fields["course"].empty_label = "Select Course"
 
@@ -256,7 +262,10 @@ class BatchEditForm(forms.ModelForm):
             "user__full_name"
         )
 
-        self.fields["centre"].empty_label = "Select Centre"
+        self.fields["centre"].queryset = Centre.objects.filter(
+            is_active=True
+        ).order_by("centre_name")
+        self.fields["centre"].empty_label = "Select centre"
 
         self.fields["course"].empty_label = "Select Course"
 

@@ -4,6 +4,7 @@
 {% block maincontent %}
 
 <section class="manage-page centers">
+
     <div class="card">
 
         <h2 class="card-title">
@@ -30,93 +31,103 @@
             </div>
 
             <div class="form-group">
-
                 <div class="checkbox-wrap">
                     {{ form.is_active }}
                     <label for="id_is_active" style="margin:0;">
                         Active Centre
                     </label>
                 </div>
-
             </div>
 
             <button type="submit" class="btn btn-primary btnwithicon">
-                Create 
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus-icon lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                Create
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14"/>
+                    <path d="M12 5v14"/>
+                </svg>
             </button>
 
         </form>
 
     </div>
+
     <!-- LIST -->
     <div class="card">
 
         <h2 class="card-title">
             Centre List
         </h2>
+
         <table>
 
             <thead>
-
                 <tr>
                     <th>Centre Name</th>
                     <th>Centre Code</th>
                     <th>Address</th>
                     <th>Status</th>
+                    <th>Action</th>
                 </tr>
-
             </thead>
 
             <tbody>
 
                 {% for centre in centres %}
 
-                    <tr>
+                <tr>
 
-                        <td>
-                            <p class="table-label">Center:</p>
-                            {{ centre.centre_name }}
-                        </td>
+                    <td>
+                        <p class="table-label">Center:</p>
+                        {{ centre.centre_name }}
+                    </td>
 
-                        <td>
-                            <p class="table-label">Code:</p>
-                            {{ centre.centre_code }}
-                        </td>
+                    <td>
+                        <p class="table-label">Code:</p>
+                        {{ centre.centre_code }}
+                    </td>
 
-                        <td class="no-spread">
-                            <p class="table-label">Address:</p>
-                            {{ centre.address|default:"-" }}
-                        </td>
+                    <td class="no-spread">
+                        <p class="table-label">Address:</p>
+                        {{ centre.address|default:"-" }}
+                    </td>
 
-                        <td class="badge-end">
+                    <td class="badge-end">
 
-                            {% if centre.is_active %}
+                        {% if centre.is_active %}
+                            <span class="badge badge-success">
+                                Active
+                            </span>
+                        {% else %}
+                            <span class="badge badge-pending">
+                                Inactive
+                            </span>
+                        {% endif %}
 
-                                <span class="badge badge-success">
-                                    Active
-                                </span>
+                    </td>
 
-                            {% else %}
+                    <td>
+                        <form method="post" action="{% url 'toggle_centre_status' centre.id %}">
+                            {% csrf_token %}
 
-                                <span class="badge badge-pending">
-                                    Inactive
-                                </span>
+                            <button type="submit" class="btnwithicon">
+                                {% if centre.is_active %}
+                                    Deactivate
+                                {% else %}
+                                    Activate
+                                {% endif %}
+                            </button>
+                        </form>
+                    </td>
 
-                            {% endif %}
-
-                        </td>
-
-                    </tr>
+                </tr>
 
                 {% empty %}
 
-                    <tr>
-
-                        <td colspan="4" class="empty">
-                            No centres created yet.
-                        </td>
-
-                    </tr>
+                <tr>
+                    <td colspan="5" class="empty">
+                        No centres created yet.
+                    </td>
+                </tr>
 
                 {% endfor %}
 
@@ -125,5 +136,7 @@
         </table>
 
     </div>
+
 </section>
+
 {% endblock %}
