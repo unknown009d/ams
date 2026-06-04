@@ -2771,6 +2771,12 @@ def compose_email_batch(request, batch_id):
         .distinct()
     )
     recipients = [e for e in recipients if e]
+    
+    teacher_email = (
+        batch.assigned_teacher.user.email
+        if batch.assigned_teacher and batch.assigned_teacher.user
+        else None
+    )
 
     next_url = (
         request.GET.get("next")
@@ -2787,6 +2793,7 @@ def compose_email_batch(request, batch_id):
                 body=form.cleaned_data["body"],
                 recipients=recipients,
                 attachments=form.cleaned_data.get("attachments"),
+                cc=[teacher_email] if teacher_email else None,
             )
             if sent:
                 messages.success(request, f"Email sent to {len(recipients)} student(s).")
