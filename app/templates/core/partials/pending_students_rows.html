@@ -50,7 +50,7 @@
             </form>
 
             <a href="{% url 'view_student_profile' approval.student.id %}?live=1&approval={{ approval.id }}&next={{ request.get_full_path|urlencode }}" 
-                class="doc-btn btn-primary">
+                class="doc-btn btn-outline-normal">
                 {% include "../../icons/eye.html" %}
             </a>
         </div>
