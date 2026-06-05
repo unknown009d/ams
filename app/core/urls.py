@@ -277,6 +277,13 @@ urlpatterns = [
 
     path("offline/", views.offline, name="offline"),
 
+        
+    path(
+        "students/<int:student_id>/view/",
+        views.view_student_profile,
+        name="view_student_profile",
+    ),
+
 ]
 
 if settings.DEBUG:

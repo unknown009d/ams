@@ -982,7 +982,8 @@ th {
 }
 
 .btn-approve,
-.btn-reject{
+.btn-reject,
+.doc-btn{
     all: unset;
     width: 32px;
     height: 32px;
@@ -1011,6 +1012,13 @@ th {
     color: var(--danger);
     &:hover{
         background-color: var(--danger-soft);
+    }
+}
+.btn-primary{
+    border-color: var(--primary);
+    color: var(--primary);
+    &:hover{
+        background-color: var(--primary-soft);
     }
 }
 .no-spread{

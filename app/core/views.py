@@ -57,6 +57,7 @@ from .models import PushSubscription
 from django.views.decorators.http import require_POST
 from django.contrib.staticfiles import finders
 from students.utils import process_uploaded_photo
+from django.utils.http import url_has_allowed_host_and_scheme
 
 
 def service_worker(request):
@@ -1025,85 +1026,58 @@ def reject_batch(request, batch_id):
 
 @login_required
 def approve_student_registration(request, batch_student_id):
-    is_live = request.GET.get("live") == "1"
     if request.user.role not in ["admin", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     if request.user.role == "admin":
         batch_student = get_object_or_404(
-            BatchStudent,
-            id=batch_student_id,
-            is_approved=False,
-            batch__is_approved=True
+            BatchStudent, id=batch_student_id,
+            is_approved=False, batch__is_approved=True,
         )
-
-        batch_student.is_approved = True
-        batch_student.save()
-
-        mark_previous_sessions_absent(batch_student)
-
-        messages.success(request, "Student registration approved successfully.")
-
-        return redirect(request.META.get("HTTP_REFERER", "admin_dashboard"))
-
-    teacher = get_object_or_404(TeacherProfile, user=request.user)
-
-    batch_student = get_object_or_404(
-        BatchStudent,
-        id=batch_student_id,
-        batch__assigned_teacher=teacher,
-        batch__is_approved=True,
-        is_approved=False
-    )
+        default = "admin_dashboard"
+    else:
+        teacher = get_object_or_404(TeacherProfile, user=request.user)
+        batch_student = get_object_or_404(
+            BatchStudent, id=batch_student_id,
+            batch__assigned_teacher=teacher,
+            batch__is_approved=True, is_approved=False,
+        )
+        default = "teacher_dashboard"
 
     batch_student.is_approved = True
     batch_student.save()
-
     mark_previous_sessions_absent(batch_student)
 
     messages.success(request, "Student registration approved successfully.")
-    if is_live:
-        return redirect("live_student_approvals")
-    else:
-        return redirect(request.META.get("HTTP_REFERER", "teacher_dashboard"))
+
+    return _redirect_after_action(request, default)
+
 
 @login_required
 def reject_student_registration(request, batch_student_id):
-    is_live = request.GET.get("live") == "1"
     if request.user.role not in ["admin", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     if request.user.role == "admin":
         batch_student = get_object_or_404(
-            BatchStudent,
-            id=batch_student_id,
-            is_approved=False,
-            batch__is_approved=True
+            BatchStudent, id=batch_student_id,
+            is_approved=False, batch__is_approved=True,
         )
-
-        batch_student.delete()
-
-        messages.success(request, "Student registration rejected successfully.")
-        return redirect("admin_dashboard")
-
-    teacher = get_object_or_404(TeacherProfile, user=request.user)
-
-    batch_student = get_object_or_404(
-        BatchStudent,
-        id=batch_student_id,
-        batch__assigned_teacher=teacher,
-        batch__is_approved=True,
-        is_approved=False
-    )
+        default = "admin_dashboard"
+    else:
+        teacher = get_object_or_404(TeacherProfile, user=request.user)
+        batch_student = get_object_or_404(
+            BatchStudent, id=batch_student_id,
+            batch__assigned_teacher=teacher,
+            batch__is_approved=True, is_approved=False,
+        )
+        default = "teacher_dashboard"
 
     batch_student.delete()
-
     messages.success(request, "Student registration rejected successfully.")
-    if is_live:
-        return redirect("live_student_approvals")
-    else:
-        return redirect("teacher_dashboard")
-    
+
+    return _redirect_after_action(request, default)
+
 @login_required
 def teacher_dashboard(request):
 
@@ -2683,3 +2657,42 @@ def compose_email_student(request, student_id):
 
 def offline(request):
     return render(request, "offline.html")
+
+
+@login_required
+def view_student_profile(request, student_id):
+    student_profile = get_object_or_404(
+        StudentProfile.objects.select_related("user"),
+        id=student_id,
+    )
+
+    approval = None
+    approval_id = request.GET.get("approval")
+    if approval_id:
+        approval = (
+            BatchStudent.objects
+            .select_related("batch", "batch__assigned_teacher", "batch__assigned_teacher__user")
+            .filter(id=approval_id, is_approved=False)
+            .first()
+        )
+        if approval and (approval.student_id != student_profile.id
+                         or not can_manage_batch(request.user, approval.batch)):
+            approval = None
+
+    return render(request, "core/edit_student_profile.html", {
+        "student_profile": student_profile,
+        "edit_user": student_profile.user,
+        "view_only": True,
+        "can_delete_docs": False,
+        "review_approval": approval,
+        "next_url": request.GET.get("next", ""),
+    })
+
+
+def _redirect_after_action(request, default):
+    next_url = request.POST.get("next") or request.GET.get("next")
+    if next_url and url_has_allowed_host_and_scheme(
+        next_url, allowed_hosts={request.get_host()}
+    ):
+        return redirect(next_url)
+    return redirect(default)
