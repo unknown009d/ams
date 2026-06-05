@@ -113,30 +113,22 @@
 
                                 <div class="actions action-menu-wrapper">
 
-                                    <form
-                                        method="post"
-                                        action="{% url 'approve_student_registration' approval.id %}"
-                                    >
-
+                                    <form method="post" action="{% url 'approve_student_registration' approval.id %}">
                                         {% csrf_token %}
-
-                                        <button type="submit" class="btn-approve" title="Approve">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check-icon lucide-check"><path d="M20 6 9 17l-5-5"/></svg>
-                                        </button>
-
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn-approve">{% include "../icons/tick.html" %}</button>
+                                    </form>
+                                    <form method="post" action="{% url 'reject_student_registration' approval.id %}"
+                                        onsubmit="if (!confirm('Reject {{ approval.student.user.full_name|escapejs }} registration?')) { location.reload(); return false; } return true;">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn-reject">{% include "../icons/x.html" %}</button>
                                     </form>
 
-                                    <form
-                                        method="post"
-                                        action="{% url 'reject_student_registration' approval.id %}"
-                                    >
-
-                                        {% csrf_token %}
-                                        
-                                        <button type="submit" class="btn-reject" title="Reject">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                                        </button>
-                                    </form>
+                                    <a href="{% url 'view_student_profile' approval.student.id %}?approval={{ approval.id }}&next={{ request.get_full_path|urlencode }}" 
+                                        class="doc-btn btn-primary">
+                                        {% include "../icons/eye.html" %}
+                                    </a>
 
                                 </div>
 
