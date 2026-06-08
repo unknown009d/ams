@@ -12,6 +12,7 @@ from teachers.models import TeacherProfile
 from batches.forms import TeacherBatchCreateForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
+from datetime import date
 
 import os
 
@@ -83,7 +84,9 @@ def preview_otp_email(request):
     return render(request, "emails/otp_registration.html", context)
 
 def index(request):
-    return render(request, "core/index.html", {"enable_output_css": True})
+    context = {"enable_output_css": True}
+    context.update(get_public_batches(request))
+    return render(request, "core/index.html", context)
 
 @login_required
 def create_course_type(request):
@@ -2582,16 +2585,9 @@ def save_subscription(request):
     )
     return JsonResponse({"ok": True})
 
-    from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import ComposeEmailForm
 from .utils.email import send_custom_email
-
-from students.models import StudentProfile
-# from batches.models import BatchStudent, Batch   # for the batch version
-
 
 def _compose_email(request, recipients, heading, recipients_display):
     next_url = request.GET.get("next") or request.POST.get("next") or "/"
@@ -2696,3 +2692,52 @@ def _redirect_after_action(request, default):
     ):
         return redirect(next_url)
     return redirect(default)
+
+from datetime import date   # make sure this import exists
+
+def get_public_batches(request):
+    today = timezone.localdate()
+
+    batches = (
+        Batch.objects
+        .filter(is_approved=True, ended_at__isnull=True)
+        .filter(Q(end_date__isnull=True) | Q(end_date__gte=today))
+        .select_related("course", "course__course_type", "centre")
+        .prefetch_related("registration_links")
+        .annotate(
+            student_count=Count(
+                "batch_students",
+                filter=Q(batch_students__is_approved=True),
+            )
+        )
+        .order_by("start_date")
+    )
+
+    ongoing, upcoming = [], []
+
+    for batch in batches:
+        links = list(batch.registration_links.all())
+        active_link = next((l for l in links if l.is_active), None)
+
+        batch.is_registration_open = active_link is not None
+        batch.register_url = (
+            reverse("student_email_otp_entry", args=[active_link.token])
+            if active_link else None
+        )
+
+        if active_link:
+            batch.reg_status = "open"
+        elif links:
+            batch.reg_status = "closed"
+        else:
+            batch.reg_status = "not_opened"
+
+        if batch.start_date and batch.start_date <= today:
+            ongoing.append(batch)
+        else:
+            upcoming.append(batch)
+            
+    ongoing.sort(key=lambda b: (0 if b.is_registration_open else 1, b.start_date or date.max))
+    upcoming.sort(key=lambda b: (0 if b.is_registration_open else 1, b.start_date or date.max))
+
+    return {"ongoing_batches": ongoing, "upcoming_batches": upcoming}

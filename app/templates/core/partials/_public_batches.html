@@ -1,0 +1,71 @@
+{% if ongoing_batches or upcoming_batches %}
+<section class="my-6 flex flex-col gap-4">
+
+  <div class="flex items-center justify-between gap-2">
+    <h3 class="font-medium text-lg">Courses</h3>
+    <div class="flex items-center gap-2">
+      <div class="join" role="tablist">
+        <button type="button" data-batch-tab="ongoing"
+          class="btn btn-sm join-item {% if ongoing_batches %}btn-active{% endif %}">Ongoing</button>
+        <button type="button" data-batch-tab="upcoming"
+          class="btn btn-sm join-item {% if not ongoing_batches %}btn-active{% endif %}">Upcoming</button>
+      </div>
+      <div id="batch-arrows" class="hidden md:flex items-center gap-1">
+        <button type="button" onclick="scrollActiveBatchTrack(-1)" class="btn btn-circle btn-sm btn-ghost">❮</button>
+        <button type="button" onclick="scrollActiveBatchTrack(1)" class="btn btn-circle btn-sm btn-ghost">❯</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-track-wrap="ongoing" class="{% if not ongoing_batches %}hidden{% endif %}">
+    {% if ongoing_batches %}
+      <div class="batch-track flex gap-4 overflow-x-auto snap-x snap-mandatory pt-1 pb-3 px-1 -mx-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {% for batch in ongoing_batches %}{% include "core/partials/_public_batch_card.html" %}{% endfor %}
+      </div>
+    {% else %}<p class="text-sm opacity-60 px-1">No ongoing courses right now.</p>{% endif %}
+  </div>
+
+  <div data-track-wrap="upcoming" class="{% if ongoing_batches %}hidden{% endif %}">
+    {% if upcoming_batches %}
+      <div class="batch-track flex gap-4 overflow-x-auto snap-x snap-mandatory pt-1 pb-3 px-1 -mx-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {% for batch in upcoming_batches %}{% include "core/partials/_public_batch_card.html" %}{% endfor %}
+      </div>
+    {% else %}<p class="text-sm opacity-60 px-1">No upcoming courses yet.</p>{% endif %}
+  </div>
+
+</section>
+
+<script>
+  (function () {
+    function activeTrack() {
+      var wrap = document.querySelector('[data-track-wrap]:not(.hidden)');
+      return wrap ? wrap.querySelector('.batch-track') : null;
+    }
+    function scrollActiveBatchTrack(dir) {
+      var t = activeTrack();
+      if (t) t.scrollBy({ left: dir * t.clientWidth * 0.8, behavior: 'smooth' });
+    }
+    function updateBatchArrows() {
+      var arrows = document.getElementById('batch-arrows');
+      if (!arrows) return;
+      var t = activeTrack();
+      var overflow = t && (t.scrollWidth - t.clientWidth > 4);
+      arrows.style.display = overflow ? '' : 'none';  // '' falls back to "hidden md:flex"
+    }
+    window.scrollActiveBatchTrack = scrollActiveBatchTrack;
+
+    document.querySelectorAll('[data-batch-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = btn.dataset.batchTab;
+        document.querySelectorAll('[data-batch-tab]').forEach(function (b) { b.classList.toggle('btn-active', b === btn); });
+        document.querySelectorAll('[data-track-wrap]').forEach(function (w) { w.classList.toggle('hidden', w.dataset.trackWrap !== target); });
+        updateBatchArrows();
+      });
+    });
+
+    window.addEventListener('load', updateBatchArrows);
+    window.addEventListener('resize', updateBatchArrows);
+    updateBatchArrows();
+  })();
+</script>
+{% endif %}
