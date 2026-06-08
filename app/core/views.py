@@ -2716,21 +2716,28 @@ def get_public_batches(request):
     ongoing, upcoming = [], []
 
     for batch in batches:
-        active_link = next(
-            (link for link in batch.registration_links.all() if link.is_active),
-            None,
-        )
+        links = list(batch.registration_links.all())
+        active_link = next((l for l in links if l.is_active), None)
+
         batch.is_registration_open = active_link is not None
         batch.register_url = (
             reverse("student_email_otp_entry", args=[active_link.token])
             if active_link else None
         )
 
+        if active_link:
+            batch.reg_status = "open"
+        elif links:
+            batch.reg_status = "closed"
+        else:
+            batch.reg_status = "not_opened"
+
         if batch.start_date and batch.start_date <= today:
             ongoing.append(batch)
         else:
             upcoming.append(batch)
-
+            
+    ongoing.sort(key=lambda b: (0 if b.is_registration_open else 1, b.start_date or date.max))
     upcoming.sort(key=lambda b: (0 if b.is_registration_open else 1, b.start_date or date.max))
 
     return {"ongoing_batches": ongoing, "upcoming_batches": upcoming}
