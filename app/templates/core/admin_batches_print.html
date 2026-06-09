@@ -1,0 +1,166 @@
+{% extends "../base.html" %}
+
+{% block title %}
+Print Batches
+{% endblock %}
+
+{% block head %}
+    <style>
+        @page{ size:A4; margin:8mm; }
+
+        *{ margin:0; padding:0; box-sizing:border-box; }
+
+        *:not(.print-actions):not(.print-actions *) {
+            font-family: "Times New Roman", serif !important;
+        }
+
+        :root { --primary:#2563eb; --primary-dark:#1d4ed8; }
+
+        body{ background:#d9d9d9; padding:20px; }
+
+        .print-actions{ width:100%; max-width:210mm; margin:0 auto 15px auto; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+
+        .btn{
+            border:none; background:var(--primary-dark);
+            transition: background-color 200ms ease-in-out;
+            color:#fff; padding:10px 16px; cursor:pointer;
+            font-size:14px; font-weight:bold; text-decoration:none; border-radius: 0.8rem;
+        }
+        .btn:hover{ background-color: var(--primary); }
+
+        .btn-secondary{
+            background:#d9d9d9; color:#242424; border:1px solid #242424;
+            transition: background-color 200ms ease-in-out;
+        }
+        .btn-secondary:hover{ background-color:#c2c2c2; }
+
+        .sheet{
+            width:100%; max-width:210mm; margin:auto;
+            background:#fff; padding:8mm;
+            border:2px solid #000;
+        }
+
+        /* HEADER */
+        .sheet-header{
+            text-align:center;
+            border-bottom:2px solid #000;
+            padding-bottom:8px;
+            margin-bottom:12px;
+        }
+        .sheet-title{
+            display:inline-block;
+            border:1px solid #000;
+            padding:5px 22px;
+            font-size:20px;
+            font-weight:bold;
+        }
+        .sheet-count{
+            font-size:13px;
+            font-weight:bold;
+            margin-top:8px;
+        }
+
+        /* TABLE */
+        table.batch-print-table{
+            width:100%;
+            border-collapse:collapse;
+            border-top:1px solid #000;
+            border-left:1px solid #000;
+        }
+        table.batch-print-table th,
+        table.batch-print-table td{
+            border-right:1px solid #000;
+            border-bottom:1px solid #000;
+            padding:6px 8px;
+            font-size:12px;
+            font-weight:bold;
+            text-align:left;
+            vertical-align:top;
+            word-break:break-word;
+        }
+        table.batch-print-table th{
+            background:#ececec;
+            text-align:center;
+        }
+        table.batch-print-table td.center{ text-align:center; }
+
+        /* repeat the header row on every printed page */
+        table.batch-print-table thead{ display:table-header-group; }
+        table.batch-print-table tr{ page-break-inside:avoid; }
+
+        @media screen and (max-width: 800px){
+            body{ padding:10px; }
+            .sheet{ padding:5mm; }
+            .table-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+            table.batch-print-table{ min-width:680px; }
+        }
+
+        @media print{
+            html, body{
+                width:210mm; height:auto; background:#fff;
+                padding:0; margin:0;
+            }
+            .print-actions{ display:none; }
+            .sheet{
+                margin:0; border:none; width:100%; padding:0;
+            }
+            table.batch-print-table th{
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+<div class="print-actions">
+    <a href="javascript:window.close();" class="btn btn-secondary">Close</a>
+    <button onclick="window.print()" class="btn" id="print-btn">Print</button>
+</div>
+
+<div class="sheet">
+
+    <div class="sheet-header">
+        <div class="sheet-title">APPROVED BATCHES</div>
+        <div class="sheet-count">
+            Total: {{ total_count }} batch{{ total_count|pluralize:"es" }}
+        </div>
+    </div>
+
+    <div class="table-scroll">
+        <table class="batch-print-table">
+            <thead>
+                <tr>
+                    <th style="width:36px;">#</th>
+                    <th>Batch Name</th>
+                    <th>Course</th>
+                    <th style="width:90px;">Start Date</th>
+                    <th style="width:90px;">End Date</th>
+                    <th style="width:140px;">Timings</th>
+                    <th style="width:70px;">Students</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in batches %}
+                <tr>
+                    <td class="center">{{ forloop.counter }}</td>
+                    <td>{{ batch.name }}</td>
+                    <td>
+                        {{ batch.course.name|default:"No Course" }}
+                        {% if batch.course.course_type %}({{ batch.course.course_type.name }}){% endif %}
+                    </td>
+                    <td class="center">{{ batch.start_date|date:"d-m-Y" }}</td>
+                    <td class="center">{{ batch.end_date|date:"d-m-Y" }}</td>
+                    <td class="center">{{ batch.start_time|date:"h:i A" }} - {{ batch.end_time|date:"h:i A" }}</td>
+                    <td class="center">{{ batch.student_count }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="center">No approved batches found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

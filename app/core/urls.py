@@ -113,6 +113,8 @@ urlpatterns = [
         name="admin_approved_batches"
     ),
 
+    path("batches/print/", views.admin_batches_print, name="admin_batches_print"),
+
     # =========================
     # BATCH APPROVALS
     # =========================

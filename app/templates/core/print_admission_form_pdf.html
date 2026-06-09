@@ -159,6 +159,12 @@ Print Admission Forms
             color:#666;
             font-family:sans-serif;
         }
+        
+        @media screen and (max-width: 800px){
+            body{ padding:12px; }
+            .print-actions{ width:100%; flex-wrap:wrap; }
+            .forms-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+        }
 
         @media print{
             html, body{
@@ -201,9 +207,10 @@ Print Admission Forms
     <button class="btn btn-secondary btnwithicon" id="toggle-docs-btn">
         {% include '../icons/eye.html' %} Documents
     </button>
-    <button onclick="window.print()" class="btn" id="print-btn" disabled>Loading documents…</button>
+    <button onclick="window.print()" class="btn" id="print-btn" disabled>Loading...</button>
 </div>
 
+<div class="forms-scroll">
 {% for item in batch_students %}
 {% if item.is_approved %}
 
@@ -485,6 +492,7 @@ Print Admission Forms
 </div>
 
 {% endfor %}
+</div>
 
 <!-- PDF.js for rendering embedded PDFs as printable canvas pages -->
 <script src="{% static 'pdf.min.js' %}"></script>

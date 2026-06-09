@@ -722,3 +722,15 @@ body {
 .context-menu button:hover { background: #eff6ff; color: #2563eb; }
 .context-menu button[hidden] { display: none; }
 .context-menu .ctx-divider { height: 1px; background: var(--border, #e5e7eb); margin: 4px 6px; }
+
+.btn-outline{
+    background-color: transparent;
+    border: 1px solid var(--primary);
+    color: var(--primary);
+    border-radius: 2rem;
+    transition: background-color 200ms, color 200ms;
+    &:hover{
+        background-color: var(--primary);
+        color: #fff;
+    }
+}
