@@ -633,6 +633,56 @@ def admin_approved_batches(request):
         }
     )
 
+@login_required
+def admin_batches_print(request):
+
+    if request.user.role not in ["admin", "teacher"]:
+        return render(request, "core/unauthorized.html", status=403)
+
+    batches_qs = Batch.objects.filter(
+        is_approved=True,
+        ended_at__isnull=True
+    ).select_related(
+        "centre",
+        "course",
+        "course__course_type",
+        "assigned_teacher",
+        "assigned_teacher__user",
+    ).annotate(
+        student_count=Count(
+            "batch_students",
+            filter=Q(batch_students__is_approved=True)
+        )
+    ).order_by("name")
+
+    if request.user.role == "teacher":
+        teacher = get_object_or_404(TeacherProfile, user=request.user)
+        batches_qs = batches_qs.filter(assigned_teacher=teacher)
+
+    # Carry over the same filters from the main page
+    search = request.GET.get("search")
+    centre_id = request.GET.get("center")
+    from_date = request.GET.get("from_date")
+    to_date = request.GET.get("to_date")
+
+    if search:
+        batches_qs = batches_qs.filter(name__icontains=search)
+    if centre_id:
+        batches_qs = batches_qs.filter(centre_id=centre_id)
+    if from_date:
+        batches_qs = batches_qs.filter(created_at__date__gte=from_date)
+    if to_date:
+        batches_qs = batches_qs.filter(created_at__date__lte=to_date)
+
+    return render(
+        request,
+        "core/admin_batches_print.html",
+        {
+            "batches": batches_qs,
+            "total_count": batches_qs.count(),
+        }
+    )
+
 def unauthorized(request):
     return render(request, "core/unauthorized.html", status=403)
 

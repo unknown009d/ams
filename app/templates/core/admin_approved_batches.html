@@ -40,6 +40,10 @@ Batches
 
             <div class="hero-actions">
 
+                <a href="{% url 'admin_batches_print' %}?{{ request.GET.urlencode }}" class="btn btnwithicon jsb btn-outline" title="Print Batches List" target="_blank">
+                    {% include "../icons/print.html" %}
+                </a>
+
                 <a href="{% url 'archived_batches' %}" class="btn btnwithicon jsb">
                     View Archived Batches {% include "icons/archive.html" %}
                 </a>
