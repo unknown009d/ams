@@ -18,7 +18,7 @@ Print Batches
 
         body{ background:#d9d9d9; padding:20px; }
 
-        .print-actions{ width:210mm; margin:0 auto 15px auto; display:flex; justify-content:space-between; gap:10px; }
+        .print-actions{ width:100%; max-width:210mm; margin:0 auto 15px auto; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
 
         .btn{
             border:none; background:var(--primary-dark);
@@ -35,7 +35,7 @@ Print Batches
         .btn-secondary:hover{ background-color:#c2c2c2; }
 
         .sheet{
-            width:210mm; margin:auto;
+            width:100%; max-width:210mm; margin:auto;
             background:#fff; padding:8mm;
             border:2px solid #000;
         }
@@ -88,6 +88,13 @@ Print Batches
         table.batch-print-table thead{ display:table-header-group; }
         table.batch-print-table tr{ page-break-inside:avoid; }
 
+        @media screen and (max-width: 800px){
+            body{ padding:10px; }
+            .sheet{ padding:5mm; }
+            .table-scroll{ overflow-x:auto; -webkit-overflow-scrolling:touch; }
+            table.batch-print-table{ min-width:680px; }
+        }
+
         @media print{
             html, body{
                 width:210mm; height:auto; background:#fff;
@@ -121,38 +128,39 @@ Print Batches
         </div>
     </div>
 
-    <table class="batch-print-table">
-        <thead>
-            <tr>
-                <th style="width:36px;">#</th>
-                <th>Batch Name</th>
-                <th>Course</th>
-                <th style="width:90px;">Start Date</th>
-                <th style="width:90px;">End Date</th>
-                <th style="width:140px;">Timings</th>
-                <th style="width:70px;">Students</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for batch in batches %}
-            <tr>
-                <td class="center">{{ forloop.counter }}</td>
-                <td>{{ batch.name }}</td>
-                <td>
-                    {{ batch.course.name|default:"No Course" }}
-                    {% if batch.course.course_type %}({{ batch.course.course_type.name }}){% endif %}
-                </td>
-                <td class="center">{{ batch.start_date|date:"d-m-Y" }}</td>
-                <td class="center">{{ batch.end_date|date:"d-m-Y" }}</td>
-                <td class="center">{{ batch.start_time|date:"h:i A" }} - {{ batch.end_time|date:"h:i A" }}</td>
-                <td class="center">{{ batch.student_count }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="7" class="center">No approved batches found.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
-
+    <div class="table-scroll">
+        <table class="batch-print-table">
+            <thead>
+                <tr>
+                    <th style="width:36px;">#</th>
+                    <th>Batch Name</th>
+                    <th>Course</th>
+                    <th style="width:90px;">Start Date</th>
+                    <th style="width:90px;">End Date</th>
+                    <th style="width:140px;">Timings</th>
+                    <th style="width:70px;">Students</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in batches %}
+                <tr>
+                    <td class="center">{{ forloop.counter }}</td>
+                    <td>{{ batch.name }}</td>
+                    <td>
+                        {{ batch.course.name|default:"No Course" }}
+                        {% if batch.course.course_type %}({{ batch.course.course_type.name }}){% endif %}
+                    </td>
+                    <td class="center">{{ batch.start_date|date:"d-m-Y" }}</td>
+                    <td class="center">{{ batch.end_date|date:"d-m-Y" }}</td>
+                    <td class="center">{{ batch.start_time|date:"h:i A" }} - {{ batch.end_time|date:"h:i A" }}</td>
+                    <td class="center">{{ batch.student_count }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="center">No approved batches found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 {% endblock %}
