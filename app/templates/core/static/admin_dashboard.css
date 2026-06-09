@@ -1110,6 +1110,15 @@ th {
     }
 }
 
+.btn-normal-soft{
+    background-color: var(--primary-soft);
+    color: var(--primary);
+    &:hover{
+        background-color: var(--primary);
+        color: var(--primary-soft);
+    }
+}
+
 .btn-together{
     display: flex;
     gap: 0.8rem;

@@ -136,8 +136,8 @@ Print Batches
                     <th>Batch Name</th>
                     <th>Course</th>
                     <th style="width: 80px;">Teacher</th>
-                    <th style="width:80px;">Start Date</th>
-                    <th style="width:80px;">End Date</th>
+                    <th style="width:65px;">Start Date</th>
+                    <th style="width:65px;">End Date</th>
                     <th style="width:130px;">Timings</th>
                     <th style="width:65px;">Students</th>
                 </tr>
@@ -152,8 +152,8 @@ Print Batches
                         {% if batch.course.course_type %}({{ batch.course.course_type.name }}){% endif %}
                     </td>
                     <td>{{ batch.assigned_teacher.user.full_name|default:"N/A" }}</td>
-                    <td class="center">{{ batch.start_date|date:"d-m-Y" }}</td>
-                    <td class="center">{{ batch.end_date|date:"d-m-Y" }}</td>
+                    <td class="center">{{ batch.start_date|date:"d-m-y" }}</td>
+                    <td class="center">{{ batch.end_date|date:"d-m-y" }}</td>
                     <td class="center">{{ batch.start_time|date:"h:i A" }} - {{ batch.end_time|date:"h:i A" }}</td>
                     <td class="center">{{ batch.student_count }}</td>
                 </tr>

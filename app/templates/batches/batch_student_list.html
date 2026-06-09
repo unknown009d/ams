@@ -603,6 +603,25 @@
                 display: none;
             }
         }
+
+        .btn-danger-soft{
+            background-color: var(--danger-soft);
+            color: var(--danger);
+            &:hover{
+                background-color: var(--danger);
+                color: var(--danger-soft);
+            }
+        }
+
+        .btn-danger-outline{
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            background-color: transparent;
+            &:hover{
+                background-color: var(--danger-soft);
+            }
+        }
+
     </style>
 {% endblock %}
 
@@ -807,7 +826,8 @@
 
     </section>
     <div id="rowContextMenu" class="context-menu" hidden
-        data-print-url="{% url 'print_batch_student_forms' batch.id %}">
+        data-print-url="{% url 'print_batch_student_forms' batch.id %}"
+        data-email-batch-url="{% url 'compose_email_batch' batch.id %}">
         <button type="button" data-action="edit">Edit student</button>
         <button type="button" data-action="attendance">View attendance</button>
         <button type="button" data-action="print-one">Print this form</button>
@@ -817,11 +837,15 @@
         <button type="button" data-action="print-selected" id="ctxPrintSelected" hidden>
             Print selected (<span id="ctxCount">0</span>)
         </button>
+        <button type="button" data-action="email-selected" id="ctxEmailSelected" hidden>
+            Email selected (<span id="ctxCount2">0</span>)
+        </button>
     </div>
     <div id="selectionBar" class="selection-bar" hidden>
         <span class="sel-count"><strong id="selCount">0</strong> selected</span>
         <div class="sel-actions">
-            <button type="button" id="selPrint" class="btn">Print selected</button>
+            <button type="button" id="selEmail" class="btn btn-danger-soft" title="Email selected">{% include "../icons/mail.html" %}</button>
+            <button type="button" id="selPrint" class="btn">Print</button>
             <button type="button" id="selClear" class="btn btn-soft">Clear</button>
         </div>
     </div>
@@ -833,10 +857,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!menu) { console.warn('rowContextMenu not found'); return; }
 
     const printBase        = menu.dataset.printUrl;
+    const emailBatchBase   = menu.dataset.emailBatchUrl;
     const ctxSelectBtn     = document.getElementById('ctxSelectBtn');
     const ctxPrintSelected = document.getElementById('ctxPrintSelected');
     const ctxCount         = document.getElementById('ctxCount');
     const selCount         = document.getElementById('selCount');
+    const ctxEmailSelected = document.getElementById('ctxEmailSelected');
+    const ctxCount2        = document.getElementById('ctxCount2');        
 
     const selected = new Set();
     let activeStudentId = null;
@@ -863,6 +890,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!ids.length) return;
         window.open(printBase + '?student_ids=' + ids.join(','), '_blank');
     }
+    function openEmailSelected(ids) {
+        ids = ids.filter(Boolean);
+        if (!ids.length) return;
+        const next = encodeURIComponent(window.location.pathname + window.location.search);
+        window.location.href = emailBatchBase + '?student_ids=' + ids.join(',') + '&next=' + next;
+    }
     function openMenuAt(id, x, y) {
         activeStudentId = id;
         const row = document.querySelector(`tr[data-student-id="${CSS.escape(id)}"]`);
@@ -872,6 +905,8 @@ document.addEventListener('DOMContentLoaded', function () {
         ctxSelectBtn.textContent = selected.has(id) ? 'Deselect this student' : 'Select this student';
         ctxCount.textContent = selected.size;
         ctxPrintSelected.hidden = selected.size === 0;
+        ctxEmailSelected.hidden = selected.size === 0;
+        ctxCount2.textContent   = selected.size; 
         menu.hidden = false;
         const mw = menu.offsetWidth, mh = menu.offsetHeight;
         if (x + mw > window.innerWidth)  x = window.innerWidth  - mw - 8;
@@ -928,6 +963,7 @@ document.addEventListener('DOMContentLoaded', function () {
         else if (action === 'print-one')      openPrint([activeStudentId]);
         else if (action === 'toggle-select')  toggleSelect(activeStudentId);
         else if (action === 'print-selected') openPrint(Array.from(selected));
+        else if (action === 'email-selected') openEmailSelected(Array.from(selected)); 
         else if (action === 'email')          { if (activeEmailUrl) window.location.href = activeEmailUrl; }
         menu.hidden = true;
     });
@@ -943,6 +979,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (bar) {
         document.getElementById('selPrint').addEventListener('click', () => openPrint(Array.from(selected)));
         document.getElementById('selClear').addEventListener('click', () => { selected.clear(); syncUI(); });
+        document.getElementById('selEmail').addEventListener('click', () => openEmailSelected(Array.from(selected))); 
     }
 
     // dismiss menu
