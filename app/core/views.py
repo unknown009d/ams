@@ -653,7 +653,7 @@ def admin_batches_print(request):
             "batch_students",
             filter=Q(batch_students__is_approved=True)
         )
-    ).order_by("name")
+    ).order_by("-created_at")
 
     if request.user.role == "teacher":
         teacher = get_object_or_404(TeacherProfile, user=request.user)
