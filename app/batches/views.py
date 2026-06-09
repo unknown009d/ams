@@ -2764,14 +2764,18 @@ def compose_email_batch(request, batch_id):
     if not can_manage_batch(request.user, batch):
         return HttpResponseForbidden("You are not allowed to email this batch.")
 
+    qs = batch.batch_students.filter(is_approved=True)
+
+    raw_ids = request.GET.get("student_ids") or request.POST.get("student_ids")
+    selected_ids = [int(x) for x in raw_ids.split(",") if x.strip().isdigit()] if raw_ids else []
+    if selected_ids:
+        qs = qs.filter(student__id__in=selected_ids)   # stays scoped to this batch — safe
+
     recipients = list(
-        batch.batch_students
-        .filter(is_approved=True)
-        .values_list("student__user__email", flat=True)
-        .distinct()
+        qs.values_list("student__user__email", flat=True).distinct()
     )
     recipients = [e for e in recipients if e]
-    
+
     teacher_email = (
         batch.assigned_teacher.user.email
         if batch.assigned_teacher and batch.assigned_teacher.user
@@ -2788,13 +2792,43 @@ def compose_email_batch(request, batch_id):
     if request.method == "POST":
         form = ComposeEmailForm(request.POST, request.FILES)
         if form.is_valid():
+            subject     = form.cleaned_data["subject"]
+            body        = form.cleaned_data["body"]
+            attachments = form.cleaned_data.get("attachments")
+
             sent = send_custom_email(
-                subject=form.cleaned_data["subject"],
-                body=form.cleaned_data["body"],
+                subject=subject,
+                body=body,
                 recipients=recipients,
-                attachments=form.cleaned_data.get("attachments"),
-                cc=[teacher_email] if teacher_email else None,
+                attachments=attachments,
             )
+
+            # separate, clearly-labelled copy for the teacher
+            if teacher_email and recipients:
+                note = (
+                    f"You're receiving this as the teacher of {batch.name}. "
+                    f"It was sent to {len(recipients)} student(s) — no action needed "
+                    f"unless the message itself asks for something.\n"
+                    f"{'—' * 30}\n\n"
+                )
+
+                if attachments:
+                    for f in attachments:
+                        try:
+                            f.seek(0)
+                        except Exception:
+                            pass
+
+                try:
+                    send_custom_email(
+                        subject=f"[Teacher copy] {subject}",
+                        body=note + body,
+                        recipients=[teacher_email],
+                        attachments=attachments,
+                    )
+                except Exception:
+                    pass
+
             if sent:
                 messages.success(request, f"Email sent to {len(recipients)} student(s).")
             else:
@@ -2803,9 +2837,17 @@ def compose_email_batch(request, batch_id):
     else:
         form = ComposeEmailForm()
 
+    if selected_ids:
+        heading = f"Email {len(recipients)} selected student(s) — {batch.name}"
+        recipients_display = f"{len(recipients)} selected student(s) in {batch.name}"
+    else:
+        heading = f"Email all students — {batch.name}"
+        recipients_display = f"{len(recipients)} student(s) in {batch.name}"
+
     return render(request, "core/compose_email.html", {
         "form": form,
-        "heading": f"Email all students — {batch.name}",
-        "recipients_display": f"{len(recipients)} student(s) in {batch.name}",
+        "heading": heading,
+        "recipients_display": recipients_display,
         "next_url": next_url,
+        "student_ids": raw_ids or "",   # NEW: re-emit so the subset survives POST
     })
