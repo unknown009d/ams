@@ -2543,7 +2543,7 @@ def admin_teacher_detail(request, teacher_id):
     ) if hasattr(Batch, "is_approved") else Batch.objects.none()
 
     if request.method == "POST":
-        form = TeacherProfileUpdateForm(request.POST, instance=teacher)
+        form = TeacherProfileUpdateForm(request.POST, instance=teacher, can_edit_email=True)
 
         if form.is_valid():
             form.save()
@@ -2552,8 +2552,8 @@ def admin_teacher_detail(request, teacher_id):
         else:
             messages.error(request, "Please correct the errors below.")
     else:
-        form = TeacherProfileUpdateForm(instance=teacher)
-
+        form = TeacherProfileUpdateForm(instance=teacher, can_edit_email=True)
+        
     return render(request, "core/admin_teacher_detail.html", {
         "teacher": teacher,
         "form": form,

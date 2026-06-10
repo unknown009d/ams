@@ -336,7 +336,7 @@ Teacher Details
 {% block content %}
 <div class="page">
 
-    <a href="javascript:history.back(0)" class="back-link">
+    <a href="#" class="back-link" onclick="goBack(event)">
         {% include "../icons/back.html" %} Back
     </a>
 
@@ -347,11 +347,6 @@ Teacher Details
             <p class="subtitle">Update teacher profile information from admin panel.</p>
             <form method="post" class="d-form-container">
                 {% csrf_token %}
-            
-                <div>
-                    <label>Email</label>
-                    <input type="email" value="{{ teacher.user.email }}" readonly>
-                </div>
             
                 {% for field in form %}
                     <div>
@@ -469,4 +464,14 @@ Teacher Details
     </div>
 
 </div>
+<script>
+    function goBack(event) {
+        event.preventDefault();
+        if (document.referrer === window.location.href) {
+            history.go(-2);
+        } else {
+            history.back();
+        }
+    }
+</script>
 {% endblock %}
