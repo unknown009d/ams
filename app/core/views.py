@@ -2207,6 +2207,11 @@ def edit_student_profile_admin(request, student_id):
             "institute_name",
             ""
         ).strip() or None
+        student_profile.department_name = request.POST.get(
+            "department_name",
+            ""
+        ).strip() or None
+
 
         student_profile.year_of_passing = (
             int(year_of_passing)
