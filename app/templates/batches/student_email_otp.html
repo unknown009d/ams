@@ -338,6 +338,26 @@
             font-size: .8rem;
             text-align: center;
         }
+
+        .password-wrap { position: relative; }
+        .password-wrap input { padding-right: 52px; }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 10px;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            padding: 8px;
+            cursor: pointer;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            line-height: 0;
+        }
+        .password-toggle:hover { color: var(--primary-dark); }
+        .password-toggle svg { width: 20px; height: 20px; }
     </style>
 {% endblock %}
 
@@ -481,19 +501,22 @@
                 {% if login_method == "password" %}
 
                     <div class="form-group">
+                        <label for="password">Password</label>
 
-                        <label for="password">
-                            Password
-                        </label>
-
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Enter password"
-                            required
-                        >
-
+                        <div class="password-wrap">
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter password"
+                                required
+                            >
+                            <button type="button" class="password-toggle"
+                                    aria-label="Show password" onclick="togglePassword(this)">
+                                <span class="eye-open">{% include "../icons/eye.html" %}</span>
+                                <span class="eye-closed" style="display:none;">{% include "../icons/eye_close.html" %}</span>
+                            </button>
+                        </div>
                     </div>
 
                     <button
@@ -669,6 +692,21 @@
 
     </div>
 </div>
+<script>
+    function togglePassword(btn) {
+        const wrap   = btn.closest(".password-wrap");
+        const input  = wrap.querySelector("input");
+        const open   = btn.querySelector(".eye-open");
+        const closed = btn.querySelector(".eye-closed");
+
+        const reveal = input.type === "password";
+        input.type = reveal ? "text" : "password";
+
+        open.style.display   = reveal ? "none" : "";
+        closed.style.display = reveal ? "" : "none";
+        btn.setAttribute("aria-label", reveal ? "Hide password" : "Show password");
+    }
+</script>
 {% if not page_mode == "signin" %}
     {% if not manual_mode %}
         {% if show_otp %}

@@ -5,8 +5,8 @@ from .models import TeacherProfile
 class TeacherCreateForm(forms.Form):
     full_name = forms.CharField(max_length=255)
     email = forms.EmailField()
-    password = forms.CharField(widget=forms.PasswordInput)
-    confirm_password = forms.CharField(widget=forms.PasswordInput)
+    # password = forms.CharField(widget=forms.PasswordInput)
+    # confirm_password = forms.CharField(widget=forms.PasswordInput)
     employee_id = forms.CharField(max_length=50, required=False)
     department = forms.CharField(max_length=100, required=False)
 
@@ -18,12 +18,12 @@ class TeacherCreateForm(forms.Form):
         self.fields["email"].widget.attrs.update({
             "placeholder": "eg. ronit.nielitagt@gmail.com"
         })
-        self.fields["password"].widget.attrs.update({
-            "placeholder": "Enter a strong password"
-        })
-        self.fields["confirm_password"].widget.attrs.update({
-            "placeholder": "Re-enter the same password"
-        })
+        # self.fields["password"].widget.attrs.update({
+        #     "placeholder": "Enter a strong password"
+        # })
+        # self.fields["confirm_password"].widget.attrs.update({
+        #     "placeholder": "Re-enter the same password"
+        # })
         self.fields["employee_id"].widget.attrs.update({
             "placeholder": "eg. NA-120/C"
         })
@@ -33,40 +33,39 @@ class TeacherCreateForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        password = cleaned_data.get("password")
-        confirm_password = cleaned_data.get("confirm_password")
+        # password = cleaned_data.get("password")
+        # confirm_password = cleaned_data.get("confirm_password")
 
-        if password and confirm_password and password != confirm_password:
-            raise forms.ValidationError("Passwords do not match.")
+        # if password and confirm_password and password != confirm_password:
+        #     raise forms.ValidationError("Passwords do not match.")
 
         return cleaned_data
 
 
 class TeacherProfileUpdateForm(forms.ModelForm):
     full_name = forms.CharField(max_length=150, required=True)
+    email = forms.EmailField(required=False, disabled=True)
 
     class Meta:
         model = TeacherProfile
-        exclude = ["user", "created_at", "updated_at"]
+        fields = ["employee_id", "department"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        if self.instance and self.instance.user:
+        if self.instance and self.instance.user_id:
             self.fields["full_name"].initial = self.instance.user.full_name
+            self.fields["email"].initial = self.instance.user.email
+
+        self.order_fields(["email", "full_name", "employee_id", "department"])
 
         for field in self.fields.values():
-            field.widget.attrs.update({
-                "class": "form-control",
-            })
+            field.widget.attrs.update({"class": "form-control"})
 
     def save(self, commit=True):
         teacher = super().save(commit=False)
-
         teacher.user.full_name = self.cleaned_data["full_name"]
-
         if commit:
             teacher.user.save()
             teacher.save()
-
         return teacher

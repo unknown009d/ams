@@ -269,44 +269,59 @@ Teacher Details
         }
 
         @media (max-width: 650px) {
-            body {
-                padding: 12px;
-            }
+            body { padding: 12px; }
 
-            .back-link {
-                font-size: 14px;
-                margin-bottom: 14px;
-            }
+            .back-link { font-size: 14px; margin-bottom: 14px; }
 
-            .card {
-                padding: 18px;
+            .card { padding: 18px; border-radius: 10px; }
+            .card h1 { font-size: 24px; }
+
+            .stats { grid-template-columns: 1fr; }
+
+            button { width: 100%; }
+
+            .section-head { padding: 14px; }
+            .section-head h2 { font-size: 18px; }
+
+            .table-wrap { overflow-x: visible; }
+
+            table { min-width: 0; width: 100%; }
+            table, tbody, tr, td { display: block; }
+            thead { display: none; }        
+
+            tbody tr {
+                border: 1px solid var(--border);
                 border-radius: 10px;
+                margin: 12px;
+                overflow: hidden;
             }
 
-            .card h1 {
-                font-size: 24px;
+            tbody tr:hover td { background: transparent; }
+
+            td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 16px;
+                padding: 11px 14px;
+                text-align: left;
+                border-bottom: none;
             }
 
-            .stats {
-                grid-template-columns: 1fr;
+            tbody tr td:last-child { border-bottom: none; }
+
+            td::before {
+                content: attr(data-label);
+                font-weight: 800;
+                color: #374151;
+                font-size: 13px;
+                text-align: left;
             }
 
-            button {
-                width: 100%;
-            }
-
-            .section-head {
-                padding: 14px;
-            }
-
-            .section-head h2 {
-                font-size: 18px;
-            }
-
-            table {
-                min-width: 720px;
-            }
+            td.empty { display: block; text-align: center; }
+            td.empty::before { content: none; }
         }
+
         .d-form-container{
             display: flex;
             flex-direction: column;
@@ -389,34 +404,19 @@ Teacher Details
                         <tbody>
                         {% for batch in assigned_batches %}
                             <tr>
-                                <td>
-                                    {% if batch.course %}
-                                        {{ batch.course.course_type.name }}
-                                    {% else %}
-                                        No Course
-                                    {% endif %}
+                                <td data-label="Course Type">
+                                    {% if batch.course %}{{ batch.course.course_type.name }}{% else %}No Course{% endif %}
                                 </td>
-
-                                <td>
-                                    {% if batch.course %}
-                                        {{ batch.course.name }}
-                                    {% else %}
-                                        No Course
-                                    {% endif %}
+                                <td data-label="Course Name">
+                                    {% if batch.course %}{{ batch.course.name }}{% else %}No Course{% endif %}
                                 </td>
-
-                                <td>{{ batch.name }}</td>
-                                <td>{{ batch.created_at|date:"d-m-Y h:i A" }}</td>
-
-                                <td>
-                                    <span class="badge badge-success">Approved</span>
-                                </td>
+                                <td data-label="Batch Name">{{ batch.name }}</td>
+                                <td data-label="Created At">{{ batch.created_at|date:"d-m-Y h:i A" }}</td>
+                                <td data-label="Status"><span class="badge badge-success">Approved</span></td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="5" class="empty">
-                                    No approved batch assigned.
-                                </td>
+                                <td colspan="5" class="empty">No approved batch assigned.</td>
                             </tr>
                         {% endfor %}
                         </tbody>
@@ -445,34 +445,19 @@ Teacher Details
                         <tbody>
                         {% for batch in pending_batches %}
                             <tr>
-                                <td>
-                                    {% if batch.course %}
-                                        {{ batch.course.course_type.name }}
-                                    {% else %}
-                                        No Course
-                                    {% endif %}
+                                <td data-label="Course Type">
+                                    {% if batch.course %}{{ batch.course.course_type.name }}{% else %}No Course{% endif %}
                                 </td>
-
-                                <td>
-                                    {% if batch.course %}
-                                        {{ batch.course.name }}
-                                    {% else %}
-                                        No Course
-                                    {% endif %}
+                                <td data-label="Course Name">
+                                    {% if batch.course %}{{ batch.course.name }}{% else %}No Course{% endif %}
                                 </td>
-
-                                <td>{{ batch.name }}</td>
-                                <td>{{ batch.created_at|date:"d-m-Y h:i A" }}</td>
-
-                                <td>
-                                    <span class="badge badge-warning">Pending</span>
-                                </td>
+                                <td data-label="Batch Name">{{ batch.name }}</td>
+                                <td data-label="Requested At">{{ batch.created_at|date:"d-m-Y h:i A" }}</td>
+                                <td data-label="Status"><span class="badge badge-warning">Pending</span></td>
                             </tr>
                         {% empty %}
                             <tr>
-                                <td colspan="5" class="empty">
-                                    No pending batch request.
-                                </td>
+                                <td colspan="5" class="empty">No pending batch request.</td>
                             </tr>
                         {% endfor %}
                         </tbody>

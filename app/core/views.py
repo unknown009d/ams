@@ -1237,6 +1237,53 @@ def teacher_dashboard(request):
     })
 
 @login_required
+def teacher_update_profile(request):
+    if request.user.role != "teacher":
+        return render(request, "core/unauthorized.html", status=403)
+
+    teacher = get_object_or_404(TeacherProfile, user=request.user)
+
+    if request.method == "POST":
+        form = TeacherProfileUpdateForm(request.POST, instance=teacher)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Your profile has been updated.")
+            return redirect("teacher_update_profile")
+        messages.error(request, "Please correct the errors below.")
+    else:
+        form = TeacherProfileUpdateForm(instance=teacher)
+
+    return render(request, "teachers/update_profile.html", {"form": form})
+
+from django.contrib.auth import update_session_auth_hash
+
+@login_required
+def teacher_change_password(request):
+    if request.user.role != "teacher":
+        return render(request, "core/unauthorized.html", status=403)
+
+    if request.method != "POST":
+        return redirect("teacher_update_profile")
+
+    new_password = request.POST.get("new_password", "")
+    confirm_password = request.POST.get("confirm_password", "")
+
+    if not new_password or not confirm_password:
+        messages.error(request, "Both password fields are required.")
+        return redirect("teacher_update_profile")
+
+    if new_password != confirm_password:
+        messages.error(request, "Passwords do not match.")
+        return redirect("teacher_update_profile")
+
+    request.user.set_password(new_password)
+    request.user.save()
+    update_session_auth_hash(request, request.user)
+
+    messages.success(request, "Password changed successfully.")
+    return redirect("teacher_update_profile")
+
+@login_required
 def pending_students_partial(request):
 
     if request.user.role != "teacher":

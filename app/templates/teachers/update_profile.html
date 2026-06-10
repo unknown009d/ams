@@ -1,23 +1,80 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Update Teacher Profile</title>
-</head>
-<body>
-    <h2>Update My Profile</h2>
+{% extends "core/dashboard/common.html" %}
+{% load static %}
 
-    {% if messages %}
-        {% for message in messages %}
-            <p style="color:green;">{{ message }}</p>
-        {% endfor %}
-    {% endif %}
+{% block title %}Update Teacher {% endblock %}
 
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">Update Profile</button>
-    </form>
+{% block maincontent %}
+<style>
+    .actions{ display:flex; justify-content:end; gap:.5rem; }
 
-    <p><a href="{% url 'teacher_dashboard' %}">Back to Dashboard</a></p>
-</body>
-</html>
+    .pw-modal-overlay{
+        display:none; position:fixed; inset:0;
+        background:rgba(15,23,42,.5); z-index:1000;
+        align-items:center; justify-content:center; padding:16px;
+    }
+    .pw-modal-overlay.open{ display:flex; }
+    .pw-modal{
+        background:#fff; border-radius:12px; width:100%; max-width:420px;
+        padding:22px; box-shadow:0 20px 50px rgba(15,23,42,.25);
+    }
+    .pw-modal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+    .pw-modal-head h3{ margin:0; font-size:18px; }
+    .pw-close{ width:fit-content; background:none; border:none; cursor:pointer; font-size:22px; line-height:1; color:#6b7280; }
+    .pw-close:hover{ background:var(--primary-soft); border:none; }
+    .pw-field{ margin-bottom:14px; }
+    .pw-field label{ display:block; font-weight:700; font-size:14px; margin-bottom:6px; }
+    .pw-field input{ width:100%; padding:10px 11px; border:1px solid #e5e7eb; border-radius:9px; font-size:14px; }
+</style>
+
+<div class="compose-wrap">
+    <section class="section">
+        <h2>Update My Profile</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <br>
+            <div class="actions">
+                <button type="button" class="btn btn-soft " onclick="openPwModal()">Change Password</button>
+                <button type="submit" class="">Update</button>
+            </div>
+        </form>
+    </section>
+</div>
+
+<!-- Change Password Modal -->
+<div class="pw-modal-overlay" id="pw-modal-overlay">
+    <div class="pw-modal">
+        <div class="pw-modal-head">
+            <h3>Change Password</h3>
+            <button type="button" class="pw-close" onclick="closePwModal()">&times;</button>
+        </div>
+
+        <form method="post" action="{% url 'teacher_change_password' %}">
+            {% csrf_token %}
+
+            <div class="pw-field">
+                <label for="new_password">New Password</label>
+                <input type="password" name="new_password" id="new_password" required>
+            </div>
+
+            <div class="pw-field">
+                <label for="confirm_password">Confirm Password</label>
+                <input type="password" name="confirm_password" id="confirm_password" required>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btnwithicon btn-fit-content">Save Password</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openPwModal(){ document.getElementById("pw-modal-overlay").classList.add("open"); }
+    function closePwModal(){ document.getElementById("pw-modal-overlay").classList.remove("open"); }
+    document.getElementById("pw-modal-overlay").addEventListener("click", function(e){
+        if (e.target === this) closePwModal();
+    });
+</script>
+{% endblock %}

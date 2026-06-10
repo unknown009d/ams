@@ -19,7 +19,7 @@
 
   <div data-track-wrap="ongoing" class="{% if not ongoing_batches %}hidden{% endif %}">
     {% if ongoing_batches %}
-      <div class="batch-track flex gap-4 overflow-x-auto snap-x snap-mandatory pt-1 pb-3 px-1 -mx-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div class="batch-track flex gap-4 overflow-x-auto snap-x snap-mandatory pt-1 pb-3 px-1 -mx-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><!-- md:flex-wrap md:overflow-x-visible md:snap-none -->
         {% for batch in ongoing_batches %}{% include "core/partials/_public_batch_card.html" %}{% endfor %}
       </div>
     {% else %}<p class="text-sm opacity-60 px-1">No ongoing courses right now.</p>{% endif %}
@@ -27,7 +27,7 @@
 
   <div data-track-wrap="upcoming" class="{% if ongoing_batches %}hidden{% endif %}">
     {% if upcoming_batches %}
-      <div class="batch-track flex gap-4 overflow-x-auto snap-x snap-mandatory pt-1 pb-3 px-1 -mx-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div class="batch-track flex gap-4 overflow-x-auto snap-x snap-mandatory pt-1 pb-3 px-1 -mx-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"><!-- md:flex-wrap md:overflow-x-visible md:snap-none -->
         {% for batch in upcoming_batches %}{% include "core/partials/_public_batch_card.html" %}{% endfor %}
       </div>
     {% else %}<p class="text-sm opacity-60 px-1">No upcoming courses yet.</p>{% endif %}
