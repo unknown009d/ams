@@ -288,6 +288,7 @@ urlpatterns = [
 
     path("teacher/profile/edit/", views.teacher_update_profile, name="teacher_update_profile"),
     path("teacher/profile/password/", views.teacher_change_password, name="teacher_change_password"),
+    path("teacher/profile/password/otp/", views.teacher_send_password_otp, name="teacher_send_password_otp"),
 
 ]
 
