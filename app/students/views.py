@@ -152,6 +152,11 @@ def edit_student_profile(request, student_id=None, batch_id=None):
             ""
         ).strip() or None
 
+        student_profile.department_name = request.POST.get(
+            "department_name",
+            ""
+        ).strip() or None
+
         year_of_passing = request.POST.get(
             "year_of_passing",
             ""
