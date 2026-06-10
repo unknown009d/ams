@@ -50,6 +50,9 @@ class TeacherProfileUpdateForm(forms.ModelForm):
         model = TeacherProfile
         fields = ["employee_id", "department"]
 
+    def clean_employee_id(self):
+        return self.cleaned_data.get("employee_id") or None
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
