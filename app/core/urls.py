@@ -286,6 +286,9 @@ urlpatterns = [
         name="view_student_profile",
     ),
 
+    path("teacher/profile/edit/", views.teacher_update_profile, name="teacher_update_profile"),
+    path("teacher/profile/password/", views.teacher_change_password, name="teacher_change_password"),
+
 ]
 
 if settings.DEBUG:

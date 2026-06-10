@@ -59,6 +59,9 @@
 
 
         <div class="nav-title">Account</div>
+        {% if user.role == 'teacher' %}
+        <a href="{% url 'teacher_update_profile' %}">Edit Profile</a>
+        {% endif %}
         <a href="/signout/" class="danger">Sign Out</a>
     </nav>
 </aside>

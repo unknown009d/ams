@@ -545,6 +545,7 @@ body {
 
     .hero {
         padding: 18px;
+        position: relative;
     }
 
     .hero-row {
@@ -558,7 +559,14 @@ body {
     .hero-actions {
         width: 100%;
         flex-direction: column;
-        align-items: stretch;
+        align-items: end;
+        .btnprint{
+            width: fit-content;
+            position: absolute;
+            top: 0;
+            right: 0;
+            margin: 0.8rem;
+        }
     }
 
     .header-count,

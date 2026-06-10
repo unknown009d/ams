@@ -77,7 +77,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 });
 
-
 /* == GLOBAL BASIC SANITIZATION FOR ALL TEXT FIELDS == */
 // (function () {
 //   "use strict";
