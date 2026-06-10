@@ -13,6 +13,9 @@ from batches.forms import TeacherBatchCreateForm
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from datetime import date
+from django.utils.crypto import get_random_string
+import time
+from core.utils.email import send_html_email
 
 import os
 
@@ -59,6 +62,10 @@ from django.views.decorators.http import require_POST
 from django.contrib.staticfiles import finders
 from students.utils import process_uploaded_photo
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.contrib.auth import update_session_auth_hash
+
+PW_OTP_VALID_SECONDS = 600   # 10 minutes
+PW_OTP_RESEND_SECONDS = 60
 
 
 def service_worker(request):
@@ -1252,21 +1259,81 @@ def teacher_update_profile(request):
         messages.error(request, "Please correct the errors below.")
     else:
         form = TeacherProfileUpdateForm(instance=teacher)
+    
+    resend_wait = 0
+    sent_at = request.session.get("pw_otp_sent_at")
+    if sent_at:
+        resend_wait = max(0, int(PW_OTP_RESEND_SECONDS - (time.time() - sent_at)))
 
-    return render(request, "teachers/update_profile.html", {"form": form})
+    return render(request, "teachers/update_profile.html", {
+        "form": form,
+        "otp_pending": bool(request.session.get("pw_otp")),
+        "otp_just_sent": request.session.pop("pw_otp_just_sent", False),
+        "resend_wait": resend_wait,
+    })
 
-from django.contrib.auth import update_session_auth_hash
+
+@login_required
+def teacher_send_password_otp(request):
+    if request.user.role != "teacher":
+        return render(request, "core/unauthorized.html", status=403)
+    if request.method != "POST":
+        return redirect("teacher_update_profile")
+
+    last = request.session.get("pw_otp_sent_at")
+    if last and (time.time() - last) < PW_OTP_RESEND_SECONDS:
+        messages.error(request, "Please wait a moment before requesting another code.")
+        return redirect("teacher_update_profile")
+
+    otp = get_random_string(6, "0123456789")
+    request.session["pw_otp"] = otp
+    request.session["pw_otp_sent_at"] = time.time()
+
+    try:
+        send_html_email(
+            subject="Password Change Verification Code",
+            template="emails/otp_login.html",
+            context={"otp": otp, "valid_minutes": PW_OTP_VALID_SECONDS // 60},
+            recipient=request.user.email,
+            fail_silently=False,
+        )
+        request.session["pw_otp_just_sent"] = True
+        messages.success(request, "We've emailed a verification code to your address.")
+    except Exception:
+        request.session.pop("pw_otp", None)
+        request.session.pop("pw_otp_sent_at", None)
+        messages.error(request, "Couldn't send the code. Please try again.")
+
+    return redirect("teacher_update_profile")
+
 
 @login_required
 def teacher_change_password(request):
     if request.user.role != "teacher":
         return render(request, "core/unauthorized.html", status=403)
-
     if request.method != "POST":
         return redirect("teacher_update_profile")
 
-    new_password = request.POST.get("new_password", "")
+    otp_input        = request.POST.get("otp", "").strip()
+    new_password     = request.POST.get("new_password", "")
     confirm_password = request.POST.get("confirm_password", "")
+
+    saved_otp = request.session.get("pw_otp")
+    sent_at   = request.session.get("pw_otp_sent_at")
+
+    if not saved_otp or not sent_at:
+        messages.error(request, "Please request a verification code first.")
+        return redirect("teacher_update_profile")
+
+    if time.time() - sent_at > PW_OTP_VALID_SECONDS:
+        request.session.pop("pw_otp", None)
+        request.session.pop("pw_otp_sent_at", None)
+        messages.error(request, "The verification code expired. Please request a new one.")
+        return redirect("teacher_update_profile")
+
+    if otp_input != saved_otp:
+        messages.error(request, "Invalid verification code.")
+        return redirect("teacher_update_profile")
 
     if not new_password or not confirm_password:
         messages.error(request, "Both password fields are required.")
@@ -1279,6 +1346,9 @@ def teacher_change_password(request):
     request.user.set_password(new_password)
     request.user.save()
     update_session_auth_hash(request, request.user)
+
+    request.session.pop("pw_otp", None)
+    request.session.pop("pw_otp_sent_at", None)
 
     messages.success(request, "Password changed successfully.")
     return redirect("teacher_update_profile")
