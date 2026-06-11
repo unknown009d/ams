@@ -2022,7 +2022,7 @@ def edit_student_profile(request):
             "Profile updated successfully."
         )
 
-        return redirect("student_dashboard")
+        return redirect("student_dashboard")    
 
     return render(request, "core/edit_student_profile.html", {
 
@@ -2350,13 +2350,18 @@ def edit_student_profile_admin(request, student_id):
                 )
 
                 return redirect(request.path)
-
         student_profile.save()
+
+        messages.success(
+            request,
+            "Profile updated successfully."
+        )
+
+        return redirect(next_url)
 
     # =========================
     # RENDER PAGE
     # =========================
-
     return render(request, "core/edit_student_profile.html", {
 
         "student_profile": student_profile,
