@@ -285,6 +285,11 @@ urlpatterns = [
         views.view_student_profile,
         name="view_student_profile",
     ),
+    path(
+        "statistics/",
+        views.statistics_dashboard,
+        name="statistics_dashboard",
+    ),
 
     path("teacher/profile/edit/", views.teacher_update_profile, name="teacher_update_profile"),
     path("teacher/profile/password/", views.teacher_change_password, name="teacher_change_password"),

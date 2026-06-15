@@ -1,0 +1,724 @@
+{% extends "core/dashboard/common.html" %}
+
+{% block maincontent %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+
+:root{
+    --bg:#f8fafc;
+    --card:#ffffff;
+    --text:#0f172a;
+    --muted:#64748b;
+
+    --primary:#2563eb;
+    --success:#16a34a;
+    --danger:#dc2626;
+    --warning:#d97706;
+    --purple:#7c3aed;
+
+    --border:#e2e8f0;
+
+    --shadow-sm:
+        0 2px 8px rgba(15,23,42,.04);
+
+    --shadow:
+        0 8px 24px rgba(15,23,42,.06);
+
+    --radius:20px;
+}
+
+body{
+    background:var(--bg);
+    font-family:Inter,Segoe UI,sans-serif;
+}
+
+/* MAIN WRAPPER */
+
+.stats-wrapper{
+    max-width:1700px;
+    margin:auto;
+    padding:24px;
+}
+
+/* HEADER */
+
+.dashboard-header{
+    background:#fff;
+
+    border:1px solid var(--border);
+
+    border-radius:28px;
+
+    padding:28px 32px;
+
+    margin-bottom:24px;
+
+    box-shadow:var(--shadow);
+}
+
+.dashboard-title{
+    font-size:32px;
+    font-weight:800;
+    color:var(--text);
+    margin:0;
+}
+
+.dashboard-subtitle{
+    margin-top:6px;
+    color:var(--muted);
+    font-size:14px;
+    margin-bottom: 2rem;
+}
+
+/* SUMMARY CARDS */
+
+.summary-grid{
+    display:grid;
+
+    grid-template-columns:
+        repeat(4,minmax(0,1fr));
+
+    gap:18px;
+
+    margin-bottom:24px;
+}
+
+.stat-card{
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    border-radius:22px;
+
+    padding:22px;
+
+    position:relative;
+
+    overflow:hidden;
+
+    box-shadow:var(--shadow-sm);
+
+    transition:.25s ease;
+}
+
+.stat-card:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow);
+}
+
+.stat-card::before{
+    content:"";
+
+    position:absolute;
+
+    width:120px;
+    height:120px;
+
+    border-radius:50%;
+
+    top:-45px;
+    right:-45px;
+
+    opacity:.08;
+}
+
+.blue::before{
+    background:var(--primary);
+}
+
+.green::before{
+    background:var(--success);
+}
+
+.red::before{
+    background:var(--danger);
+}
+
+.orange::before{
+    background:var(--warning);
+}
+
+.stat-title{
+    color:var(--muted);
+
+    font-size:12px;
+
+    font-weight:700;
+
+    text-transform:uppercase;
+
+    letter-spacing:.8px;
+}
+
+.stat-value{
+    margin-top:10px;
+
+    font-size:38px;
+
+    font-weight:800;
+
+    color:var(--text);
+
+    line-height:1;
+}
+
+.stat-footer{
+    margin-top:12px;
+
+    font-size:13px;
+
+    font-weight:600;
+}
+
+.blue .stat-footer{
+    color:var(--primary);
+}
+
+.green .stat-footer{
+    color:var(--success);
+}
+
+.red .stat-footer{
+    color:var(--danger);
+}
+
+.orange .stat-footer{
+    color:var(--warning);
+}
+
+/* CHART SECTION */
+
+.chart-grid{
+    display:grid;
+
+    grid-template-columns:
+        repeat(2,minmax(0,1fr));
+
+    gap:20px;
+}
+
+.chart-card{
+    background:#fff;
+
+    border:1px solid var(--border);
+
+    border-radius:24px;
+
+    padding:22px;
+
+    box-shadow:var(--shadow-sm);
+
+    transition:.25s ease;
+}
+
+.chart-card:hover{
+    transform:translateY(-3px);
+    box-shadow:var(--shadow);
+}
+
+.chart-card.large{
+    grid-column:1/-1;
+}
+
+.chart-title{
+    font-size:18px;
+
+    font-weight:700;
+
+    color:var(--text);
+
+    margin-bottom:16px;
+}
+
+/* CANVAS */
+
+canvas{
+    width:100% !important;
+    height:300px !important;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar{
+    width:10px;
+}
+
+::-webkit-scrollbar-track{
+    background:#f1f5f9;
+}
+
+::-webkit-scrollbar-thumb{
+    background:#cbd5e1;
+    border-radius:20px;
+}
+
+/* TABLET */
+
+@media(max-width:1200px){
+
+    .summary-grid{
+        grid-template-columns:
+            repeat(2,minmax(0,1fr));
+    }
+}
+
+/* MOBILE */
+
+@media(max-width:900px){
+
+    .chart-grid{
+        grid-template-columns:1fr;
+    }
+
+    .summary-grid{
+        grid-template-columns:1fr;
+    }
+
+    .chart-card.large{
+        grid-column:auto;
+    }
+
+    .dashboard-title{
+        font-size:26px;
+    }
+
+    canvas{
+        height:260px !important;
+    }
+}
+
+@media(max-width:600px){
+
+    .stats-wrapper{
+        padding:12px;
+    }
+
+    .dashboard-header{
+        padding:20px;
+    }
+
+    .stat-card{
+        padding:18px;
+    }
+
+    .chart-card{
+        padding:18px;
+    }
+
+    .stat-value{
+        font-size:30px;
+    }
+
+    .chart-title{
+        font-size:16px;
+    }
+}
+
+</style>
+
+<div class="stats-wrapper">
+
+    <div class="dashboard-header">
+
+        <div class="dashboard-title">
+            Statistics Dashboard
+        </div>
+
+        <div class="dashboard-subtitle">
+            Real-time analytics of students, courses, institutes and batches
+        </div>
+
+    <!-- Summary Cards -->
+<div class="summary-grid">
+
+    <div class="stat-card blue">
+        <div class="stat-title">
+            Total Students
+        </div>
+
+        <div class="stat-value">
+            {{ total_students }}
+        </div>
+
+        <div class="stat-footer">
+            ↗ Active Records
+        </div>
+    </div>
+
+    <div class="stat-card green">
+        <div class="stat-title">
+            UR / OBC Students
+        </div>
+        
+        <div class="stat-value">
+            {{ ur_obc_count }}
+        </div>
+
+        <div class="stat-footer">
+            Student Distribution
+        </div>
+    </div>
+
+    <div class="stat-card red">
+       <div class="stat-title">
+            SC Students
+        </div>
+
+        <div class="stat-value">
+            {{ sc_count }}
+        </div>
+
+        <div class="stat-footer">
+            Student Distribution
+        </div>
+    </div>
+
+    <div class="stat-card orange">
+       <div class="stat-title">
+            ST Students
+        </div>
+
+        <div class="stat-value">
+            {{ st_count }}
+        </div>
+
+        <div class="stat-footer">
+            Student Distribution
+        </div>
+    </div>
+
+</div>
+
+    <!-- Charts -->
+
+    <div class="chart-grid">
+
+        <div class="chart-card">
+            <div class="chart-title">
+                Gender Distribution
+            </div>
+            <canvas id="genderChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">
+                Course Type Distribution
+            </div>
+            <canvas id="courseTypeChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">
+                Institute Wise Students
+            </div>
+            <canvas id="instituteChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-title">
+                Course Wise Students
+            </div>
+            <canvas id="courseChart"></canvas>
+        </div>
+
+        <div class="chart-card" style="grid-column:1/-1;">
+            <div class="chart-title">
+                Batch Wise Students
+            </div>
+            <canvas id="batchChart"></canvas>
+        </div>
+
+    </div>
+
+</div>
+
+{{ institute_labels|json_script:"institute-labels" }}
+{{ institute_counts|json_script:"institute-counts" }}
+
+{{ course_labels|json_script:"course-labels" }}
+{{ course_counts|json_script:"course-counts" }}
+
+{{ batch_labels|json_script:"batch-labels" }}
+{{ batch_counts|json_script:"batch-counts" }}
+
+{{ course_type_labels|json_script:"course-type-labels" }}
+{{ course_type_counts|json_script:"course-type-counts" }}
+
+<script>
+
+Chart.defaults.font.family =
+'Inter, Segoe UI, Arial, sans-serif';
+
+Chart.defaults.color =
+'#64748b';
+
+Chart.defaults.plugins.legend.labels.usePointStyle = true;
+
+Chart.defaults.plugins.legend.position = 'bottom';
+
+
+const instituteLabels =
+JSON.parse(
+document.getElementById('institute-labels').textContent
+);
+
+const instituteCounts =
+JSON.parse(
+document.getElementById('institute-counts').textContent
+);
+
+const courseLabels =
+JSON.parse(
+document.getElementById('course-labels').textContent
+);
+
+const courseCounts =
+JSON.parse(
+document.getElementById('course-counts').textContent
+);
+
+const batchLabels =
+JSON.parse(
+document.getElementById('batch-labels').textContent
+);
+
+const batchCounts =
+JSON.parse(
+document.getElementById('batch-counts').textContent
+);
+
+const courseTypeLabels =
+JSON.parse(
+document.getElementById('course-type-labels').textContent
+);
+
+const courseTypeCounts =
+JSON.parse(
+document.getElementById('course-type-counts').textContent
+);
+
+
+/* -------------------------------
+   Gender Distribution
+-------------------------------- */
+
+new Chart(
+document.getElementById('genderChart'),
+{
+    type:'doughnut',
+
+    data:{
+        labels:[
+            'Male',
+            'Female',
+            'Other'
+        ],
+        datasets:[{
+            data:[
+                {{ male_count }},
+                {{ female_count }},
+                {{ other_count }}
+            ],
+            borderWidth:0,
+            hoverOffset:12
+        }]
+    },
+
+    options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        cutout:'70%'
+    }
+}
+);
+
+
+/* -------------------------------
+   Course Type Distribution
+-------------------------------- */
+
+new Chart(
+document.getElementById('courseTypeChart'),
+{
+    type:'doughnut',
+
+    data:{
+        labels:courseTypeLabels,
+        datasets:[{
+            data:courseTypeCounts,
+            borderWidth:0,
+            hoverOffset:12
+        }]
+    },
+
+    options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        cutout:'70%',
+
+        plugins:{
+            legend:{
+                position:'bottom'
+            },
+
+            tooltip:{
+                callbacks:{
+                    label:function(context){
+                        return (
+                            context.label +
+                            ': ' +
+                            context.raw +
+                            ' Students'
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+);
+
+
+/* -------------------------------
+   Institute Wise Students
+-------------------------------- */
+
+new Chart(
+document.getElementById('instituteChart'),
+{
+    type:'bar',
+
+    data:{
+        labels:instituteLabels,
+        datasets:[{
+            label:'Students',
+            data:instituteCounts,
+            borderRadius:12,
+            maxBarThickness:45
+        }]
+    },
+
+    options:{
+        responsive:true,
+        maintainAspectRatio:false,
+
+        scales:{
+            y:{
+                beginAtZero:true,
+                grid:{
+                    color:'#edf2f7'
+                }
+            },
+            x:{
+                grid:{
+                    display:false
+                }
+            }
+        },
+
+        plugins:{
+            legend:{
+                display:false
+            }
+        }
+    }
+}
+);
+
+
+/* -------------------------------
+   Course Wise Students
+-------------------------------- */
+
+new Chart(
+document.getElementById('courseChart'),
+{
+    type:'bar',
+
+    data:{
+        labels:courseLabels,
+        datasets:[{
+            label:'Students',
+            data:courseCounts,
+            borderRadius:12,
+            maxBarThickness:45
+        }]
+    },
+
+    options:{
+        responsive:true,
+        maintainAspectRatio:false,
+
+        scales:{
+            y:{
+                beginAtZero:true,
+                grid:{
+                    color:'#edf2f7'
+                }
+            },
+            x:{
+                grid:{
+                    display:false
+                }
+            }
+        },
+
+        plugins:{
+            legend:{
+                display:false
+            }
+        }
+    }
+}
+);
+
+
+/* -------------------------------
+   Batch Wise Students
+-------------------------------- */
+
+new Chart(
+document.getElementById('batchChart'),
+{
+    type:'bar',
+
+    data:{
+        labels:batchLabels,
+        datasets:[{
+            label:'Students',
+            data:batchCounts,
+            borderRadius:12,
+            maxBarThickness:45
+        }]
+    },
+
+    options:{
+        responsive:true,
+        maintainAspectRatio:false,
+
+        scales:{
+            y:{
+                beginAtZero:true,
+                grid:{
+                    color:'#edf2f7'
+                }
+            },
+            x:{
+                grid:{
+                    display:false
+                }
+            }
+        },
+
+        plugins:{
+            legend:{
+                display:false
+            }
+        }
+    }
+}
+);
+
+</script>
+
+{% endblock %}

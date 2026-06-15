@@ -2608,6 +2608,163 @@ def admin_teachers(request):
         "query": q,
     })
 
+
+@login_required
+def statistics_dashboard(request):
+
+    total_students = StudentProfile.objects.count()
+
+    # Gender Statistics
+
+    male_count = StudentProfile.objects.filter(
+        gender__iexact="Male"
+    ).count()
+
+    female_count = StudentProfile.objects.filter(
+        gender__iexact="Female"
+    ).count()
+
+    other_count = (
+        total_students
+        - male_count
+        - female_count
+    )
+
+    # Category Statistics
+
+    ur_obc_count = StudentProfile.objects.filter(
+        category__in=["General", "OBC"]
+    ).count()
+
+    sc_count = StudentProfile.objects.filter(
+        category="SC"
+    ).count()
+
+    st_count = StudentProfile.objects.filter(
+        category="ST"
+    ).count()
+
+    # Institute Statistics
+
+    institute_stats = (
+        StudentProfile.objects
+        .exclude(institute_name__isnull=True)
+        .exclude(institute_name="")
+        .values("institute_name")
+        .annotate(total=Count("id"))
+        .order_by("-total")
+    )
+
+    # Course Statistics
+
+    course_stats = (
+        BatchStudent.objects
+        .values("batch__course__name")
+        .annotate(total=Count("student"))
+        .order_by("-total")
+    )
+
+    # Batch Statistics
+
+    batch_stats = (
+        BatchStudent.objects
+        .values("batch__name")
+        .annotate(total=Count("student"))
+        .order_by("-total")
+    )
+
+    # Course Type Statistics
+
+    course_type_stats = (
+        BatchStudent.objects
+        .values("batch__course__course_type__name")
+        .annotate(total=Count("student"))
+        .order_by("-total")
+    )
+
+    institute_labels = []
+    institute_counts = []
+
+    for row in institute_stats:
+        institute_labels.append(
+            row["institute_name"]
+        )
+        institute_counts.append(
+            row["total"]
+        )
+
+    course_labels = []
+    course_counts = []
+
+    for row in course_stats:
+        if row["batch__course__name"]:
+            course_labels.append(
+                row["batch__course__name"]
+            )
+            course_counts.append(
+                row["total"]
+            )
+
+    batch_labels = []
+    batch_counts = []
+
+    for row in batch_stats:
+        if row["batch__name"]:
+            batch_labels.append(
+                row["batch__name"]
+            )
+            batch_counts.append(
+                row["total"]
+            )
+
+    course_type_labels = []
+    course_type_counts = []
+
+    for row in course_type_stats:
+        if row["batch__course__course_type__name"]:
+            course_type_labels.append(
+                row["batch__course__course_type__name"]
+            )
+            course_type_counts.append(
+                row["total"]
+            )
+
+    context = {
+
+        "total_students": total_students,
+
+        # Gender Statistics
+        "male_count": male_count,
+        "female_count": female_count,
+        "other_count": other_count,
+
+        # Category Statistics
+        "ur_obc_count": ur_obc_count,
+        "sc_count": sc_count,
+        "st_count": st_count,
+
+        # Institute Statistics
+        "institute_labels": institute_labels,
+        "institute_counts": institute_counts,
+
+        # Course Statistics
+        "course_labels": course_labels,
+        "course_counts": course_counts,
+
+        # Batch Statistics
+        "batch_labels": batch_labels,
+        "batch_counts": batch_counts,
+
+        # Course Type Statistics
+        "course_type_labels": course_type_labels,
+        "course_type_counts": course_type_counts,
+    }
+
+    return render(
+        request,
+        "core/statistics_dashboard.html",
+        context
+    )   
 @login_required
 def admin_teacher_detail(request, teacher_id):
     if request.user.role != "admin":
