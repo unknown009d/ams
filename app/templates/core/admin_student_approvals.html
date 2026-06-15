@@ -229,7 +229,7 @@
 
     let page = 2;
     let loading = false;
-    let hasNext = tableBody.dataset.hasNext === "true";
+    let hasNext = document.getElementById('student-table-body').dataset.hasNext === "true";
 
     async function loadMoreStudents() {
 
