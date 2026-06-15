@@ -191,7 +191,7 @@
 
                     </thead>
 
-                    <tbody id="student-table-body" data-has-next="{{ students.has_next|yesno:'true,false' }}">
+                    <tbody id="student-table-body" data-has-next="{{ all_students.has_next|yesno:'true,false' }}">
 
                         {% include "core/partials/student_rows.html" %}
 
