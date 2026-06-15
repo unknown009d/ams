@@ -775,6 +775,10 @@ def admin_student_approvals(request):
             "user"
         ).distinct()
 
+    all_students = all_students.exclude(
+        id__in=pending_students.values_list("student_id", flat=True)
+    )
+
     # =========================
     # SEARCH FILTER
     # =========================
