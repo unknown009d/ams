@@ -191,7 +191,7 @@
 
                     </thead>
 
-                    <tbody id="student-table-body">
+                    <tbody id="student-table-body" data-has-next="{{ students.has_next|yesno:'true,false' }}">
 
                         {% include "core/partials/student_rows.html" %}
 
@@ -229,7 +229,7 @@
 
     let page = 2;
     let loading = false;
-    let hasNext = true;
+    let hasNext = tableBody.dataset.hasNext === "true";
 
     async function loadMoreStudents() {
 
@@ -267,7 +267,7 @@
             page++;
 
             if (!hasNext) {
-                loader.innerText = "-- END --";
+                document.getElementById("scroll-loader").style.display = "none";
             }
 
         } catch (err) {
