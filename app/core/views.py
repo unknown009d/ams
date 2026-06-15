@@ -2101,10 +2101,11 @@ def edit_student_profile_admin(request, student_id):
         "batch__assigned_teacher__user",
     )
 
-    if source_batch_id is not None:
-        enrolled_batches = enrolled_batches.filter(
-            batch_id=source_batch_id
-        )
+    if request.user.role == "teacher" and source_batch_id is not None:
+        if source_batch_id is not None:
+            enrolled_batches = enrolled_batches.filter(
+                batch_id=source_batch_id
+            )
 
     # =========================
     # POST REQUEST
