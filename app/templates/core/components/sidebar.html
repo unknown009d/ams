@@ -6,6 +6,7 @@
 
     <nav class="nav">
         <a href="{% if user.role == 'admin' %}{% url 'admin_dashboard' %}{% elif user.role == 'teacher' %}{% url 'teacher_dashboard' %}{% endif %}">Dashboard</a>
+        <a href="{% url 'statistics_dashboard' %}">Analytics</a>
             
         <div class="nav-title">Create</div>
 
