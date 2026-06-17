@@ -377,6 +377,8 @@ def attach_batch_link_and_qr(request, batches):
             registration_url = request.build_absolute_uri(
                 reverse("student_email_otp_entry", args=[active_link.token])
             )
+            if not settings.DEBUG:
+                registration_url = registration_url.replace("http://", "https://")
 
             qr = qrcode.make(registration_url)
             buffer = BytesIO()
@@ -430,6 +432,8 @@ def admin_dashboard(request):
                     args=[active_link.token]
                 )
             )
+            if not settings.DEBUG:
+                registration_url = registration_url.replace("http://", "https://")
 
             qr = qrcode.make(registration_url)
 
@@ -600,6 +604,8 @@ def admin_approved_batches(request):
             registration_url = request.build_absolute_uri(
                 reverse("student_email_otp_entry", args=[active_link.token])
             )
+            if not settings.DEBUG:
+                registration_url = registration_url.replace("http://", "https://")
     
             qr = qrcode.make(registration_url)
     
@@ -2119,7 +2125,7 @@ def edit_student_profile_admin(request, student_id):
             if request.user.role not in ["admin", "teacher"]:
                 return render(request, "core/unauthorized.html", status=403)
 
-            deletable_docs = {"signature", "aadhar_card", "apaar_card", "latest_marksheet", "caste_certificate"}
+            deletable_docs = {"photo", "signature", "aadhar_card", "apaar_card", "latest_marksheet", "caste_certificate"}
 
             if delete_document in deletable_docs:
 
