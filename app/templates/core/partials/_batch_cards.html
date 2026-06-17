@@ -24,7 +24,14 @@
                 </div>
 
                 <div class="batch-title">
-                    <h2>{{ batch.name }}</h2>
+                    <div class="batch-status-title">
+                        <h2>
+                            {{ batch.name }}
+                        </h2>
+                        <span class="badge {{ batch.active_link|yesno:'badge-muted,badge-success' }}">
+                            {{ batch.active_link|yesno:'Inactive,Active' }}
+                        </span>
+                    </div>
                     <p>
                         {% if batch.course %}
                             Created From <strong>{{ batch.created_at|date:"d-m-y" }}</strong> • Updated to <strong>{{ batch.updated_at|date:"d-m-y" }}</strong>
