@@ -230,6 +230,23 @@
                 gap: 1rem;
             }
         }
+        .btnwithicon { display: flex; gap: 0.5rem; font-weight: 600; }
+        .btn-rounded{
+            border-radius: 2rem;
+        }
+        .photo-container{
+            position: relative;
+            width: fit-content;
+            .btndelete{
+                position: absolute;
+                top: 0;
+                right: 0;
+                margin: -0.5rem;
+                width: 28px;
+                height: 28px;
+                padding: 0;
+            }
+        }
     </style>
 {% endblock %}
 
@@ -286,23 +303,32 @@
                         <label for="photo-input">Student Photo</label>
 
                         <div class="photo-upload">
-                            <img
-                                id="photo-preview"
-                                class="photo-preview"
-                                src="{% if student_profile.photo %}{{ student_profile.photo.url }}{% endif %}"
-                                alt="Student photo preview"
-                                {% if not student_profile.photo %}style="display:none"{% endif %}
-                            >
+                            <div class="photo-container">
+                                <img
+                                    id="photo-preview"
+                                    class="photo-preview"
+                                    src="{% if student_profile.photo %}{{ student_profile.photo.url }}{% endif %}"
+                                    alt="Student photo preview"
+                                    {% if not student_profile.photo %}style="display:none"{% endif %}
+                                >
+                                {% if student_profile.photo and can_delete_docs and not view_only %}
+                                    <button type="submit" name="delete_document" value="photo"
+                                            class="doc-delete-btn btn-rounded btndelete" formnovalidate
+                                            onclick="return confirm('Delete the student photo? A new one can be uploaded.');">
+                                        {% include "../icons/x.html" %}
+                                    </button>
+                                {% endif %}
+                            </div>
                             {% if not view_only %}
-                            {% if not student_profile.photo or user.role == "admin" or user.role == "teacher" %}
-                                <div class="photo-upload-controls">
-                                    <label for="photo-input" class="upload-btn">Choose Photo</label>
-                                    <input type="file" id="photo-input" name="photo" accept="image/jpeg,image/png,image/webp" hidden>
-                                    <span id="photo-filename" class="photo-filename">No file selected</span>
-                                    <p id="photo-error" class="photo-error"></p>
-                                    <p class="note">JPG, PNG or WEBP. Max 10 MB. Large images are compressed automatically.</p>
-                                </div>
-                            {% endif %}
+                                {% if not student_profile.photo or user.role == "admin" or user.role == "teacher" %}
+                                    <div class="photo-upload-controls">
+                                        <label for="photo-input" class="upload-btn">Choose Photo</label>
+                                        <input type="file" id="photo-input" name="photo" accept="image/jpeg,image/png,image/webp" hidden>
+                                        <span id="photo-filename" class="photo-filename">No file selected</span>
+                                        <p id="photo-error" class="photo-error"></p>
+                                        <p class="note">JPG, PNG or WEBP. Max 10 MB. Large images are compressed automatically.</p>
+                                    </div>
+                                {% endif %}
                             {% endif %}
                         </div>
                     </div>

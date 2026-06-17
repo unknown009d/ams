@@ -2125,7 +2125,7 @@ def edit_student_profile_admin(request, student_id):
             if request.user.role not in ["admin", "teacher"]:
                 return render(request, "core/unauthorized.html", status=403)
 
-            deletable_docs = {"signature", "aadhar_card", "apaar_card", "latest_marksheet", "caste_certificate"}
+            deletable_docs = {"photo", "signature", "aadhar_card", "apaar_card", "latest_marksheet", "caste_certificate"}
 
             if delete_document in deletable_docs:
 
