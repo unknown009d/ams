@@ -2395,10 +2395,10 @@ def toggle_batch_student_status(request, batch_student_id):
         id=batch_student_id
     )
 
-    if batch_student.status == BatchStudent.STATUS_ACTIVE:
-        batch_student.status = BatchStudent.STATUS_INACTIVE
+    if batch_student.status == "active":
+        batch_student.status = "inactive"
     else:
-        batch_student.status = BatchStudent.STATUS_ACTIVE
+        batch_student.status = "active"
 
     batch_student.save(update_fields=["status"])
 
