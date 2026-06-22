@@ -134,8 +134,16 @@ class BatchRegistrationLink(models.Model):
     def __str__(self):
         return f"{self.batch.name} - {self.token}"
 
-
 class BatchStudent(models.Model):
+
+    STATUS_ACTIVE = "active"
+    STATUS_INACTIVE = "inactive"
+
+    STATUS_CHOICES = [
+        (STATUS_ACTIVE, "active"),
+        (STATUS_INACTIVE, "inactive"),
+    ]
+
     batch = models.ForeignKey(
         "batches.Batch",
         on_delete=models.CASCADE,
@@ -148,9 +156,20 @@ class BatchStudent(models.Model):
         related_name="batch_students"
     )
 
-    is_approved = models.BooleanField(default=False)
+    is_approved = models.BooleanField(
+        default=False
+    )
 
-    form_number = models.PositiveIntegerField(null=True, blank=True)
+    status = models.CharField(
+        max_length=10,
+        choices=STATUS_CHOICES,
+        default=STATUS_ACTIVE
+    )
+
+    form_number = models.PositiveIntegerField(
+        null=True,
+        blank=True
+    )
 
     registration_link = models.ForeignKey(
         "batches.BatchRegistrationLink",
@@ -159,10 +178,13 @@ class BatchStudent(models.Model):
         blank=True
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
     class Meta:
         unique_together = ("batch", "student")
+
         constraints = [
             models.UniqueConstraint(
                 fields=["batch", "form_number"],
@@ -171,16 +193,26 @@ class BatchStudent(models.Model):
         ]
 
     def save(self, *args, **kwargs):
+
         if self.form_number is None:
+
             last_form_number = BatchStudent.objects.filter(
                 batch=self.batch
             ).aggregate(
                 max_number=Max("form_number")
             )["max_number"]
 
-            self.form_number = 1 if last_form_number is None else last_form_number + 1
+            self.form_number = (
+                1
+                if last_form_number is None
+                else last_form_number + 1
+            )
 
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"{self.batch.name} - {self.student.user.full_name} - Form No: {self.form_number}"
+        return (
+            f"{self.batch.name} - "
+            f"{self.student.user.full_name} - "
+            f"Form No: {self.form_number}"
+        )

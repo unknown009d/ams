@@ -2388,6 +2388,28 @@ def edit_student_profile_admin(request, student_id):
     })
     
 @login_required
+def toggle_batch_student_status(request, batch_student_id):
+
+    batch_student = get_object_or_404(
+        BatchStudent,
+        id=batch_student_id
+    )
+
+    if batch_student.status == BatchStudent.STATUS_ACTIVE:
+        batch_student.status = BatchStudent.STATUS_INACTIVE
+    else:
+        batch_student.status = BatchStudent.STATUS_ACTIVE
+
+    batch_student.save(update_fields=["status"])
+
+    messages.success(
+        request,
+        f"Student status changed to {batch_student.status.title()}"
+    )
+
+    return redirect(request.GET.get("next", "batches:students_list"))
+    
+@login_required
 def remove_student_from_batch_admin(request, student_id, batch_student_id):
     if request.user.role != "admin":
         return render(request, "core/unauthorized.html", status=403)
