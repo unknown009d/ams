@@ -788,7 +788,7 @@
                             <tr data-student-id="{{ item.student.id }}" 
                                 data-edit-url="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}"
                                 data-status-url="{% url 'toggle_batch_student_status' item.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}"
-                                data-status="{{ item.status }}"
+                                data-status="{{ item.status|lower }}"
                                 data-attendance-url="{% url 'batch_student_attendance_admin' batch.id item.student.id %}"
                                 data-email-url="{% url 'compose_email_student' item.student.id %}?next={{ request.get_full_path|urlencode }}"
                                 class="{% if item.status == 'inactive' %}strikeout{% endif %}"
