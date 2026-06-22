@@ -621,7 +621,11 @@
                 background-color: var(--danger-soft);
             }
         }
-
+        .strikeout{
+            td, span{
+                text-decoration: line-through;
+            }
+        }
     </style>
 {% endblock %}
 
@@ -767,7 +771,7 @@
                 <thead>
                     <tr>
                         <th>Sl no.</th>
-                        <th>Roll Number</th>
+                        <th>Roll no.</th>
                         <th>Student</th>
                         <th>Aadhaar No</th>
                         <th>APAAR ID</th>
@@ -783,8 +787,11 @@
                         {% if item.is_approved %}
                             <tr data-student-id="{{ item.student.id }}" 
                                 data-edit-url="{% url 'edit_student_profile_admin' item.student.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}"
+                                data-status-url="{% url 'toggle_batch_student_status' item.id %}?next={{ request.get_full_path|urlencode }}&source_batch_id={{ batch.id }}"
+                                data-status="{{ item.status }}"
                                 data-attendance-url="{% url 'batch_student_attendance_admin' batch.id item.student.id %}"
                                 data-email-url="{% url 'compose_email_student' item.student.id %}?next={{ request.get_full_path|urlencode }}"
+                                class="{% if item.status == 'inactive' %}strikeout{% endif %}"
                             >
 
                                 <td>{{ forloop.counter }}.</td>
@@ -829,6 +836,7 @@
         data-print-url="{% url 'print_batch_student_forms' batch.id %}"
         data-email-batch-url="{% url 'compose_email_batch' batch.id %}">
         <button type="button" data-action="edit">Edit student</button>
+        <button type="button" data-action="status">Toggle Status</button>
         <button type="button" data-action="attendance">View attendance</button>
         <button type="button" data-action="print-one">Print this form</button>
         <button type="button" data-action="email">Email this student</button>
@@ -872,6 +880,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let activeEditUrl = null;
     let activeEmailUrl = null;
     let activeAttendanceUrl = null;
+    let activeStatusUrl = null;
 
 
     const inSelectionMode = () => selected.size > 0;
@@ -902,6 +911,11 @@ document.addEventListener('DOMContentLoaded', function () {
         activeEditUrl = row ? row.dataset.editUrl : null;
         activeEmailUrl = row ? row.dataset.emailUrl : null;
         activeAttendanceUrl = row ? row.dataset.attendanceUrl : null;
+        activeStatusUrl = row ? row.dataset.statusUrl : null;
+        const statusBtn = menu.querySelector('[data-action="status"]');
+        const status = row.dataset.status;
+        statusBtn.textContent =
+            status === 'active' ? 'Deactivate' : 'Activate';
         ctxSelectBtn.textContent = selected.has(id) ? 'Deselect this student' : 'Select this student';
         ctxCount.textContent = selected.size;
         ctxPrintSelected.hidden = selected.size === 0;
@@ -938,7 +952,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
         document.addEventListener(ev, () => { clearTimeout(pressTimer); pressTimer = null; }));
 
-    // plain click toggles when already selecting; ctrl/⌘+click starts a selection (PC habit)
+
     document.addEventListener('click', function (e) {
         if (e.target.closest('a, button')) return;
         const row = e.target.closest('tbody tr[data-student-id]');
@@ -959,6 +973,7 @@ document.addEventListener('DOMContentLoaded', function () {
     menu.addEventListener('click', function (e) {
         const action = e.target.closest('button')?.dataset.action;
         if (action === 'edit')                { if (activeEditUrl) window.location.href = activeEditUrl; }
+        else if (action === 'status') { if (activeStatusUrl) window.location.href = activeStatusUrl; }
         else if (action === 'attendance') { if (activeAttendanceUrl) window.location.href = activeAttendanceUrl; }
         else if (action === 'print-one')      openPrint([activeStudentId]);
         else if (action === 'toggle-select')  toggleSelect(activeStudentId);

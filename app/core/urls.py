@@ -66,6 +66,12 @@ urlpatterns = [
     ),
 
     path(
+        "batch-student/<int:batch_student_id>/toggle-status/",
+        views.toggle_batch_student_status,
+        name="toggle_batch_student_status",
+    ),
+
+    path(
         "student-management/student/<int:student_id>/batch/<int:batch_student_id>/remove/",
         views.remove_student_from_batch_admin,
         name="remove_student_from_batch_admin"

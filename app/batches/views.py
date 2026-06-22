@@ -153,7 +153,6 @@ def deactivate_batch_registration(request, batch_id):
     messages.success(request, "Batch registration link deactivated.")
     return redirect_dashboard(request.user)
 
-
 def student_email_otp_entry(request, token):
     reg_link = get_object_or_404(
         BatchRegistrationLink.objects.select_related(
@@ -1505,7 +1504,7 @@ def batch_student_list(request, batch_id):
                 queryset=BatchStudent.objects.select_related(
                     "student__user",
                     "registration_link"
-                ).order_by("-created_at")
+                ).order_by("status","-created_at")
             )
         ),
         id=batch_id
@@ -1570,7 +1569,6 @@ def batch_student_list(request, batch_id):
         "batch_students": batch.batch_students.filter(is_approved=True),
         "back_url": back_url,
         "back_text": back_text,
-
         "total_students": total_students,
         "total_male": total_male,
         "total_female": total_female,
