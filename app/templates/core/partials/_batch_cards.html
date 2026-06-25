@@ -28,8 +28,8 @@
                         <h2>
                             {{ batch.name }}
                         </h2>
-                        <span class="badge {{ batch.active_link|yesno:'badge-muted,badge-success' }}">
-                            {{ batch.active_link|yesno:'Inactive,Active' }}
+                        <span class="badge {{ batch.active_link|yesno:'badge-success,badge-muted' }}">
+                            {{ batch.active_link|yesno:'Active,Inactive' }}
                         </span>
                     </div>
                     <p>
