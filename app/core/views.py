@@ -2487,7 +2487,7 @@ def take_attendance_session(request, session_id):
     ).select_related(
         "student",
         "student__user"
-    ).order_by("student__user__full_name")
+    ).order_by("status","student__user__full_name")
 
     # Default: create absent attendance if not already created
     for batch_student in approved_batch_students:
@@ -2547,9 +2547,11 @@ def take_attendance_session(request, session_id):
     for batch_student in approved_batch_students:
 
         student = batch_student.student
+        student_status = batch_student.status.lower()
 
         attendance_rows.append({
             "student": student,
+            "student_status": student_status,
             "status": attendance_map.get(
                 student.id,
                 "absent"
