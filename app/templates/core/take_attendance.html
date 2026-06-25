@@ -26,6 +26,7 @@ Take Attendance
             --success-text: #166534;
 
             --error-bg: #ffcdcd;
+            --error-bg-light: #ffe8e8;
             --error-text: #991b1b;
 
             --danger: #dc2626;
@@ -331,6 +332,12 @@ Take Attendance
                 background-color: var(--primary-dark);
             }
         }
+        .strikeout{
+            text-decoration: line-through;
+        }
+        .inactive{
+            border: 2px solid var(--error-bg);
+        }
     </style>
 {% endblock %}
 
@@ -388,10 +395,10 @@ Take Attendance
 
                     {% for row in attendance_rows %}
 
-                    <div class="student-card">
+                    <div class="student-card {% if row.student_status == 'inactive' %}inactive{% endif %}">
 
                         <div class="student-info">
-                            <h3>
+                            <h3 class="{% if row.student_status == 'inactive' %}strikeout{% endif %}">
                                 {{ row.student.user.full_name }}
                             </h3>
 
