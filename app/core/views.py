@@ -548,6 +548,13 @@ def admin_approved_batches(request):
         student_count=Count(
             "batch_students",
             filter=Q(batch_students__is_approved=True)
+        ),
+        inactive_student_count=Count(
+            "batch_students",
+            filter=Q(
+                batch_students__is_approved=True,
+                batch_students__status="inactive"
+            )
         )
     ).order_by("-created_at")
 
@@ -2558,6 +2565,11 @@ def take_attendance_session(request, session_id):
             )
         })
 
+    has_inactive_students = any(
+        row["student_status"] == "inactive"
+        for row in attendance_rows
+    )
+
     return render(
         request,
         "core/take_attendance.html",
@@ -2565,6 +2577,7 @@ def take_attendance_session(request, session_id):
             "session": session,
             "batch": batch,
             "attendance_rows": attendance_rows,
+            "has_inactive_students": has_inactive_students,  
         }
     )
 
