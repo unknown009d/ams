@@ -2450,7 +2450,7 @@ def batch_sessions(request, batch_id):
 
     sessions = ClassSession.objects.filter(
         batch=batch
-    ).order_by("-created_at")
+    ).order_by("-session_date", "-session_time")
 
     today_sessions_count = sessions.filter(
         session_date=timezone.localdate()
