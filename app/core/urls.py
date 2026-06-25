@@ -1,9 +1,11 @@
 from django.urls import path
 from . import views
+from .views import coordinator_dashboard
 
 from django.conf import settings
 from django.conf.urls.static import static
 from core.views import save_subscription, service_worker 
+from accounts.views import create_center_coordinator
 
 
 urlpatterns = [
@@ -300,6 +302,16 @@ urlpatterns = [
     path("teacher/profile/edit/", views.teacher_update_profile, name="teacher_update_profile"),
     path("teacher/profile/password/", views.teacher_change_password, name="teacher_change_password"),
     path("teacher/profile/password/otp/", views.teacher_send_password_otp, name="teacher_send_password_otp"),
+    path(
+        "coordinators/add/",
+        create_center_coordinator,
+        name="create_center_coordinator"
+    ),
+    path(
+        "coordinator-dashboard/",
+        views.coordinator_dashboard,
+        name="coordinator_dashboard",
+    ),
 
 ]
 

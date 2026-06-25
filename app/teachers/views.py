@@ -20,7 +20,7 @@ SAFE_CHARS = (
 
 @login_required
 def teacher_create(request):
-    if request.user.role != "admin":
+    if request.user.role == ["admin","center_coordinator"]:
         return render(request, "core/unauthorized.html", status=403)
 
     if request.method == "POST":

@@ -16,13 +16,12 @@ from datetime import date
 from django.utils.crypto import get_random_string
 import time
 from core.utils.email import send_html_email
-
 import os
-
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from accounts.models import CenterCoordinatorProfile
 
 from django.http import HttpResponse, HttpResponseForbidden
 
@@ -213,10 +212,13 @@ def create_batch(request):
 
     # ---------- FORM SELECTION ----------
     if request.user.role == "admin":
-        batch_form = BatchCreateForm()
+        batch_form = BatchCreateForm(user=request.user)
 
     elif request.user.role == "teacher":
-        batch_form = TeacherBatchCreateForm()
+        batch_form = TeacherBatchCreateForm(user=request.user)
+
+    elif request.user.role == "center_coordinator":
+        batch_form = BatchCreateForm(user=request.user)
 
     else:
 
@@ -232,7 +234,7 @@ def create_batch(request):
         # ADMIN
         if request.user.role == "admin":
 
-            batch_form = BatchCreateForm(request.POST)
+            batch_form = BatchCreateForm(request.POST, user=request.user)
 
             if batch_form.is_valid():
 
@@ -283,7 +285,7 @@ def create_batch(request):
                 user=request.user
             )
 
-            batch_form = TeacherBatchCreateForm(request.POST)
+            batch_form = TeacherBatchCreateForm(request.POST, user=request.user)
 
             if batch_form.is_valid():
 
@@ -315,21 +317,40 @@ def create_batch(request):
         "batch_form": batch_form,
     }
 
-    return render(
-        request,
-        "core/create_batch.html",
-        context
-    )
+    return render(request, "core/create_batch.html", {
+    "batch_form": batch_form
+    })
 
 def can_manage_batch(user, batch):
+
     if not user.is_authenticated:
         return False
 
+    # ADMIN: full access
     if user.role == "admin":
         return True
 
-    if user.role == "teacher" and batch.assigned_teacher and batch.assigned_teacher.user == user:
+    # TEACHER: only assigned batch
+    if (
+        user.role == "teacher"
+        and batch.assigned_teacher
+        and batch.assigned_teacher.user == user
+    ):
         return True
+
+    # CENTER COORDINATOR: only batches of assigned centres
+    if user.role == "center_coordinator":
+
+        coordinator = CenterCoordinatorProfile.objects.filter(
+            user=user
+        ).prefetch_related("centres").first()
+
+        if not coordinator:
+            return False
+
+        return coordinator.centres.filter(
+            id=batch.centre_id
+        ).exists()
 
     return False
 
@@ -505,8 +526,187 @@ def admin_dashboard(request):
     )
 
 @login_required
+def coordinator_dashboard(request):
+
+    if request.user.role != "center_coordinator":
+        return render(request, "core/unauthorized.html", status=403)
+
+    coordinator = CenterCoordinatorProfile.objects.filter(
+        user=request.user
+    ).prefetch_related("centres").first()
+
+    if not coordinator:
+        return render(request, "core/unauthorized.html", status=403)
+
+    assigned_centres = coordinator.centres.all()
+
+    # -------------------------------------------------
+    # BASE QUERY
+    # -------------------------------------------------
+    batches_qs = Batch.objects.filter(
+        centre__in=assigned_centres
+    ).select_related(
+        "course",
+        "course__course_type",
+        "assigned_teacher",
+        "assigned_teacher__user",
+    )
+
+    # -------------------------------------------------
+    # CENTRE WISE DATA
+    # -------------------------------------------------
+    centre_data = []
+
+    for centre in assigned_centres:
+
+        centre_batches = batches_qs.filter(centre=centre)
+
+        total_batches = centre_batches.count()
+
+        active_batches = centre_batches.filter(
+            is_approved=True,
+            ended_at__isnull=True
+        ).count()
+
+        pending_batches = centre_batches.filter(
+            is_approved=False
+        ).count()
+
+        total_students = BatchStudent.objects.filter(
+            batch__centre=centre,
+            is_approved=True
+        ).count()
+
+        pending_students = BatchStudent.objects.filter(
+            batch__centre=centre,
+            is_approved=False
+        ).count()
+
+        course_stats = centre_batches.values(
+            "course__id",
+            "course__name",
+            "course__course_type__name"
+        ).annotate(
+            batch_count=Count("id"),
+            active_batch_count=Count(
+                "id",
+                filter=Q(is_approved=True, ended_at__isnull=True)
+            ),
+            pending_batch_count=Count(
+                "id",
+                filter=Q(is_approved=False)
+            ),
+            student_count=Count(
+                "batch_students",
+                filter=Q(batch_students__is_approved=True)
+            ),
+            pending_student_count=Count(
+                "batch_students",
+                filter=Q(batch_students__is_approved=False)
+            ),
+        ).order_by("course__name")
+
+        centre_data.append({
+            "centre": centre,
+            "total_batches": total_batches,
+            "active_batches": active_batches,
+            "total_pending_batches": pending_batches,
+            "total_students": total_students,
+            "total_pending_students": pending_students,
+            "course_stats": course_stats,
+        })
+
+    # -------------------------------------------------
+    # TOP 5 BATCHES
+    # -------------------------------------------------
+    batches = Batch.objects.filter(
+        centre__in=assigned_centres,
+        is_approved=True,
+        ended_at__isnull=True
+    ).select_related(
+        "course",
+        "course__course_type",
+        "assigned_teacher",
+        "assigned_teacher__user",
+    ).annotate(
+        student_count=Count(
+            "batch_students",
+            filter=Q(batch_students__is_approved=True)
+        )
+    ).order_by("-created_at")[:5]
+
+    # -------------------------------------------------
+    # QR + REGISTRATION LINK (IMPORTANT FIX)
+    # -------------------------------------------------
+    for batch in batches:
+
+        batch.registration_url = None
+        batch.qr_code = None
+
+        active_link = BatchRegistrationLink.objects.filter(
+            batch=batch,
+            is_active=True
+        ).first()
+
+        batch.active_link = active_link
+
+        if active_link:
+
+            registration_url = request.build_absolute_uri(
+                reverse(
+                    "student_email_otp_entry",
+                    args=[active_link.token]
+                )
+            )
+
+            if not settings.DEBUG:
+                registration_url = registration_url.replace("http://", "https://")
+
+            qr = qrcode.make(registration_url)
+            buffer = BytesIO()
+            qr.save(buffer, format="PNG")
+
+            batch.registration_url = registration_url
+            batch.qr_code = base64.b64encode(
+                buffer.getvalue()
+            ).decode("utf-8")
+
+    # -------------------------------------------------
+    # SUMMARY
+    # -------------------------------------------------
+    summary = {
+        "total_courses": Course.objects.count(),
+        "total_centres": assigned_centres.count(),
+        "total_batches": batches_qs.filter(ended_at__isnull=True).count(),
+        "total_archived_batches": batches_qs.filter(ended_at__isnull=False).count(),
+        "total_pending_batches": batches_qs.filter(is_approved=False).count(),
+        "total_pending_students": BatchStudent.objects.filter(
+            batch__centre__in=assigned_centres,
+            is_approved=False
+        ).count(),
+        "total_teachers": TeacherProfile.objects.filter(
+            batches__centre__in=assigned_centres
+        ).distinct().count(),
+        "total_students": BatchStudent.objects.filter(
+            batch__centre__in=assigned_centres,
+            is_approved=True
+        ).count(),
+    }
+
+    return render(
+        request,
+        "core/admin_dashboard.html",
+        {
+            "summary": summary,
+            "centre_data": centre_data,
+            "batches": batches,
+            "teachers": [],
+            "is_coordinator": True,
+        }
+    )
+@login_required
 def admin_batch_approvals(request):
-    if request.user.role != "admin":
+    if request.user.role == ["admin","center_coordinator"]:
         return render(request, "core/unauthorized.html", status=403)
 
     pending_batches = Batch.objects.filter(is_approved=False).select_related(
@@ -524,11 +724,10 @@ def admin_batch_approvals(request):
             "has_student_profile": StudentProfile.objects.filter(user=request.user).exists(),
         }
     )
-
 @login_required
 def admin_approved_batches(request):
 
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin", "center_coordinator", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     centres = Centre.objects.all().order_by("centre_name")
@@ -551,9 +750,36 @@ def admin_approved_batches(request):
         )
     ).order_by("-created_at")
 
+    # -----------------------------
+    # ROLE FILTERING
+    # -----------------------------
     if request.user.role == "teacher":
-        teacher = get_object_or_404(TeacherProfile, user=request.user)
-        batches_qs = batches_qs.filter(assigned_teacher=teacher)
+
+        teacher = get_object_or_404(
+            TeacherProfile,
+            user=request.user
+        )
+
+        batches_qs = batches_qs.filter(
+            assigned_teacher=teacher
+        )
+
+    elif request.user.role == "center_coordinator":
+
+        coordinator = get_object_or_404(
+            CenterCoordinatorProfile.objects.prefetch_related(
+                "centres"
+            ),
+            user=request.user
+        )
+
+        batches_qs = batches_qs.filter(
+            centre__in=coordinator.centres.all()
+        )
+
+        centres = coordinator.centres.all().order_by(
+            "centre_name"
+        )
 
     search = request.GET.get("search")
     centre_id = request.GET.get("center")
@@ -561,73 +787,120 @@ def admin_approved_batches(request):
     to_date = request.GET.get("to_date")
 
     if search:
-        batches_qs = batches_qs.filter(name__icontains=search)
+        batches_qs = batches_qs.filter(
+            name__icontains=search
+        )
+
     if centre_id:
-        batches_qs = batches_qs.filter(centre_id=centre_id)
+        batches_qs = batches_qs.filter(
+            centre_id=centre_id
+        )
+
     if from_date:
-        batches_qs = batches_qs.filter(created_at__date__gte=from_date)
+        batches_qs = batches_qs.filter(
+            created_at__date__gte=from_date
+        )
+
     if to_date:
-        batches_qs = batches_qs.filter(created_at__date__lte=to_date)
+        batches_qs = batches_qs.filter(
+            created_at__date__lte=to_date
+        )
 
     paginator = Paginator(batches_qs, 10)
-    page_obj = paginator.get_page(request.GET.get("page", 1))
 
-    # Build QR codes ONLY for batches on the current page
+    page_obj = paginator.get_page(
+        request.GET.get("page", 1)
+    )
+
     batches_page = list(page_obj.object_list)
 
     for batch in batches_page:
 
         batch.registration_url = None
         batch.qr_code = None
-    
-        # WhatsApp QR
+
         batch.whatsapp_qr = None
-    
+
         if batch.whatsapp_link:
-            whatsapp_qr = qrcode.make(batch.whatsapp_link)
-    
+
+            whatsapp_qr = qrcode.make(
+                batch.whatsapp_link
+            )
+
             whatsapp_buffer = BytesIO()
-            whatsapp_qr.save(whatsapp_buffer, format="PNG")
-    
+
+            whatsapp_qr.save(
+                whatsapp_buffer,
+                format="PNG"
+            )
+
             batch.whatsapp_qr = base64.b64encode(
                 whatsapp_buffer.getvalue()
             ).decode("utf-8")
-    
+
         active_link = BatchRegistrationLink.objects.filter(
             batch=batch,
             is_active=True
         ).first()
-    
+
         batch.active_link = active_link
-    
+
         if active_link:
+
             registration_url = request.build_absolute_uri(
-                reverse("student_email_otp_entry", args=[active_link.token])
+                reverse(
+                    "student_email_otp_entry",
+                    args=[active_link.token]
+                )
             )
+
             if not settings.DEBUG:
-                registration_url = registration_url.replace("http://", "https://")
-    
-            qr = qrcode.make(registration_url)
-    
+                registration_url = registration_url.replace(
+                    "http://",
+                    "https://"
+                )
+
+            qr = qrcode.make(
+                registration_url
+            )
+
             buffer = BytesIO()
-            qr.save(buffer, format="PNG")
-    
+
+            qr.save(
+                buffer,
+                format="PNG"
+            )
+
             batch.registration_url = registration_url
+
             batch.qr_code = base64.b64encode(
                 buffer.getvalue()
             ).decode("utf-8")
 
-    is_ajax = request.headers.get("X-Requested-With") == "XMLHttpRequest"
+    is_ajax = (
+        request.headers.get(
+            "X-Requested-With"
+        ) == "XMLHttpRequest"
+    )
+
     if is_ajax:
+
         html = render_to_string(
             "core/partials/_batch_cards.html",
-            {"batches": batches_page},
+            {
+                "batches": batches_page
+            },
             request=request,
         )
+
         return JsonResponse({
             "html": html,
             "has_next": page_obj.has_next(),
-            "next_page": page_obj.next_page_number() if page_obj.has_next() else None,
+            "next_page": (
+                page_obj.next_page_number()
+                if page_obj.has_next()
+                else None
+            ),
             "total_count": paginator.count,
         })
 
@@ -638,18 +911,21 @@ def admin_approved_batches(request):
             "batches": batches_page,
             "centres": centres,
             "has_next": page_obj.has_next(),
-            "next_page": page_obj.next_page_number() if page_obj.has_next() else None,
+            "next_page": (
+                page_obj.next_page_number()
+                if page_obj.has_next()
+                else None
+            ),
             "total_count": paginator.count,
             "has_student_profile": StudentProfile.objects.filter(
                 user=request.user
             ).exists(),
         }
     )
-
 @login_required
 def admin_batches_print(request):
 
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator","teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     batches_qs = Batch.objects.filter(
@@ -705,7 +981,7 @@ def admin_student_approvals(request):
     # =========================
     # ALLOW ONLY ADMIN + TEACHER
     # =========================
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator","teacher"]:
         return render(
             request,
             "core/unauthorized.html",
@@ -1653,7 +1929,7 @@ def create_class_session(request, batch_id):
 @login_required
 def take_attendance_for_today(request, batch_id):
 
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin", "teacher", "center_coordinator"]:
         return render(
             request,
             "core/unauthorized.html",
@@ -2045,7 +2321,7 @@ def edit_student_profile(request):
 @login_required
 def edit_student_profile_admin(request, student_id):
 
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator","teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     student_profile = get_object_or_404(
@@ -2430,7 +2706,7 @@ def remove_student_from_batch_admin(request, student_id, batch_student_id):
        
 @login_required
 def batch_sessions(request, batch_id):
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     batch = get_object_or_404(Batch, id=batch_id, is_approved=True)
@@ -2451,7 +2727,7 @@ def batch_sessions(request, batch_id):
 @login_required
 def take_attendance_session(request, session_id):
 
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     session = get_object_or_404(
@@ -2568,7 +2844,7 @@ def take_attendance_session(request, session_id):
 
 @login_required
 def delete_class_session(request, session_id):
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator","teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     session = get_object_or_404(
@@ -2598,7 +2874,7 @@ def delete_class_session(request, session_id):
 
 @login_required
 def admin_teachers(request):
-    if request.user.role != "admin":
+    if request.user.role == ["admin","center_coordinator"]:
         return render(request, "core/unauthorized.html", status=403)
 
     teachers_qs = TeacherProfile.objects.select_related("user").prefetch_related(

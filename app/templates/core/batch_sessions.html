@@ -532,8 +532,14 @@ Batch Session
                         <a href="{% url 'admin_dashboard' %}" class="btn btn-light">
                             Back to Dashboard
                         </a>
+                    
                     {% elif request.user.role == "teacher" %}
                         <a href="{% url 'teacher_dashboard' %}" class="btn btn-light">
+                            Back to Dashboard
+                        </a>
+                    
+                    {% elif request.user.role == "center_coordinator" %}
+                        <a href="{% url 'coordinator_dashboard' %}" class="btn btn-light">
                             Back to Dashboard
                         </a>
                     {% endif %}
