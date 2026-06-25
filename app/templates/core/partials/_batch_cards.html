@@ -53,7 +53,10 @@
                         </p>
                         <p class="btn-together aic">
                             {% include '../../icons/users.html' %}
-                            <strong>{{ batch.student_count }}</strong>
+                            <strong>{{ batch.student_count }} student{{ batch.student_count|pluralize }}</strong>
+                            {% if batch.inactive_student_count %} 
+                                ({{ batch.inactive_student_count }} inactive)
+                            {% endif %}
                         </p>
                     </div>
                 </div>

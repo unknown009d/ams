@@ -548,6 +548,13 @@ def admin_approved_batches(request):
         student_count=Count(
             "batch_students",
             filter=Q(batch_students__is_approved=True)
+        ),
+        inactive_student_count=Count(
+            "batch_students",
+            filter=Q(
+                batch_students__is_approved=True,
+                batch_students__status="inactive"
+            )
         )
     ).order_by("-created_at")
 
@@ -2441,11 +2448,18 @@ def batch_sessions(request, batch_id):
         if batch.assigned_teacher != teacher:
             return render(request, "core/unauthorized.html", status=403)
 
-    sessions = ClassSession.objects.filter(batch=batch).order_by("-session_date")  
+    sessions = ClassSession.objects.filter(
+        batch=batch
+    ).order_by("-created_at")
+
+    today_sessions_count = sessions.filter(
+        session_date=timezone.localdate()
+    ).count()
 
     return render(request, "core/batch_sessions.html", {
         "batch": batch,
         "sessions": sessions,
+        "today_sessions_count": today_sessions_count,
     })
 
 @login_required
@@ -2558,6 +2572,11 @@ def take_attendance_session(request, session_id):
             )
         })
 
+    has_inactive_students = any(
+        row["student_status"] == "inactive"
+        for row in attendance_rows
+    )
+
     return render(
         request,
         "core/take_attendance.html",
@@ -2565,6 +2584,7 @@ def take_attendance_session(request, session_id):
             "session": session,
             "batch": batch,
             "attendance_rows": attendance_rows,
+            "has_inactive_students": has_inactive_students,  
         }
     )
 

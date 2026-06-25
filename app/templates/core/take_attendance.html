@@ -338,6 +338,27 @@ Take Attendance
         .inactive{
             border: 2px solid var(--error-bg);
         }
+        .note-box {
+            grid-column: 1 / -1;
+            background: #fcf8f8;
+            border: 1px dashed #e1cbcb;
+            color: #694747;
+            padding: 13px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+        @media only screen and (max-width: 560px) {
+            .note-box{
+                align-items: flex-start;
+                svg{
+                    transform: scale(1.4);
+                }
+            }
+        }
     </style>
 {% endblock %}
 
@@ -385,7 +406,7 @@ Take Attendance
                         <p>Mark attendance for each student</p>
                     </div>
                     <div>
-                        <button type="button" class="btn btn-soft btn-rounded" id="allPresentBtn" title="Mark All Present">
+                        <button type="button" class="btn btn-soft btn-rounded" id="allPresentBtn" title="Toggle All Active">
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-list-checks-icon lucide-list-checks"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg>
                         </button>
                     </div>
@@ -394,6 +415,16 @@ Take Attendance
                 <div class="student-list">
 
                     {% for row in attendance_rows %}
+
+
+                    {% ifchanged row.student_status %}
+                        {% if row.student_status == 'inactive' %}
+                        <div class="note-box">
+                            {% include "../icons/triangle-alert.html" %}
+                            <p><strong>Inactive Students</strong> - The students below are currently marked as inactive by the administrator.</p>
+                        </div>
+                        {% endif %}
+                    {% endifchanged %}
 
                     <div class="student-card {% if row.student_status == 'inactive' %}inactive{% endif %}">
 
@@ -543,8 +574,8 @@ Take Attendance
     // All Present toggle button
     document.getElementById("allPresentBtn").addEventListener("click", function () {
 
-        const presentRadios = document.querySelectorAll('input[value="present"]');
-        const absentRadios = document.querySelectorAll('input[value="absent"]');
+        const presentRadios = document.querySelectorAll('.student-card:not(.inactive) input[value="present"]');
+        const absentRadios = document.querySelectorAll('.student-card:not(.inactive) input[value="absent"]');
 
         if (!allPresentActive) {
 
