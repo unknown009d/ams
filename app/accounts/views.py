@@ -12,6 +12,7 @@ from batches.models import Centre
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.contrib.auth.decorators import login_required
+from core.utils.email import send_html_email
 
 AUTH_BACKEND = "django.contrib.auth.backends.ModelBackend"
 
@@ -450,7 +451,8 @@ def create_center_coordinator(request):
                 password=password,
                 full_name=name
             )
-
+            user.role = "center_coordinator"
+            user.save()
         profile, _ = CenterCoordinatorProfile.objects.get_or_create(user=user)
         profile.centres.set(centres_selected)
 

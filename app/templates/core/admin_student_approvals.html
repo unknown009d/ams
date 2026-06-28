@@ -43,8 +43,7 @@
 
     <!-- PENDING -->
     
-    {% if user.role == "admin" %}
-    {% if pending_students.count > 0 %}
+    {% if pending_students %}
     <section id="pending-tab" class="tab-panel active">
 
         <div class="section">
@@ -157,7 +156,6 @@
         </div>
 
     </section>
-    {% endif %}
     {% endif %}
 
     <!-- ALL STUDENTS -->

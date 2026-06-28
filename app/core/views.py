@@ -310,6 +310,37 @@ def create_batch(request):
                     request,
                     "Please correct the batch form errors."
                 )
+        elif request.user.role == "center_coordinator":
+
+            batch_form = BatchCreateForm(request.POST, user=request.user)
+
+            if batch_form.is_valid():
+            
+                batch = batch_form.save(commit=False)
+
+                coordinator = CenterCoordinatorProfile.objects.filter(
+                    user=request.user
+                ).prefetch_related("centres").first()
+
+                # IMPORTANT: assign centre (this is usually missing)
+                batch.centre = coordinator.centres.first()
+
+                batch.is_approved = True
+
+                batch.save()
+
+                messages.success(
+                    request,
+                    "Batch created successfully."
+                )
+
+                return redirect("coordinator_dashboard")
+
+            else:
+                messages.error(
+                    request,
+                    "Please correct the batch form errors."
+                )
 
 
     # ---------- FALLBACK ----------
@@ -502,7 +533,10 @@ def admin_dashboard(request):
 
         "total_teachers": TeacherProfile.objects.count(),
 
-        "total_students": StudentProfile.objects.count(),
+        #"total_students": StudentProfile.objects.count(),
+        "total_students": BatchStudent.objects.filter(
+            is_approved=True
+        ).count(),
     }
     has_student_profile = StudentProfile.objects.filter(
         user=request.user
@@ -533,7 +567,11 @@ def coordinator_dashboard(request):
 
     coordinator = CenterCoordinatorProfile.objects.filter(
         user=request.user
-    ).prefetch_related("centres").first()
+    ).select_related(
+        "user"
+    ).prefetch_related(
+        "centres"
+    ).first()
 
     if not coordinator:
         return render(request, "core/unauthorized.html", status=403)
@@ -636,7 +674,7 @@ def coordinator_dashboard(request):
     ).order_by("-created_at")[:5]
 
     # -------------------------------------------------
-    # QR + REGISTRATION LINK (IMPORTANT FIX)
+    # QR + REGISTRATION LINK
     # -------------------------------------------------
     for batch in batches:
 
@@ -692,6 +730,18 @@ def coordinator_dashboard(request):
             is_approved=True
         ).count(),
     }
+    teachers = TeacherProfile.objects.select_related(
+        "user"
+    ).prefetch_related(
+        Prefetch(
+            "batches",
+            queryset=Batch.objects.filter(ended_at__isnull=True).select_related(
+                "course", "course__course_type"
+            ),
+            to_attr="active_batches",
+        ),
+    ).order_by("-id")[:3]
+
 
     return render(
         request,
@@ -700,7 +750,7 @@ def coordinator_dashboard(request):
             "summary": summary,
             "centre_data": centre_data,
             "batches": batches,
-            "teachers": [],
+            "teachers": teachers,
             "is_coordinator": True,
         }
     )
@@ -979,9 +1029,9 @@ def unauthorized(request):
 def admin_student_approvals(request):
 
     # =========================
-    # ALLOW ONLY ADMIN + TEACHER
+    # ALLOW ONLY ADMIN + TEACHER + COORDINATOR
     # =========================
-    if request.user.role not in ["admin","center_coordinator","teacher"]:
+    if request.user.role not in ["admin", "center_coordinator", "teacher"]:
         return render(
             request,
             "core/unauthorized.html",
@@ -1023,7 +1073,7 @@ def admin_student_approvals(request):
     # =========================
     # TEACHER
     # =========================
-    else:
+    elif request.user.role == "teacher":
 
         teacher = get_object_or_404(
             TeacherProfile,
@@ -1057,10 +1107,68 @@ def admin_student_approvals(request):
             "user"
         ).distinct()
 
-    all_students = all_students.exclude(
-        id__in=pending_students.values_list("student_id", flat=True)
-    )
+    # =========================
+    # CENTER COORDINATOR
+    # =========================
+    else:
+    
+        coordinator = get_object_or_404(
+            CenterCoordinatorProfile,
+            user=request.user
+        )
+    
+        assigned_centres = coordinator.centres.all()
+    
+        approved_batches = Batch.objects.filter(
+            is_approved=True,
+            centre__in=assigned_centres
+        ).select_related(
+            "course",
+            "course__course_type",
+            "assigned_teacher__user"
+        )
+    
+        pending_students = BatchStudent.objects.filter(
+            is_approved=False,
+            batch__is_approved=True,
+            batch__centre__in=assigned_centres
+        ).select_related(
+            "student__user",
+            "batch",
+            "batch__course",
+            "batch__course__course_type",
+            "batch__assigned_teacher__user"
+        )
 
+        print("Coordinator:", coordinator.user.full_name)
+
+        print("Assigned Centres:", list(
+            assigned_centres.values("id", "centre_name")
+        ))
+
+        print("Approved Batches:", list(
+            approved_batches.values(
+                "id",
+                "name",
+                "centre__centre_name"
+            )
+        ))
+
+        print("Pending Students:", list(
+            pending_students.values(
+                "id",
+                "student__user__full_name",
+                "batch__name",
+                "batch__centre__centre_name",
+                "is_approved"
+            )
+        ))
+
+        all_students = StudentProfile.objects.filter(
+            batch_students__batch__centre__in=assigned_centres
+        ).select_related(
+            "user"
+        ).distinct()
     # =========================
     # SEARCH FILTER
     # =========================
@@ -1104,30 +1212,44 @@ def admin_student_approvals(request):
         "batch__course__course_type",
         "student"
     )
-
+    
     # =========================
-    # TEACHER SECURITY
+    # ROLE SECURITY
     # =========================
     if request.user.role == "teacher":
-
+    
         teacher = get_object_or_404(
             TeacherProfile,
             user=request.user
         )
-
+    
         student_batch_rows = student_batch_rows.filter(
             batch__assigned_teacher=teacher
         )
-
+    
+    elif request.user.role == "center_coordinator":
+    
+        coordinator = get_object_or_404(
+            CenterCoordinatorProfile,
+            user=request.user
+        )
+    
+        assigned_centres = coordinator.centres.all()
+    
+        student_batch_rows = student_batch_rows.filter(
+            batch__centre__in=assigned_centres
+        )
+     # =========================
+    # CREATE STUDENT BATCH MAP
+    # =========================
     student_batch_map = {}
-
+    
     for row in student_batch_rows:
-
         student_batch_map.setdefault(
             row.student_id,
             []
         ).append(row)
-
+    
     all_students = all_students.order_by("-id")
     
     # =========================
@@ -1139,9 +1261,6 @@ def admin_student_approvals(request):
 
     all_students = paginator.get_page(page)
 
-    # =========================
-    # AJAX REQUEST
-    # =========================
     if request.headers.get("x-requested-with") == "XMLHttpRequest":
 
         html = render_to_string(
@@ -1162,25 +1281,17 @@ def admin_student_approvals(request):
         request,
         "core/admin_student_approvals.html",
         {
-
             "pending_students": pending_students,
-
             "all_students": all_students,
-
             "approved_batches": approved_batches,
-
             "student_batch_map": student_batch_map,
-
             "search": search,
-
             "selected_batch_id": selected_batch_id,
-
             "has_student_profile": StudentProfile.objects.filter(
                 user=request.user
             ).exists(),
         }
-    )
-
+    ) 
 @login_required
 def centre_management(request):
 
@@ -1349,46 +1460,117 @@ def admin_link_student_batch(request, student_id):
     return redirect("admin_student_approvals")
 @login_required
 def approve_batch(request, batch_id):
-    if request.user.role != "admin":
-        return render(request, "core/unauthorized.html", status=403)
 
     batch = get_object_or_404(Batch, id=batch_id)
-    batch.is_approved = True
-    batch.save()
 
-    messages.success(request, "Batch approved successfully.")
-    return redirect("admin_dashboard")
+    # ADMIN: full access
+    if request.user.role == "admin":
+        batch.is_approved = True
+        batch.save()
+
+        messages.success(request, "Batch approved successfully.")
+        return redirect("admin_dashboard")
+
+    # CENTER COORDINATOR: limited to assigned centres
+    elif request.user.role == "center_coordinator":
+
+        coordinator = get_object_or_404(
+            CenterCoordinatorProfile,
+            user=request.user
+        )
+
+        # check centre ownership
+        if not coordinator.centres.filter(id=batch.centre_id).exists():
+            return render(
+                request,
+                "core/unauthorized.html",
+                status=403
+            )
+
+        batch.is_approved = True
+        batch.save()
+
+        messages.success(request, "Batch approved successfully.")
+        return redirect("coordinator_dashboard")
+
+    # OTHERS: blocked
+    return render(request, "core/unauthorized.html", status=403)
 
 @login_required
 def reject_batch(request, batch_id):
-    if request.user.role != "admin":
-        return render(request, "core/unauthorized.html", status=403)
 
     batch = get_object_or_404(Batch, id=batch_id)
-    batch.delete()
 
-    messages.success(request, "Batch request rejected successfully.")
-    return redirect("admin_dashboard")
+    # ADMIN: full access
+    if request.user.role == "admin":
+        batch.delete()
 
+        messages.success(request, "Batch request rejected successfully.")
+        return redirect("admin_dashboard")
+
+    # CENTER COORDINATOR: only their assigned centres
+    elif request.user.role == "center_coordinator":
+
+        coordinator = get_object_or_404(
+            CenterCoordinatorProfile,
+            user=request.user
+        )
+
+        if not coordinator.centres.filter(id=batch.centre_id).exists():
+            return render(
+                request,
+                "core/unauthorized.html",
+                status=403
+            )
+
+        batch.delete()
+
+        messages.success(request, "Batch request rejected successfully.")
+        return redirect("coordinator_dashboard")
+
+    # OTHERS blocked
+    return render(request, "core/unauthorized.html", status=403)
 @login_required
 def approve_student_registration(request, batch_student_id):
-    if request.user.role not in ["admin", "teacher"]:
+
+    if request.user.role not in ["admin", "teacher", "center_coordinator"]:
         return render(request, "core/unauthorized.html", status=403)
 
     if request.user.role == "admin":
         batch_student = get_object_or_404(
-            BatchStudent, id=batch_student_id,
-            is_approved=False, batch__is_approved=True,
+            BatchStudent,
+            id=batch_student_id,
+            is_approved=False,
+            batch__is_approved=True,
         )
         default = "admin_dashboard"
-    else:
+
+    elif request.user.role == "teacher":
         teacher = get_object_or_404(TeacherProfile, user=request.user)
+
         batch_student = get_object_or_404(
-            BatchStudent, id=batch_student_id,
+            BatchStudent,
+            id=batch_student_id,
             batch__assigned_teacher=teacher,
-            batch__is_approved=True, is_approved=False,
+            batch__is_approved=True,
+            is_approved=False,
         )
         default = "teacher_dashboard"
+
+    else:
+        coordinator = get_object_or_404(
+            CenterCoordinatorProfile,
+            user=request.user
+        )
+
+        batch_student = get_object_or_404(
+            BatchStudent,
+            id=batch_student_id,
+            batch__centre__in=coordinator.centres.all(),
+            batch__is_approved=True,
+            is_approved=False,
+        )
+        default = "coordinator_dashboard"
 
     batch_student.is_approved = True
     batch_student.save()
@@ -1397,33 +1579,53 @@ def approve_student_registration(request, batch_student_id):
     messages.success(request, "Student registration approved successfully.")
 
     return _redirect_after_action(request, default)
-
-
 @login_required
 def reject_student_registration(request, batch_student_id):
-    if request.user.role not in ["admin", "teacher"]:
+
+    if request.user.role not in ["admin", "teacher", "center_coordinator"]:
         return render(request, "core/unauthorized.html", status=403)
 
     if request.user.role == "admin":
         batch_student = get_object_or_404(
-            BatchStudent, id=batch_student_id,
-            is_approved=False, batch__is_approved=True,
+            BatchStudent,
+            id=batch_student_id,
+            is_approved=False,
+            batch__is_approved=True,
         )
         default = "admin_dashboard"
-    else:
+
+    elif request.user.role == "teacher":
         teacher = get_object_or_404(TeacherProfile, user=request.user)
+
         batch_student = get_object_or_404(
-            BatchStudent, id=batch_student_id,
+            BatchStudent,
+            id=batch_student_id,
             batch__assigned_teacher=teacher,
-            batch__is_approved=True, is_approved=False,
+            batch__is_approved=True,
+            is_approved=False,
         )
         default = "teacher_dashboard"
 
+    else:
+        coordinator = get_object_or_404(
+            CenterCoordinatorProfile,
+            user=request.user
+        )
+
+        batch_student = get_object_or_404(
+            BatchStudent,
+            id=batch_student_id,
+            batch__centre__in=coordinator.centres.all(),
+            batch__is_approved=True,
+            is_approved=False,
+        )
+        default = "coordinator_dashboard"
+
     batch_student.delete()
+
     messages.success(request, "Student registration rejected successfully.")
 
     return _redirect_after_action(request, default)
-
 @login_required
 def teacher_dashboard(request):
 
@@ -2921,159 +3123,174 @@ def admin_teachers(request):
 @login_required
 def statistics_dashboard(request):
 
-    total_students = StudentProfile.objects.count()
+    user = request.user
 
-    # Gender Statistics
-
-    male_count = StudentProfile.objects.filter(
-        gender__iexact="Male"
-    ).count()
-
-    female_count = StudentProfile.objects.filter(
-        gender__iexact="Female"
-    ).count()
-
-    other_count = (
-        total_students
-        - male_count
-        - female_count
+    # -----------------------------
+    # BASE QUERY SETS
+    # -----------------------------
+    student_qs = StudentProfile.objects.all()
+    batch_student_qs = BatchStudent.objects.filter(
+    is_approved=True
     )
+    batch_qs = Batch.objects.all()
 
-    # Category Statistics
+    # -----------------------------
+    # ROLE FILTERING
+    # -----------------------------
 
-    ur_obc_count = StudentProfile.objects.filter(
-        category__in=["General", "OBC"]
-    ).count()
+    if user.role == "center_coordinator":
 
-    sc_count = StudentProfile.objects.filter(
-        category="SC"
-    ).count()
+        coordinator = CenterCoordinatorProfile.objects.filter(
+            user=user
+        ).prefetch_related("centres").first()
 
-    st_count = StudentProfile.objects.filter(
-        category="ST"
-    ).count()
+        if not coordinator:
+            return render(request, "core/unauthorized.html", status=403)
 
-    # Institute Statistics
+        centres = coordinator.centres.all()
 
+        student_qs = StudentProfile.objects.filter(
+            batch_students__batch__centre__in=centres
+        ).distinct()
+
+        batch_student_qs = batch_student_qs.filter(
+            batch__centre__in=centres
+        )
+
+        batch_qs = batch_qs.filter(
+            centre__in=centres
+        )
+
+    elif user.role == "teacher":
+
+        teacher = TeacherProfile.objects.filter(user=user).first()
+
+        if not teacher:
+            return render(request, "core/unauthorized.html", status=403)
+
+        student_qs = StudentProfile.objects.filter(
+            batch_students__batch__assigned_teacher=teacher
+        ).distinct()
+
+        batch_student_qs = batch_student_qs.filter(
+            batch__assigned_teacher=teacher
+        )
+
+        batch_qs = batch_qs.filter(
+            assigned_teacher=teacher
+        )
+
+    elif user.role != "admin":
+        return render(request, "core/unauthorized.html", status=403)
+
+    # -----------------------------
+    # STUDENT STATS
+    # -----------------------------
+    total_students = batch_student_qs.count()
+
+    male_count = batch_student_qs.filter(student__gender__iexact="Male").count()
+    female_count = batch_student_qs.filter(student__gender__iexact="Female").count()
+
+    other_count = total_students - male_count - female_count
+
+    ur_obc_count = batch_student_qs.filter(student__category__in=["General", "OBC"]).count()
+    sc_count = batch_student_qs.filter(student__category="SC").count()
+    st_count = batch_student_qs.filter(student__category="ST").count()
+
+    # -----------------------------
+    # INSTITUTE STATS
+    # -----------------------------
     institute_stats = (
-        StudentProfile.objects
-        .exclude(institute_name__isnull=True)
-        .exclude(institute_name="")
-        .values("institute_name")
+        batch_student_qs
+        .exclude(student__institute_name__isnull=True)
+        .exclude(student__institute_name="")
+        .values("student__institute_name")
         .annotate(total=Count("id"))
         .order_by("-total")
     )
 
-    # Course Statistics
-
+    # -----------------------------
+    # COURSE STATS
+    # -----------------------------
     course_stats = (
-        BatchStudent.objects
+        batch_student_qs
         .values("batch__course__name")
         .annotate(total=Count("student"))
         .order_by("-total")
     )
 
-    # Batch Statistics
-
     batch_stats = (
-        BatchStudent.objects
+        batch_student_qs
         .values("batch__name")
         .annotate(total=Count("student"))
         .order_by("-total")
     )
 
-    # Course Type Statistics
-
     course_type_stats = (
-        BatchStudent.objects
+        batch_student_qs
         .values("batch__course__course_type__name")
         .annotate(total=Count("student"))
         .order_by("-total")
     )
 
-    institute_labels = []
-    institute_counts = []
+    # -----------------------------
+    # FORMAT LABELS
+    # -----------------------------
+    institute_labels = [r["student__institute_name"] for r in institute_stats]
+    institute_counts = [r["total"] for r in institute_stats]
 
-    for row in institute_stats:
-        institute_labels.append(
-            row["institute_name"]
-        )
-        institute_counts.append(
-            row["total"]
-        )
+    course_labels = [r["batch__course__name"] for r in course_stats if r["batch__course__name"]]
+    course_counts = [r["total"] for r in course_stats if r["batch__course__name"]]
 
-    course_labels = []
-    course_counts = []
+    batch_labels = [r["batch__name"] for r in batch_stats if r["batch__name"]]
+    batch_counts = [r["total"] for r in batch_stats if r["batch__name"]]
 
-    for row in course_stats:
-        if row["batch__course__name"]:
-            course_labels.append(
-                row["batch__course__name"]
-            )
-            course_counts.append(
-                row["total"]
-            )
+    course_type_labels = [
+        r["batch__course__course_type__name"]
+        for r in course_type_stats
+        if r["batch__course__course_type__name"]
+    ]
 
-    batch_labels = []
-    batch_counts = []
+    course_type_counts = [
+        r["total"]
+        for r in course_type_stats
+        if r["batch__course__course_type__name"]
+    ]
 
-    for row in batch_stats:
-        if row["batch__name"]:
-            batch_labels.append(
-                row["batch__name"]
-            )
-            batch_counts.append(
-                row["total"]
-            )
-
-    course_type_labels = []
-    course_type_counts = []
-
-    for row in course_type_stats:
-        if row["batch__course__course_type__name"]:
-            course_type_labels.append(
-                row["batch__course__course_type__name"]
-            )
-            course_type_counts.append(
-                row["total"]
-            )
-
+    # -----------------------------
+    # CONTEXT
+    # -----------------------------
     context = {
-
         "total_students": total_students,
 
-        # Gender Statistics
+        # gender
         "male_count": male_count,
         "female_count": female_count,
         "other_count": other_count,
 
-        # Category Statistics
+        # category
         "ur_obc_count": ur_obc_count,
         "sc_count": sc_count,
         "st_count": st_count,
 
-        # Institute Statistics
+        # institute
         "institute_labels": institute_labels,
         "institute_counts": institute_counts,
 
-        # Course Statistics
+        # course
         "course_labels": course_labels,
         "course_counts": course_counts,
 
-        # Batch Statistics
+        # batch
         "batch_labels": batch_labels,
         "batch_counts": batch_counts,
 
-        # Course Type Statistics
+        # course type
         "course_type_labels": course_type_labels,
         "course_type_counts": course_type_counts,
     }
 
-    return render(
-        request,
-        "core/statistics_dashboard.html",
-        context
-    )   
+    return render(request, "core/statistics_dashboard.html", context)  
 @login_required
 def admin_teacher_detail(request, teacher_id):
     if request.user.role != "admin":
@@ -3257,11 +3474,9 @@ def _compose_email(request, recipients, heading, recipients_display):
         "recipients_display": recipients_display,
         "next_url": next_url,
     })
-
-
 @login_required
 def compose_email_student(request, student_id):
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator","teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     student = get_object_or_404(StudentProfile, id=student_id)
