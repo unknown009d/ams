@@ -44,11 +44,11 @@ from django.http import JsonResponse
 from core.utils.email import send_html_email
 import time
 from core.push import send_push_to_user
+from accounts.models import CenterCoordinatorProfile
 
 
 
 User = get_user_model()
-
 
 def can_manage_batch(user, batch):
     if not user.is_authenticated:
@@ -57,8 +57,28 @@ def can_manage_batch(user, batch):
     if user.role == "admin":
         return True
 
-    if user.role == "teacher" and batch.assigned_teacher and batch.assigned_teacher.user == user:
+    if (
+        user.role == "teacher"
+        and batch.assigned_teacher
+        and batch.assigned_teacher.user == user
+    ):
         return True
+
+    if user.role == "center_coordinator":
+
+        coordinator = CenterCoordinatorProfile.objects.filter(
+            user=user
+        ).prefetch_related("centres").first()
+
+        print("BATCH CENTRE:", batch.centre)
+        print("COORDINATOR CENTRES:", list(coordinator.centres.all()))
+
+        if not coordinator:
+            return False
+
+        return coordinator.centres.filter(
+            id=batch.centre_id
+        ).exists()
 
     return False
 
@@ -103,8 +123,10 @@ def redirect_dashboard(user):
     if user.role == "teacher":
         return redirect("teacher_dashboard")
 
-    return redirect("student_dashboard")
+    if user.role == "center_coordinator":
+        return redirect("coordinator_dashboard")
 
+    return redirect("student_dashboard")
 
 @login_required
 def activate_batch_registration(request, batch_id):
@@ -133,7 +155,6 @@ def activate_batch_registration(request, batch_id):
 
     messages.success(request, "Batch registration link activated.")
     return redirect_dashboard(request.user)
-
 
 @login_required
 def deactivate_batch_registration(request, batch_id):
@@ -1357,7 +1378,7 @@ def edit_batch_student(request, batch_id, student_id):
 @login_required
 def batch_attendance_report(request, batch_id):
 
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     batch = get_object_or_404(
@@ -1522,7 +1543,11 @@ def batch_student_list(request, batch_id):
     elif request.user.role == "teacher":
         back_url = reverse("teacher_dashboard")
         back_text = "Back to Teacher Dashboard"
-
+    
+    elif request.user.role == "center_coordinator":
+        back_url = reverse("coordinator_dashboard")
+        back_text = "Back to Coordinator Dashboard"
+        
     else:
         back_url = reverse("student_dashboard")
         back_text = "Back to Student Dashboard"
@@ -1643,7 +1668,7 @@ def print_batch_student_forms(request, batch_id):
 @login_required
 def export_attendance_report(request, batch_id):
 
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator", "teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     wb = Workbook()
@@ -1890,7 +1915,7 @@ INSERT INTO students (
 @login_required
 def export_attendance_csv(request, batch_id):
 
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator","teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     batch = get_object_or_404(Batch, id=batch_id)
@@ -1979,7 +2004,7 @@ def export_attendance_csv(request, batch_id):
 
 @login_required
 def export_attendance_xlsx(request, batch_id):
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator","teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     batch = get_object_or_404(Batch, id=batch_id, is_approved=True)
@@ -2108,7 +2133,7 @@ def export_attendance_xlsx(request, batch_id):
 
 @login_required
 def batch_attendance_report_detailed(request, batch_id):
-    if request.user.role not in ["admin", "teacher"]:
+    if request.user.role not in ["admin","center_coordinator","teacher"]:
         return render(request, "core/unauthorized.html", status=403)
 
     batch = get_object_or_404(

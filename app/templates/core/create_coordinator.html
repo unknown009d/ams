@@ -1,0 +1,274 @@
+{% extends "core/dashboard/common.html" %}
+{% load static %}
+
+{% block title %}
+Create Center Coordinator
+{% endblock %}
+
+{% block maincontent %}
+
+<style>
+.page-title {
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.page-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 18px;
+}
+
+.ams-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    margin-bottom: 20px;
+}
+
+.ams-card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid #e5e7eb;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+.ams-card-body {
+    padding: 18px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.btn-primary-ams {
+    background: #2563eb;
+    border: none;
+    color: white;
+    padding: 9px 14px;
+    border-radius: 6px;
+    width: 100%;
+}
+
+/* MODAL */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background: #fff;
+    width: 420px;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.centre-box {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+    background: #fafafa;
+}
+</style>
+
+<div class="container-fluid">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+
+            <div class="page-title">Create Center Coordinator</div>
+            <div class="page-subtitle">
+                Add coordinators and manage assigned centres.
+            </div>
+
+            <!-- EMAIL ENTRY -->
+            <div class="ams-card">
+                <div class="ams-card-header">Start Process</div>
+
+                <div class="ams-card-body">
+                    <input type="email" id="email" class="form-control" placeholder="Enter Email">
+                    <br>
+                    <button type="button" class="btn-primary-ams" onclick="checkEmail()">
+                        Continue
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- NEW USER MODAL -->
+<div id="userModal" class="modal">
+    <div class="modal-content">
+
+        <h4>Create New User</h4>
+
+        <input type="text" id="name" class="form-control" placeholder="Full Name"><br>
+        <input type="password" id="password" class="form-control" placeholder="Password"><br>
+
+        <button type="button" class="btn-primary-ams" onclick="goToCentres()">
+            Next
+        </button>
+
+    </div>
+</div>
+
+<!-- CENTRE MODAL -->
+<div id="centreModal" class="modal">
+    <div class="modal-content">
+
+        <h4>Select Centres</h4>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <input type="hidden" name="email" id="email_final">
+            <input type="hidden" name="name" id="name_final">
+            <input type="hidden" name="password" id="password_final">
+
+            <div class="centre-box">
+                {% for c in centres %}
+                    <label>
+                        <input type="checkbox" name="centres" value="{{ c.id }}">
+                        {{ c.centre_name }}
+                    </label><br>
+                {% endfor %}
+            </div>
+
+            <br>
+            <button type="submit" class="btn-primary-ams">
+                Save Coordinator
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- LIST -->
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <div class="ams-card">
+
+                <div class="ams-card-header">
+                    Existing Coordinators
+                </div>
+
+                <div class="ams-card-body">
+
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Centres</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for coordinator in coordinators %}
+                            <tr>
+                                <td>{{ coordinator.user.full_name }}</td>
+                                <td>{{ coordinator.user.email }}</td>
+                              <td>
+                                {% if coordinator.centres.count %}
+                                    {% for c in coordinator.centres.all %}
+                                        <span class="badge bg-primary">{{ c.centre_name }}</span>
+                                    {% endfor %}
+                                {% else %}
+                                    No centres assigned
+                                {% endif %}
+                             </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+let emailGlobal = "";
+
+function checkEmail() {
+
+    let email = document.getElementById("email").value.trim();
+    if (!email) return alert("Enter email");
+
+    document.getElementById("email_final").value = email;
+
+    fetch(`/check-email/?email=${encodeURIComponent(email)}`)
+        .then(res => res.json())
+        .then(data => {
+
+            // reset all checkboxes first
+            document.querySelectorAll("input[name='centres']").forEach(cb => {
+                cb.checked = false;
+            });
+
+            if (data.exists) {
+
+                // pre-check assigned centres
+                if (data.centres) {
+                    data.centres.forEach(id => {
+                        let cb = document.querySelector(
+                            "input[name='centres'][value='" + id + "']"
+                        );
+                        if (cb) cb.checked = true;
+                    });
+                }
+
+                document.getElementById("userModal").style.display = "none";
+                document.getElementById("centreModal").style.display = "flex";
+
+            } else {
+                document.getElementById("userModal").style.display = "flex";
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("check-email API failed");
+        });
+}
+
+function goToCentres() {
+
+    let name = document.getElementById("name").value.trim();
+    let password = document.getElementById("password").value.trim();
+
+    if (!name || !password) return alert("Fill all fields");
+
+    document.getElementById("name_final").value = name;
+    document.getElementById("password_final").value = password;
+
+    document.getElementById("userModal").style.display = "none";
+    document.getElementById("centreModal").style.display = "flex";
+}
+</script>
+
+{% endblock %}

@@ -6,12 +6,13 @@ from django.contrib.auth import authenticate, login, logout
 from django.core.mail import send_mail
 from django.shortcuts import render, redirect
 from django.utils import timezone
-
+from .models import CenterCoordinatorProfile
 from .models import User
-
+from batches.models import Centre  
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.decorators import login_required
 from core.utils.email import send_html_email
-
-
 
 AUTH_BACKEND = "django.contrib.auth.backends.ModelBackend"
 
@@ -404,17 +405,129 @@ def signout_view(request):
     return redirect("signin")
 
 
+@login_required
 def dashboard_redirect(request):
-    if not request.user.is_authenticated:
-        return redirect("signin")
 
     if request.user.role == "admin":
         return redirect("admin_dashboard")
 
-    if request.user.role == "teacher":
+    elif request.user.role == "teacher":
         return redirect("teacher_dashboard")
 
-    if request.user.role == "student":
+    elif request.user.role == "student":
         return redirect("student_dashboard")
 
-    return redirect("signin")
+    elif request.user.role == "center_coordinator":
+        return redirect("coordinator_dashboard")
+
+    return redirect("login")
+
+def create_center_coordinator(request):
+
+    if request.user.role != "admin":
+        return HttpResponseForbidden()
+
+    centres = Centre.objects.all()
+    coordinators = CenterCoordinatorProfile.objects.select_related("user").prefetch_related("centres")
+
+    if request.method == "POST":
+
+        email = request.POST.get("email")
+        name = request.POST.get("name")
+        password = request.POST.get("password")
+        centres_selected = request.POST.getlist("centres")
+
+        if not email:
+            return HttpResponse("Email missing", status=400)
+
+        user = User.objects.filter(email=email).first()
+
+        if not user:
+            if not name or not password:
+                return HttpResponse("Name/password missing", status=400)
+
+            user = User.objects.create_user(
+                email=email,
+                password=password,
+                full_name=name
+            )
+            user.role = "center_coordinator"
+            user.save()
+        profile, _ = CenterCoordinatorProfile.objects.get_or_create(user=user)
+        profile.centres.set(centres_selected)
+
+        return redirect("create_center_coordinator")
+
+    return render(request, "core/create_coordinator.html", {
+        "centres": centres,
+        "coordinators": coordinators
+    })
+
+def check_email(request):
+    email = request.GET.get("email")
+
+    if not email:
+        return JsonResponse({"exists": False})
+
+    user = User.objects.filter(email=email).first()
+
+    if not user:
+        return JsonResponse({
+            "exists": False
+        })
+
+    coordinator = CenterCoordinatorProfile.objects.filter(user=user).first()
+
+    assigned_centres = []
+
+    if coordinator:
+        assigned_centres = list(
+            coordinator.centres.values_list("id", flat=True)
+        )
+
+    return JsonResponse({
+        "exists": True,
+        "centres": assigned_centres
+    })
+@csrf_exempt
+def create_temp_user(request):
+
+    if request.method != "POST":
+        return JsonResponse({"error": "POST required"}, status=400)
+
+    email = request.session.get("cc_email")
+    name = request.POST.get("name")
+    password = request.POST.get("password")
+
+    if not email:
+        return JsonResponse({"error": "Email missing"}, status=400)
+
+    if not name or not password:
+        return JsonResponse({"error": "Missing fields"}, status=400)
+
+    user = User.objects.create_user(
+        username=email,
+        email=email,
+        password=password,
+        full_name=name
+    )
+
+    request.session["cc_user_id"] = user.id
+
+    return JsonResponse({"success": True})
+def save_coordinator(request):
+
+    email = request.session.get("cc_email")
+    user_id = request.session.get("cc_user_id")
+
+    centres = request.POST.getlist("centres")
+
+    if user_id:
+        user = User.objects.get(id=user_id)
+    else:
+        user = User.objects.get(email=email)
+
+    profile, _ = CenterCoordinatorProfile.objects.get_or_create(user=user)
+    profile.centres.set(centres)
+
+    return redirect("create_center_coordinator")

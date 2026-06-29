@@ -5,7 +5,19 @@
     </div>
 
     <nav class="nav">
-        <a href="{% if user.role == 'admin' %}{% url 'admin_dashboard' %}{% elif user.role == 'teacher' %}{% url 'teacher_dashboard' %}{% endif %}">Dashboard</a>
+        <a href="
+            {% if user.role == 'admin' %}
+                {% url 'admin_dashboard' %}
+            {% elif user.role == 'teacher' %}
+                {% url 'teacher_dashboard' %}
+            {% elif user.role == 'center_coordinator' %}
+                {% url 'coordinator_dashboard' %}
+            {% else %}
+                {% url 'student_dashboard' %}
+            {% endif %}
+        ">
+            Dashboard
+        </a>
         <a href="{% url 'statistics_dashboard' %}">Analytics</a>
             
         <div class="nav-title">Create</div>
@@ -14,10 +26,15 @@
             <a href="{% url 'centre_management' %}">Centres</a>
             <a href="{% url 'create_course_type' %}">Course Type</a>
             <a href="{% url 'create_course' %}">Course</a>
+            <a href="{% url 'create_center_coordinator' %}">Coordinator</a>
+        {% endif %}
+         {% if user.role == 'admin' or user.role == 'teacher' or user.role == 'center_coordinator' %}
+            <a href="{% url 'create_batch' %}">Batch</a>
+        {% endif %}
+
+        {% if user.role == 'admin' or user.role == 'center_coordinator' %}
             <a href="{% url 'teacher_create' %}">Teacher</a>
         {% endif %}
-        <a href="{% url 'create_batch' %}">Batch</a>
-
         {% if user.role == "teacher" %}
             <div class="nav-title">Manage</div>
             <a href="{% url 'teacher_dashboard' %}#batches">Assigned Batches</a>
@@ -25,7 +42,7 @@
 
         <div class="nav-title">Approvals</div>
         
-        {% if user.role == 'admin' %}
+        {% if user.role == 'admin' or user.role == 'center_coordinator' %}
             <a href="{% url 'admin_batch_approvals' %}">
                 <span>Batch Approvals</span>
                 {% if summary.total_pending_batches > 0 %}
