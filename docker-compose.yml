@@ -4,9 +4,9 @@ services:
       context: .
       dockerfile: docker/django/Dockerfile
       args:
-        UID: ${UID}
-        GID: ${GID}
-    user: "${UID}:${GID}"
+        UID: ${APP_UID}
+        GID: ${APP_GID}
+    user: "${APP_UID}:${APP_GID}"
     volumes:
       - ./app:/app:z
       - ./static_build:/app/static_build:z
