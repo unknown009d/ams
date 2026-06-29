@@ -851,14 +851,13 @@
         <button type="button" data-action="attendance">View attendance</button>
         <button type="button" data-action="print-one">Print this form</button>
         <button type="button" data-action="email">Email this student</button>
+        <button type="button" data-action="hq-status" id="ctxHqStatus">
+            HQ Registered
+        </button>
         <div class="ctx-divider"></div>
         <button type="button" data-action="toggle-select" id="ctxSelectBtn">Select this student</button>
         <button type="button" data-action="print-selected" id="ctxPrintSelected" hidden>
             Print selected (<span id="ctxCount">0</span>)
-        </button>
-            <!-- Add this -->
-        <button type="button" data-action="hq-status" id="ctxHqStatus">
-            HQ Approve
         </button>
         <button type="button" data-action="email-selected" id="ctxEmailSelected" hidden>
             Email selected (<span id="ctxCount2">0</span>)
@@ -929,8 +928,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const hqBtn = document.getElementById("ctxHqStatus");
         const isHqApproved = row.querySelector(".q-badge") !== null;
         hqBtn.textContent = isHqApproved
-            ? "HQ Disapprove"
-            : "HQ Approve";
+            ? "HQ Un-Registered"
+            : "HQ Registered";
         activeEditUrl = row ? row.dataset.editUrl : null;
         activeEmailUrl = row ? row.dataset.emailUrl : null;
         activeAttendanceUrl = row ? row.dataset.attendanceUrl : null;

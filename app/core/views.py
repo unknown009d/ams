@@ -2896,11 +2896,18 @@ def batch_sessions(request, batch_id):
         if batch.assigned_teacher != teacher:
             return render(request, "core/unauthorized.html", status=403)
 
-    sessions = ClassSession.objects.filter(batch=batch).order_by("-session_date")  
+    sessions = ClassSession.objects.filter(
+        batch=batch
+    ).order_by("-session_date", "-session_time")
+
+    today_sessions_count = sessions.filter(
+        session_date=timezone.localdate()
+    ).count()
 
     return render(request, "core/batch_sessions.html", {
         "batch": batch,
         "sessions": sessions,
+        "today_sessions_count": today_sessions_count,
     })
 
 @login_required
