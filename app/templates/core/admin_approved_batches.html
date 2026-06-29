@@ -12,17 +12,23 @@ Batches
 {% endblock %}
 
 {% block header %}
-    <div class="page">
-        {% if request.user.role == "admin" %}
-            <a href="{% url 'admin_dashboard' %}" class="back-link">
-                {% include "../icons/back.html" %}  Back to Admin Dashboard
-            </a>
-        {% elif request.user.role == "teacher" %}
-            <a href="{% url 'teacher_dashboard' %}" class="back-link">
-                {% include "../icons/back.html" %}  Back to Teacher Dashboard
-            </a>
-        {% endif %}
-    </div>
+  <div class="page">
+    {% if request.user.role == "admin" %}
+        <a href="{% url 'admin_dashboard' %}" class="back-link">
+            {% include "../icons/back.html" %} Back to Admin Dashboard
+        </a>
+
+    {% elif request.user.role == "teacher" %}
+        <a href="{% url 'teacher_dashboard' %}" class="back-link">
+            {% include "../icons/back.html" %} Back to Teacher Dashboard
+        </a>
+
+    {% elif request.user.role == "center_coordinator" %}
+        <a href="{% url 'coordinator_dashboard' %}" class="back-link">
+            {% include "../icons/back.html" %} Back to Dashboard
+        </a>
+    {% endif %}
+</div>
 {% endblock %}
 
 {% block content %}

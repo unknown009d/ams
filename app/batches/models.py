@@ -159,6 +159,9 @@ class BatchStudent(models.Model):
     is_approved = models.BooleanField(
         default=False
     )
+    hq_approved = models.BooleanField(
+        default=False
+    )
 
     status = models.CharField(
         max_length=10,

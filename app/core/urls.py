@@ -312,6 +312,16 @@ urlpatterns = [
         views.coordinator_dashboard,
         name="coordinator_dashboard",
     ),
+    path(
+        "student/<int:batch_student_id>/hq-approve/",
+        views.approve_hq_student,
+        name="approve_hq_student",
+    ),
+    path(
+        "student/<int:batch_student_id>/hq-disapprove/",
+        views.disapprove_hq_student,
+        name="disapprove_hq_student",
+    ),
 
 ]
 
