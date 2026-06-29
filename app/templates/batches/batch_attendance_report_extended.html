@@ -308,6 +308,9 @@ Detailed Attendance Report
                 padding-top: 20px; /* Gives some breathing room at the top of new pages */
             }
         }
+        .strikeout{
+            text-decoration: line-through;
+        }
     </style>
 {% endblock %}
 
@@ -368,7 +371,7 @@ Detailed Attendance Report
                 {% for row in matrix_rows %}
                     <tr>
                         <td class="col-roll">{{ row.roll }}</td>
-                        <td class="col-name">{{ row.name|upper }}</td>
+                        <td class="col-name {% if row.student_status == 'inactive' %}strikeout{% endif %}">{{ row.name|upper }}</td>
                         {% for cell in row.cells %}
                             <td class="cell-{{ cell.css }}">{{ cell.status }}</td>
                         {% endfor %}

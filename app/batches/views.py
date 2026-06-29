@@ -1405,12 +1405,13 @@ def batch_attendance_report(request, batch_id):
     approved_students = BatchStudent.objects.filter(
         batch=batch,
         is_approved=True
-    ).select_related("student", "student__user")
+    ).select_related("student", "student__user").order_by("status","student__id")
 
     attendance_rows = []
 
     for batch_student in approved_students:
         student = batch_student.student
+        student_status = batch_student.status.lower()
 
         attendance_qs = Attendance.objects.filter(
             session__batch=batch,
@@ -1429,6 +1430,7 @@ def batch_attendance_report(request, batch_id):
             "present": present_count,
             "absent": absent_count,
             "percentage": percentage,
+            "student_status": student_status,
         })
 
     return render(
@@ -2160,7 +2162,7 @@ def batch_attendance_report_detailed(request, batch_id):
         BatchStudent.objects
         .filter(batch=batch, is_approved=True)
         .select_related("student", "student__user")
-        .order_by("student__id")
+        .order_by("status","student__id")
     )
 
     attendance_map = {
@@ -2177,6 +2179,7 @@ def batch_attendance_report_detailed(request, batch_id):
     for bs in approved_students:
         student = bs.student
         user = getattr(student, "user", None)
+        student_status = bs.status.lower()
 
         cells = []
         present_count = 0
@@ -2197,6 +2200,7 @@ def batch_attendance_report_detailed(request, batch_id):
             "cells": cells,
             "present": present_count,
             "percentage": percentage,
+            "student_status": student_status,
         })
 
     # Per-session present % (footer)
