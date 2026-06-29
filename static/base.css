@@ -43,6 +43,10 @@
     }
 }
 
+.strikeout{
+    text-decoration: line-through;
+}
+
 /* 
 @view-transition {
   navigation: auto;

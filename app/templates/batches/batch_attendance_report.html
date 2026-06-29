@@ -321,6 +321,9 @@ Attendance Report
             gap: 0.5rem;
             font-weight: 600;
         }
+        .strikeout{
+            text-decoration: line-through;
+        }
     </style>
 {% endblock %}
 
@@ -394,7 +397,7 @@ Attendance Report
 
             <tr>
                 <td>{{ r.student.id }}</td>
-                <td>{{ r.student.user.full_name|upper }}</td>
+                <td class="{% if r.student_status == 'inactive' %}strikeout{% endif %}">{{ r.student.user.full_name|upper }}</td>
                 <td><span class="badge green">{{ r.present }}</span></td>
                 <td><span class="badge red">{{ r.absent }}</span></td>
                 <td><span class="badge blue">{{ r.percentage }}%</span></td>

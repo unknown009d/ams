@@ -798,6 +798,13 @@ def admin_approved_batches(request):
         student_count=Count(
             "batch_students",
             filter=Q(batch_students__is_approved=True)
+        ),
+        inactive_student_count=Count(
+            "batch_students",
+            filter=Q(
+                batch_students__is_approved=True,
+                batch_students__status="inactive"
+            )
         )
     ).order_by("-created_at")
 
@@ -2850,7 +2857,7 @@ def toggle_batch_student_status(request, batch_student_id):
         id=batch_student_id
     )
 
-    if batch_student.status == "active":
+    if batch_student.status.lower() == "active":
         batch_student.status = "inactive"
     else:
         batch_student.status = "active"
@@ -2949,7 +2956,7 @@ def take_attendance_session(request, session_id):
     ).select_related(
         "student",
         "student__user"
-    ).order_by("student__user__full_name")
+    ).order_by("status","student__user__full_name")
 
     # Default: create absent attendance if not already created
     for batch_student in approved_batch_students:
@@ -3009,14 +3016,21 @@ def take_attendance_session(request, session_id):
     for batch_student in approved_batch_students:
 
         student = batch_student.student
+        student_status = batch_student.status.lower()
 
         attendance_rows.append({
             "student": student,
+            "student_status": student_status,
             "status": attendance_map.get(
                 student.id,
                 "absent"
             )
         })
+    
+    has_inactive_students = any(
+        row["student_status"] == "inactive"
+        for row in attendance_rows
+    )
 
     return render(
         request,
@@ -3025,6 +3039,7 @@ def take_attendance_session(request, session_id):
             "session": session,
             "batch": batch,
             "attendance_rows": attendance_rows,
+            "has_inactive_students": has_inactive_students,
         }
     )
 
