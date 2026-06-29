@@ -1141,30 +1141,6 @@ def admin_student_approvals(request):
             "batch__assigned_teacher__user"
         )
 
-        print("Coordinator:", coordinator.user.full_name)
-
-        print("Assigned Centres:", list(
-            assigned_centres.values("id", "centre_name")
-        ))
-
-        print("Approved Batches:", list(
-            approved_batches.values(
-                "id",
-                "name",
-                "centre__centre_name"
-            )
-        ))
-
-        print("Pending Students:", list(
-            pending_students.values(
-                "id",
-                "student__user__full_name",
-                "batch__name",
-                "batch__centre__centre_name",
-                "is_approved"
-            )
-        ))
-
         all_students = StudentProfile.objects.filter(
             batch_students__batch__centre__in=assigned_centres
         ).select_related(
@@ -3603,7 +3579,7 @@ def get_public_batches(request):
 @login_required
 def approve_hq_student(request, batch_student_id):
 
-     if request.user.role not in ["admin","center_coordinator","teacher"]:
+    if request.user.role not in ["admin","center_coordinator","teacher"]:
         return render(
             request,
             "core/unauthorized.html",
@@ -3625,6 +3601,11 @@ def approve_hq_student(request, batch_student_id):
         "Student approved by HQ successfully."
     )
 
+    next_url = request.GET.get("next")
+    
+    if next_url:
+        return redirect(next_url)
+    
     return _redirect_after_action(
         request,
         "admin_dashboard"
@@ -3647,4 +3628,12 @@ def disapprove_hq_student(request, batch_student_id):
 
     messages.success(request, "HQ approval removed successfully.")
 
-    return _redirect_after_action(request, "admin_dashboard")
+    next_url = request.GET.get("next")
+
+    if next_url:
+        return redirect(next_url)
+
+    return _redirect_after_action(
+        request,
+        "admin_dashboard"
+    )
